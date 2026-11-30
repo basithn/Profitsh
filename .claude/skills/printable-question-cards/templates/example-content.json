@@ -1,0 +1,61 @@
+{
+  "title": "Customer Feedback Interview",
+  "subtitle": "Generic example. Replace every field with your own project's content.",
+  "cover_note": "Read the question aloud. The note is for you. Write answers on the answer sheet.",
+  "file_slug": "example-feedback",
+  "font": "Noto Sans",
+  "secondary_font": "Noto Sans",
+  "picture_card_color": "#b8860b",
+  "priority_labels": { "must": "MUST ASK", "optional": "IF TIME" },
+
+  "sections": [
+    { "id": "A", "title": "About you", "minutes": 2, "color": "#1F5FA8" },
+    { "id": "B", "title": "How you use the product", "minutes": 3, "color": "#0F7C7A" },
+    { "id": "C", "title": "What you would change", "minutes": 2, "color": "#C2571A" }
+  ],
+
+  "questions": [
+    { "id": "A1", "section": "A", "priority": "must", "short": "Role",
+      "primary": "What is your role here?",
+      "note": "Owner, staff member or customer." },
+    { "id": "A2", "section": "A", "priority": "optional", "short": "Years using",
+      "primary": "How long have you been using this?",
+      "answer_hint": "Years: ______" },
+    { "id": "B1", "section": "B", "priority": "must", "short": "Last time used",
+      "primary": "Tell me about the last time you used it.",
+      "secondary": "Ask for a real example, not a guess.",
+      "note": "Listen for specific steps and numbers." },
+    { "id": "B2", "section": "B", "priority": "must", "short": "Hardest part",
+      "primary": "What was the hardest part?",
+      "observe": true },
+    { "id": "B3", "section": "B", "priority": "optional", "short": "Written notes",
+      "primary": "Do you write anything down to keep track?",
+      "options": ["Paper", "Phone", "Memory only", "Other"] },
+    { "id": "C1", "section": "C", "priority": "must", "short": "One change",
+      "primary": "If you could change one thing, what would it be?",
+      "note": "Record the answer in their words." }
+  ],
+
+  "observations": [
+    "Device used",
+    "Location of device during the visit",
+    "Noise level (low / medium / high)"
+  ],
+
+  "guide": [
+    { "title": "Before you go", "color": "#0f7c7a",
+      "items": ["Choose a quiet time of day.", "Keep it to 15 minutes; use the must-ask cards if short on time."] },
+    { "title": "How to ask", "color": "#1f3a5f",
+      "items": ["Ask about the last real event, not 'would you...'.", "Do not explain features before the end."] }
+  ],
+
+  "picture_cards": [
+    { "number": 1, "icon": "⭐", "primary": "Speed", "secondary": "Faster ordering" },
+    { "number": 2, "icon": "🔔", "primary": "Reminders", "secondary": "Alerts before a deadline" }
+  ],
+
+  "closing": [
+    "Thank the person.",
+    "Ask whether you can come back in two weeks."
+  ]
+}
