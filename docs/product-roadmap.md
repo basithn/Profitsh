@@ -2,6 +2,8 @@
 
 _Status: draft for discussion · Nov 2026 · Validate with the shop-owner questionnaire ([shop-owner-questionnaire.md](shop-owner-questionnaire.md)) before building Phase 2+._
 
+_Working copy with scoring, timeline and status tracking: [Profitsh-Roadmap.xlsx](Profitsh-Roadmap.xlsx)._
+
 ---
 
 ## 1. Who we are building for

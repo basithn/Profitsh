@@ -2,6 +2,8 @@
 
 _For in-person interviews. Ask in spoken Tamil; the interviewer writes the answers. Feeds the [product roadmap](product-roadmap.md)._
 
+**Files for the visit:** [Questionnaire-Cards.pdf](Questionnaire-Cards.pdf) (print, cut, laminate) · [Questionnaire-Answer-Sheet.pdf](Questionnaire-Answer-Sheet.pdf) (one per shop) · [Profitsh-Questionnaire.xlsx](Profitsh-Questionnaire.xlsx) (enter answers; summary calculates itself).
+
 > ⚠️ The Tamil lines are a colloquial first draft. Have a native speaker from the target market check them before the first visit.
 
 ---

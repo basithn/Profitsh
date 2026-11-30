@@ -1,0 +1,383 @@
+"""Single source of truth for the roadmap workbook, questionnaire workbook and printable cards.
+
+Edit text here (e.g. after a native-speaker Tamil review), then run:
+    python3 docs/build/build_xlsx.py && python3 docs/build/build_cards.py
+"""
+
+# ---------------------------------------------------------------- Questionnaire
+
+SECTIONS = [
+    # code, English title, Tamil title, minutes, colour
+    ("A", "About you and your phone", "உங்களைப் பற்றி, உங்க ஃபோன்", 2, "#1F5FA8"),
+    ("B", "Buying", "மீன் வாங்குறது", 2, "#0F7C7A"),
+    ("C", "Selling and bargaining", "விற்பனை, பேரம்", 3, "#C2571A"),
+    ("D", "Cutting, packing, counter", "வெட்டுறது, பேக்கிங், கவுண்டர்", 2, "#6B3FA0"),
+    ("E", "Money", "பணம், கணக்கு", 3, "#2E7D32"),
+    ("F", "Unsold fish and waste", "விக்காத மீன், வீண்", 1, "#8D5524"),
+    ("G", "Time and habits", "நேரம், பழக்கம்", 1, "#B0306A"),
+    ("H", "Pick your top 3 (card sort)", "முக்கியமான 3 கார்டு", 2, "#B8860B"),
+    ("I", "Trust and money", "நம்பிக்கை, கட்டணம்", 1, "#455A64"),
+]
+
+MUST = "Must ask"
+IF_TIME = "If time"
+
+# id, priority, short label, English, Tamil, interviewer note, observe?, roadmap feature ids
+QUESTIONS = [
+    ("A1", IF_TIME, "Years running shop",
+     "How many years have you run this shop?",
+     "இந்த கடையை எத்தனை வருஷமா நடத்துறீங்க?",
+     "", False, ""),
+    ("A2", MUST, "Who works & their roles",
+     "Who works with you in the shop? What does each person do?",
+     "கடையில உங்களோட யாரெல்லாம் வேலை பார்க்குறாங்க? ஒவ்வொருத்தர் என்ன வேலை?",
+     "Helpers, family, cutters. Who touches the phone?", False, "F16, F30"),
+    ("A3", MUST, "Phone model & language",
+     "Which phone do you use? Can I see it?",
+     "நீங்க எந்த ஃபோன் யூஸ் பண்றீங்க? கொஞ்சம் காட்டுறீங்களா?",
+     "Observe: phone UI language, case type, cracks, screen size, brightness.", True, "F42, F44"),
+    ("A4", IF_TIME, "Apps used daily",
+     "Which apps do you use every day?",
+     "தினமும் ஃபோன்ல எந்தெந்த ஆப் யூஸ் பண்றீங்க?",
+     "WhatsApp, GPay / PhonePe, YouTube, calculator?", False, "F35"),
+    ("A5", MUST, "Voice or type on WhatsApp",
+     "On WhatsApp, do you send voice messages or type?",
+     "WhatsApp-ல வாய்ஸ் மெசேஜ் அனுப்புவீங்களா, டைப் பண்ணுவீங்களா?",
+     "Signals whether voice entry is worth building.", False, "F05"),
+
+    ("B1", IF_TIME, "Where / how often buy",
+     "Where do you buy fish, and how many days a week?",
+     "மீன் எங்க வாங்குறீங்க? வாரத்துல எத்தனை நாள் போவீங்க?",
+     "Harbor, auction, agent, wholesaler.", False, "F32, F33"),
+    ("B2", MUST, "Last purchase details",
+     "Tell me about your last purchase: which fish, how many kg, what price?",
+     "கடைசியா மீன் வாங்கினது பத்தி சொல்லுங்க — என்ன மீன், எவ்வளவு கிலோ, என்ன விலை?",
+     "Can they recall exact numbers, or only rough ones?", False, "F31, F32"),
+    ("B3", IF_TIME, "Pay agent now or credit",
+     "Do you pay the agent immediately or on credit?",
+     "ஏஜென்ட்டுக்கு உடனே காசு குடுப்பீங்களா, இல்ல கடனா?",
+     "If credit: how much is usually pending?", False, "F21"),
+    ("B4", IF_TIME, "Trip costs",
+     "Besides the fish price, what else does the trip cost? (vehicle, ice, loading)",
+     "மீன் விலை தவிர வண்டி, ஐஸ், கூலி — இதுக்கெல்லாம் எவ்வளவு ஆகும்?",
+     "", False, "F23"),
+    ("B5", MUST, "Written records?",
+     "Do you write any of this down? Can I see?",
+     "இதையெல்லாம் எங்காவது எழுதி வைப்பீங்களா? நோட்டு இருந்தா காட்டுறீங்களா?",
+     "Ask permission and photograph a notebook page.", True, "F29, F31"),
+
+    ("C1", MUST, "How set today's price",
+     "How do you decide today's selling price?",
+     "இன்னைக்கு என்ன விலைக்கு விக்கணும்னு எப்படி முடிவு பண்றீங்க?",
+     "", False, "F11"),
+    ("C2", MUST, "How know lowest price",
+     "When a customer bargains, how do you know how low you can go?",
+     "கஸ்டமர் பேரம் பேசும்போது, எவ்வளவு வரைக்கும் குறைக்கலாம்னு எப்படி தெரியும்?",
+     "Memory? Fixed margin? Gut feel?", False, "F09, F10"),
+    ("C3", IF_TIME, "Sold at a loss unknowingly",
+     "Has there been a day you sold at a loss without realising? What happened?",
+     "தெரியாம நஷ்டத்துக்கு வித்த நாள் இருக்கா? என்ன ஆச்சு?",
+     "", False, "F09"),
+    ("C4", MUST, "Mind customer seeing screen",
+     "If your phone showed your lowest price, would it be a problem if the customer saw it?",
+     "குறைஞ்ச விலையை ஃபோன் காட்டுனா, அதை கஸ்டமர் பார்த்தா பிரச்சனையா?",
+     "Tests the secret floor price idea.", False, "F09"),
+    ("C5", IF_TIME, "Sell by kg / count / heap",
+     "Do you sell by kg, by count, or by heap (kooru)? Which fish how?",
+     "கிலோ கணக்கா, எண்ணிக்கையா, இல்ல கூறு போட்டு விப்பீங்களா? எந்த மீன் எப்படி?",
+     "", False, "F04"),
+    ("C6", IF_TIME, "Busiest day/time & crowd",
+     "Which day and time is the busiest? How many customers wait at once?",
+     "எந்த நாள், எந்த நேரம் ரொம்ப கூட்டமா இருக்கும்? ஒரே நேரத்துல எத்தனை பேர் நிப்பாங்க?",
+     "", False, "F15, F34"),
+    ("C7", IF_TIME, "Digital scale?",
+     "Does your scale show the weight digitally?",
+     "உங்க தராசு டிஜிட்டலா?",
+     "Note the brand if visible.", True, "F08"),
+
+    ("D1", MUST, "Who selects / cuts / packs / collects",
+     "Who selects the fish, who cuts, who packs, who takes the money?",
+     "மீன் எடுத்து குடுக்கிறது, வெட்டுறது, பேக் பண்றது, காசு வாங்குறது — யார் யார்?",
+     "", False, "F15, F16"),
+    ("D2", IF_TIME, "Cleaning charge",
+     "Do you charge separately for cleaning and cutting? How much?",
+     "சுத்தம் பண்ணி வெட்டுறதுக்கு தனியா காசு வாங்குவீங்களா? எவ்வளவு?",
+     "", False, "F13, F14"),
+    ("D3", IF_TIME, "Tracking orders in a crowd",
+     "When it's crowded, how do you remember whose fish is whose, and who has paid?",
+     "கூட்டமா இருக்கும்போது யார் மீன் எது, யார் காசு குடுத்தாங்கன்னு எப்படி ஞாபகம் வச்சுக்குவீங்க?",
+     "", False, "F15"),
+    ("D4", IF_TIME, "Phone / WhatsApp orders",
+     "Do people order by phone or WhatsApp?",
+     "ஃபோன்லயோ WhatsApp-லயோ ஆர்டர் வருமா?",
+     "", False, "F17"),
+    ("D5", MUST, "Phone location while cutting",
+     "Where is your phone while you're cutting fish?",
+     "மீன் வெட்டும்போது ஃபோன் எங்க இருக்கும்?",
+     "Observe: wet hands, pocket, case.", True, "F06, F41, F44"),
+
+    ("E1", MUST, "Cash vs UPI split",
+     "Roughly, how much comes as cash and how much by GPay / PhonePe?",
+     "காசா எவ்வளவு, GPay/PhonePe-ல எவ்வளவு வரும்?",
+     "A rough split is enough (e.g. 60% cash).", False, "F18, F19"),
+    ("E2", MUST, "Credit given & tracking",
+     "Do you give credit to anyone? How do you keep track of it?",
+     "யாருக்காவது கடன் குடுப்பீங்களா? அதை எப்படி கணக்கு வச்சுக்குவீங்க?",
+     "Notebook? Memory? How much is pending now?", False, "F20"),
+    ("E3", IF_TIME, "Hotels / fixed-rate customers",
+     "Do you supply hotels, messes or regular customers at a fixed rate?",
+     "ஹோட்டல், மெஸ்ஸுக்கு ரெகுலரா ஒரு ஃபிக்ஸ்டு விலைக்கு மீன் குடுப்பீங்களா?",
+     "", False, "F12, F36"),
+    ("E4", MUST, "How know daily profit",
+     "At the end of the day, how do you know if you made a profit?",
+     "நாள் முடிவுல லாபமா நஷ்டமான்னு எப்படி தெரிஞ்சுக்குவீங்க?",
+     "Counts the cash box? Notebook? Doesn't know?", False, "F22, F29"),
+    ("E5", IF_TIME, "Other expenses",
+     "What do you spend on apart from fish? (rent, wages, ice, covers, electricity)",
+     "மீன் தவிர வேற என்ன செலவு? (வாடகை, சம்பளம், ஐஸ், கவர், கரண்ட்)",
+     "", False, "F23"),
+
+    ("F1", IF_TIME, "Unsold fish handling",
+     "What do you do with fish that doesn't sell today?",
+     "இன்னைக்கு விக்காத மீனை என்ன பண்ணுவீங்க?",
+     "Ice box, freezer, discount, dry fish?", False, "F25, F26"),
+    ("F2", MUST, "Waste last week",
+     "Last week, how much fish was thrown away or sold cheap?",
+     "போன வாரம் எவ்வளவு மீன் வீணாச்சு, இல்ல குறைஞ்ச விலைக்கு குடுத்தீங்க?",
+     "Rough kg or ₹.", False, "F25, F28"),
+
+    ("G1", MUST, "When 5 free minutes",
+     "When in the day do you get 5 free minutes?",
+     "நாள்ல எப்போ 5 நிமிஷம் ஃப்ரீயா இருப்பீங்க?",
+     "Decides per-sale logging vs end-of-day count.", False, "F01, F29"),
+    ("G2", IF_TIME, "Typing / tapping / speaking",
+     "Which is easier on the phone: typing, tapping pictures, or speaking?",
+     "ஃபோன்ல டைப் பண்றதா, படத்தை தொடுறதா, பேசுறதா — எது ஈஸி?",
+     "", False, "F05, F43"),
+    ("G3", IF_TIME, "Family help with accounts",
+     "Does anyone at home help with the accounts?",
+     "வீட்டுல கணக்கு பார்க்க யாராவது உதவுவாங்களா?",
+     "Son, daughter, spouse?", False, "F30, F40"),
+
+    ("H1", MUST, "Card sort: top 3 + useless",
+     "Pick the 3 cards that would help you most, and tell me why. Which one is useless to you?",
+     "இதுல உங்களுக்கு ரொம்ப உதவியா இருக்கும்னு நினைக்கிற 3 கார்டை எடுங்க. எதுக்குன்னு சொல்லுங்க. இதுல எது தேவையே இல்ல?",
+     "Lay out the 10 picture cards. Record top 3 in order, the useless one, and their reason in their words.",
+     False, "All"),
+
+    ("I1", MUST, "Worry about data on phone",
+     "Would you worry about keeping your accounts on the phone? What if the phone is lost?",
+     "கணக்கு ஃபோன்ல இருந்தா பயமா இருக்குமா? ஃபோன் தொலைஞ்சா?",
+     "Backup, privacy, family seeing numbers.", False, "F38, F39"),
+    ("I2", IF_TIME, "Would pay ₹50–100/month",
+     "Have you ever paid for an app? Would you pay ₹50–100 a month if it showed where you lose money?",
+     "எந்த ஆப்புக்காவது காசு கட்டியிருக்கீங்களா? நஷ்டம் எங்கன்னு காட்டுனா மாசம் ₹50–100 கட்டுவீங்களா?",
+     "Note hesitation, not just yes or no.", False, ""),
+]
+
+# Picture cards shown to the owner in Section H
+FEATURE_CARDS = [
+    (1, "🤝", "பேரத்துக்கு குறைஞ்ச விலை", "Lowest price while bargaining", "F09"),
+    (2, "📒", "கடன் புத்தகம் + WhatsApp நினைவூட்டல்", "Credit book + WhatsApp reminder", "F20"),
+    (3, "📈", "இன்னைக்கு லாபம் எவ்வளவு", "Today's profit", "F29"),
+    (4, "⏰", "கெட்டுப்போகும் மீன் எச்சரிக்கை", "Alert for fish about to spoil", "F25"),
+    (5, "📋", "இன்றைய விலைப் பட்டியல் WhatsApp-ல", "Today's rate card on WhatsApp", "F35"),
+    (6, "🎫", "கூட்டத்துக்கு டோக்கன்", "Tokens for the crowd", "F15"),
+    (7, "🚚", "ஏஜென்ட் கடன் கணக்கு", "Agent / supplier credit", "F21"),
+    (8, "💵", "கல்லா கணக்கு (காசு + GPay)", "Cash box tally (cash + GPay)", "F22"),
+    (9, "📞", "ஃபோன் / WhatsApp ஆர்டர்", "Phone / WhatsApp orders", "F17"),
+    (10, "🎤", "டைப் பண்ணாம பேசி பதிவு", "Record by speaking, no typing", "F05"),
+]
+
+OBSERVATIONS = [
+    ("Phone UI language", ["Tamil", "English", "Other"]),
+    ("Phone kept in", ["Shirt pocket", "Case on counter", "Helper has it", "Other"]),
+    ("Hands wet/dirty when using phone", ["Yes", "No", "Sometimes"]),
+    ("Screen readable in shop light", ["Yes", "No", "Partly"]),
+    ("Scale type", ["Digital", "Mechanical", "Hanging", "None"]),
+    ("UPI QR sticker visible", ["Yes", "No"]),
+    ("Paper notebook / bills visible", ["Yes", "No"]),
+    ("Peak customers at once (number)", None),
+    ("Noise level", ["Low", "Medium", "High"]),
+    ("Customers can see owner's screen", ["Yes", "No", "Sometimes"]),
+    ("Anything surprising", None),
+]
+
+GUIDE = {
+    "Time and place": [
+        "Go when the shop is quiet: usually a weekday late morning or afternoon. Never Sunday morning or a festival day.",
+        "Ask the owner what time suits them.",
+        "Full set: 15 minutes. Short on time: Must-ask cards only (5 minutes).",
+        "If they get restless, jump to the card sort (H) and close.",
+        "Stand where they stand. Don't ask them to move to a table.",
+    ],
+    "How to ask": [
+        "Ask about the last time it happened, not 'would you...'.",
+        "Don't show the app or name features until the card sort.",
+        "Use their words: kadan, galla, kooru, agent, harbor names.",
+        "If they show a notebook, ask to photograph a page.",
+        "Note what you see, not only what they say.",
+    ],
+    "Bring": [
+        "These question cards + the 10 picture cards.",
+        "One answer sheet per shop, and a pen.",
+        "Phone with the current app for a 2-minute demo at the end.",
+        "A small thank-you (tea / snacks).",
+    ],
+}
+
+CLOSE = [
+    ("Now show the app for 2 minutes. Hand them the phone and say nothing. Note where they hesitate.", ""),
+    ("Can I come and just watch on a busy day?", "ஒரு கூட்டமான நாள்ல வந்து சும்மா பார்க்கலாமா?"),
+    ("Can I show you a new version in two weeks?", "ரெண்டு வாரம் கழிச்சு புது வெர்ஷன் காட்டலாமா?"),
+    ("Note their phone number (with permission). Thank them.", "ரொம்ப நன்றி!"),
+]
+
+# Coded answer columns in the Interview Log (question id -> (column label, options or None for number))
+CODED = {
+    "A5": ("A5 code: voice or type", ["Voice", "Type", "Both", "Neither"]),
+    "B5": ("B5 code: keeps records", ["Notebook", "Phone", "Memory only", "Other"]),
+    "C4": ("C4 code: minds customer seeing", ["Yes, minds", "No", "Unsure"]),
+    "E1": ("E1 code: UPI share %", None),
+    "E2": ("E2 code: gives credit", ["Yes", "No"]),
+    "E3": ("E3 code: supplies hotels/regulars", ["Yes", "No"]),
+    "E4": ("E4 code: knows daily profit by", ["Cash count", "Notebook", "Doesn't know", "Other"]),
+    "G1": ("G1 code: can log during rush", ["Yes", "Sometimes", "No"]),
+    "G3": ("G3 code: family helps", ["Yes", "No"]),
+    "I1": ("I1 code: worried about data", ["Worried", "A little", "Not worried"]),
+    "I2": ("I2 code: would pay", ["Yes", "Maybe", "No"]),
+}
+
+# ---------------------------------------------------------------- Roadmap
+
+PHASES = [
+    # name, title, goal, start week, duration weeks, exit metric
+    ("Phase 0", "Discover", "Interview 10–15 owners, observe busy mornings, test paper prototypes.",
+     1, 3, "Top 5 pains ranked; decision on per-sale logging vs end-of-day count."),
+    ("Phase 1", "Usable at the counter", "Tamil-first, 3-tap selling, secret floor price, end-of-day count, backup.",
+     4, 6, "Median time to record a sale ≤ 5 s; ≥ 60% of pilot shops log ≥ 5 of 7 days."),
+    ("Phase 2", "Money in, money out", "Payment modes, credit book, expenses, cash tally, agent credit.",
+     10, 6, "Owners reduce or stop the paper credit notebook; reminders sent weekly."),
+    ("Phase 3", "Counter flow and speed", "Cut charges, sell by heap/amount, voice, tokens, widget.",
+     16, 8, "Share of sales logged during the rush (vs end of day) rises."),
+    ("Phase 4", "Grow and plan", "WhatsApp rate card, pre-orders, price history, multi-device, scale.",
+     24, 12, "Weekly active shops grow through referrals and WhatsApp sharing."),
+]
+
+# id, group, feature, description, phase, MoSCoW, impact 1-5, effort 1-5, confidence, validating Qs, notes
+FEATURES = [
+    ("F42", "Foundation", "Tamil-first UI", "All screens in Tamil; English as small subtext.", "Phase 1", "Must", 5, 3, "High", "A3", ""),
+    ("F43", "Foundation", "Fish list with photos + Tamil names", "Seed list of local fish; owner can rename and add.", "Phase 1", "Must", 5, 2, "High", "G2", "See Fish List sheet"),
+    ("F44", "Foundation", "Big targets, sunlight theme, sound + vibration confirm", "Min 56 dp targets, high contrast, spoken confirmation.", "Phase 1", "Must", 4, 2, "High", "A3, D5", ""),
+    ("F01", "Record a sale", "Quick Sale home screen", "Fish photo grid → weight chip → auto price → saved.", "Phase 1", "Must", 5, 3, "Medium", "G1", ""),
+    ("F02", "Record a sale", "Weight chips (¼, ½, ¾, 1, 1½, 2, 3, 5 kg)", "Local units கால் / அரை / முக்கால் plus custom keypad.", "Phase 1", "Must", 4, 1, "High", "C5", ""),
+    ("F07", "Record a sale", "Last 5 sales with undo / edit", "One-tap undo instead of confirm dialogs.", "Phase 1", "Must", 3, 1, "High", "", "Undo exists in v1; extend to edit"),
+    ("F11", "Haggling", "Today's rate card", "Set each fish's price once in the morning.", "Phase 1", "Must", 4, 2, "High", "C1", ""),
+    ("F09", "Haggling", "Secret floor price", "Lowest price as colour bar or owner's private code, never plain cost.", "Phase 1", "Must", 5, 2, "Medium", "C2, C3, C4", "v1 Sell screen shows cost openly"),
+    ("F10", "Haggling", "Bargain meter with vibration", "Green → amber → red as price drops; buzz at break-even.", "Phase 1", "Should", 3, 2, "Medium", "C2", ""),
+    ("F29", "Record later", "End-of-day reconcile", "Count stock left + cash/UPI collected → app infers sales and profit.", "Phase 1", "Must", 5, 3, "Medium", "G1, E4, B5", "Possibly the most important feature"),
+    ("F24", "Stock & waste", "Morning stock count with photo tiles", "Quick count that also corrects stock.", "Phase 1", "Should", 3, 2, "Medium", "F1", "Pairs with F29"),
+    ("F38", "Trust", "Auto backup to Google Drive", "Daily backup, restore on a new phone.", "Phase 1", "Must", 5, 3, "High", "I1", ""),
+    ("F41", "Trust", "Pocket-safe touch guard", "Ignore touches in pocket / face-down.", "Phase 1", "Could", 2, 2, "Low", "D5", ""),
+    ("F18", "Money", "Payment mode per sale", "Cash / UPI / Credit in one tap.", "Phase 2", "Must", 4, 1, "High", "E1", ""),
+    ("F19", "Money", "Big UPI QR on screen", "Owner's UPI ID as a large QR for the customer.", "Phase 2", "Should", 3, 1, "Medium", "E1", ""),
+    ("F20", "Money", "Customer credit book + WhatsApp reminder", "Name/photo, amount owed, part payments, Tamil reminder.", "Phase 2", "Must", 5, 3, "Medium", "E2", "Pull to Phase 1 if card sort says so"),
+    ("F22", "Money", "End-of-day cash tally", "Expected vs counted cash, UPI received, credit given.", "Phase 2", "Must", 4, 2, "Medium", "E4", ""),
+    ("F23", "Money", "Daily shop expenses", "Ice, covers, rent, electricity, wages, advances (batta).", "Phase 2", "Should", 3, 2, "High", "B4, E5", ""),
+    ("F21", "Money", "Supplier / agent credit book", "What he owes the harbor agent, due dates.", "Phase 2", "Should", 3, 2, "Medium", "B3", ""),
+    ("F25", "Stock & waste", "'Sell today' alert at opening", "Push alert for fish that must go today, with price suggestion.", "Phase 2", "Should", 3, 2, "Medium", "F1, F2", ""),
+    ("F28", "Stock & waste", "Waste reasons with icons", "Spoiled, unsold, given free, byproduct sold.", "Phase 2", "Could", 2, 1, "Medium", "F2", ""),
+    ("F39", "Trust", "PIN lock for Profit and Credit", "Quick Sale stays unlocked.", "Phase 2", "Should", 3, 1, "Medium", "I1", ""),
+    ("F13", "Counter flow", "Cleaning / cut-type add-on charge", "Whole, curry cut, fry cut, fillet, cleaned.", "Phase 3", "Should", 3, 2, "Medium", "D2", ""),
+    ("F03", "Record a sale", "Sell by amount (₹)", "'₹500 of Nethili' → kg worked out from rate.", "Phase 3", "Should", 3, 1, "Medium", "C5", ""),
+    ("F04", "Record a sale", "Sell by heap (kooru) or by piece", "For small fish, crab and prawns.", "Phase 3", "Should", 3, 2, "Medium", "C5", ""),
+    ("F05", "Record a sale", "Tamil voice entry", "Hold mic, speak fish + weight + price.", "Phase 3", "Could", 4, 4, "Low", "A5, G2", "Market noise risk; test early"),
+    ("F15", "Counter flow", "Token / order queue", "Customer number; cutter sees queue on a second phone.", "Phase 3", "Could", 3, 4, "Low", "C6, D1, D3", ""),
+    ("F16", "Counter flow", "Assign order to helper", "'Murugan is cutting #12'.", "Phase 3", "Could", 2, 2, "Low", "A2, D1", ""),
+    ("F06", "Record a sale", "Home widget + '+ Sale' shortcut", "Skip opening the app.", "Phase 3", "Should", 3, 2, "Medium", "D5", ""),
+    ("F14", "Counter flow", "Weight before / after cleaning", "Shows real yield.", "Phase 3", "Could", 2, 1, "Low", "D2", ""),
+    ("F26", "Stock & waste", "Near-expiry discount suggestion", "Suggested price with margin shown as colour.", "Phase 3", "Could", 3, 2, "Medium", "F1", ""),
+    ("F35", "Grow", "Daily rate card to WhatsApp", "Auto image with fish photos and Tamil prices.", "Phase 4", "Should", 4, 2, "Medium", "A4", ""),
+    ("F17", "Counter flow", "Phone / WhatsApp pre-orders", "Order with pickup time.", "Phase 4", "Could", 3, 3, "Low", "D4", ""),
+    ("F12", "Haggling", "Regular-customer fixed rate", "Hotels, mess, relatives.", "Phase 4", "Should", 3, 2, "Medium", "E3", ""),
+    ("F36", "Grow", "Regular customer list", "Hotels, mess, homes with order history.", "Phase 4", "Could", 2, 2, "Low", "E3", ""),
+    ("F32", "Buying", "Harbor price history", "Cost per fish over time.", "Phase 4", "Should", 3, 2, "Medium", "B1, B2", ""),
+    ("F33", "Buying", "Suggested buy quantity", "From last 4 same-weekday sales.", "Phase 4", "Could", 3, 3, "Low", "B1", ""),
+    ("F34", "Buying", "Season and festival calendar", "Sunday rush, fishing ban, Purattasi, festivals.", "Phase 4", "Could", 3, 2, "Low", "C6", ""),
+    ("F30", "Record later", "Family-member mode", "Son/daughter enters bills and evening numbers from home.", "Phase 4", "Should", 3, 3, "Medium", "A2, G3", "Needs F40"),
+    ("F40", "Trust", "Multi-device sync", "Owner's phone + home phone share the books.", "Phase 4", "Should", 3, 4, "Medium", "G3", ""),
+    ("F37", "Grow", "Monthly summary to WhatsApp", "Image + voice note.", "Phase 4", "Could", 2, 2, "Low", "", ""),
+    ("F27", "Stock & waste", "Drip / ice weight-loss tracking", "Stock shrinks without a sale.", "Phase 4", "Could", 2, 2, "Low", "F2", ""),
+    ("F31", "Buying", "Harbor bill photo (OCR later)", "Photo now, auto-read later.", "Phase 4", "Could", 2, 4, "Low", "B2, B5", ""),
+    ("F08", "Record a sale", "Bluetooth weighing-scale", "Reads weight automatically.", "Phase 4", "Could", 3, 5, "Low", "C7", "Depends on scale brands in use"),
+]
+
+PROFILE = [
+    ("Not tech savvy", "No menus, no settings hunts, no forms. One obvious action per screen."),
+    ("Little English; some use a Tamil phone UI", "Tamil-first UI. Fish shown by photo + Tamil name. Numbers and ₹ as usual."),
+    ("Restless, managing a haggling crowd", "Recording a sale must take ≤ 3 taps / ≤ 5 seconds."),
+    ("Selects, cuts and packs fish himself (or hands to a cutter)", "Hands are wet and slippery: big targets, no precise taps, voice where it helps."),
+    ("Crowded, dirty counter; no table for a laptop", "Phone only. One-handed, standing, readable in sunlight."),
+    ("Phone in a flip/wallet case in the shirt pocket", "App opens straight to the action and survives pocket touches."),
+    ("Customers stand right next to him", "Never show cost or margin in plain numbers."),
+]
+
+DESIGN_RULES = [
+    ("Pocket to done in 5 seconds", "Open → tap fish → tap weight → done."),
+    ("Pictures before words", "Fish photo, colour, icon. Tamil words; English as small subtext."),
+    ("Thumb-sized targets", "Min 56 dp, high contrast, readable in sunlight."),
+    ("Confirm by sound and vibration", "Spoken Tamil confirmation instead of reading."),
+    ("Undo, never 'Are you sure?'", "Dialogs slow the rush."),
+    ("Secret-safe screen", "Cost and floor price as colour or a private code."),
+    ("Allow recording later", "End-of-day count fills the gaps."),
+    ("Offline always", "Sync and backup when online."),
+]
+
+RISKS = [
+    ("Owners will log sales during the rush", "They may have zero free seconds", "Observation + G1; build end-of-day reconcile regardless", "High"),
+    ("Profit is what they care about most", "Credit (kadan) and cash shortfall may hurt more", "Card sort (H1)", "High"),
+    ("Customers reading the screen is a real problem", "Some may not care", "C4 + watch where customers stand", "Medium"),
+    ("Tamil voice input works in a market", "Shouting, auctions, engine noise", "Record 30 s of audio at 3 shops; run Android Tamil speech recognition", "High"),
+    ("Owners trust a phone with their books", "Fear of loss, tax, family seeing numbers", "I1, I2", "Medium"),
+    ("Sale is by kg", "Small fish by heap, crab/prawn by count", "C5", "Medium"),
+]
+
+# condition label, Summary metric key, threshold (fraction), roadmap change
+DECISIONS = [
+    ("Most owners can't log during the rush", "no_rush", 0.5, "Make end-of-day reconcile (F29) the main flow; Quick Sale optional"),
+    ("Credit is a top pain", "credit", 0.5, "Pull credit book (F20) into Phase 1"),
+    ("Owners mind customers seeing the screen", "mind_screen", 0.4, "Keep secret floor price (F09) in Phase 1; more design time"),
+    ("Family helps with accounts", "family", 0.4, "Move multi-device (F40) and family mode (F30) up"),
+    ("Owners prefer voice notes to typing", "voice", 0.5, "Prototype voice entry (F05) earlier, even if rough"),
+    ("Most money comes by UPI", "upi", 0.5, "UPI QR + UPI tally move up; cash tally down"),
+    ("Owners sell to hotels on fixed rates", "hotels", 0.4, "Regular-customer rates (F12) + credit book together"),
+]
+
+METRICS = [
+    ("Phase 1", "Median time to record a sale", "≤ 5 seconds", "Stopwatch in pilot shops; app timing log"),
+    ("Phase 1", "Shops with data on ≥ 5 of 7 days", "≥ 60% of pilot shops", "App usage after 2 weeks"),
+    ("Phase 1", "Shops still using app after 30 days", "≥ 50%", "App usage"),
+    ("Phase 2", "Shops using credit book weekly", "≥ 50% of shops that give credit", "App usage"),
+    ("Phase 2", "Credit reminders sent per shop per week", "≥ 3", "App usage"),
+    ("Phase 3", "Sales logged during rush vs end of day", "Rising trend", "Sale timestamps"),
+    ("Phase 4", "New shops via referral / WhatsApp share", "≥ 30% of new shops", "Install source question"),
+]
+
+FISH = [
+    ("வஞ்சிரம்", "Vanjaram", "Seer fish", "kg"),
+    ("சங்கரா", "Sankara", "Red snapper", "kg"),
+    ("பாறை", "Paarai", "Trevally", "kg"),
+    ("வாவல்", "Vaaval", "Pomfret", "kg / piece"),
+    ("நெத்திலி", "Nethili", "Anchovy", "kg / heap"),
+    ("மத்தி", "Mathi", "Sardine", "kg / heap"),
+    ("கணவாய்", "Kanavai", "Squid", "kg"),
+    ("இறால்", "Eral", "Prawn", "kg / count"),
+    ("நண்டு", "Nandu", "Crab", "kg / count"),
+    ("கொடுவா", "Koduva", "Sea bass", "kg"),
+    ("கிளங்கான்", "Kilangan", "Silver whiting", "kg / heap"),
+    ("விரால்", "Viral", "Murrel", "kg"),
+    ("சுறா", "Sura", "Shark", "kg"),
+    ("ஊளி", "Ooli", "Barracuda", "kg"),
+    ("திருக்கை", "Thirukkai", "Ray", "kg"),
+    ("காலா", "Kaala", "Indian salmon", "kg"),
+]
