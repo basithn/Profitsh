@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { emptyState, State } from './types';
+import { emptyState, State } from '../lib/types';
 
 const KEY = 'profitsh:v1';
 

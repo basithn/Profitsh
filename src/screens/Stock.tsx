@@ -1,9 +1,9 @@
 import React from 'react';
 import { Alert, Text, View } from 'react-native';
-import { fmtDate, freshness, freshnessLabel, stockRows } from '../logic';
-import { useStore } from '../store';
-import { addWaste } from '../logic';
-import { Btn, C, Card, ChipRow, Empty, InfoChip, Pill, Row, Screen } from '../ui';
+import { fmtDate, freshness, freshnessLabel, stockRows } from '../lib/logic';
+import { useStore } from '../state/store';
+import { addWaste } from '../lib/logic';
+import { Btn, C, Card, ChipRow, Empty, InfoChip, Pill, Row, Screen } from '../components/ui';
 
 const tone = { expired: 'bad', today: 'bad', soon: 'warn', ok: 'good' } as const;
 

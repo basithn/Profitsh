@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
-import { addPurchase, fmtDate, knownVarieties, landedCosts, normName, startOfDay } from '../logic';
-import { useStore } from '../store';
-import { Btn, C, Card, Chip, ChipRow, DateNav, Field, H, InfoChip, Num, Row, Screen } from '../ui';
+import { addPurchase, fmtDate, knownVarieties, landedCosts, normName, startOfDay } from '../lib/logic';
+import { useStore } from '../state/store';
+import { Btn, C, Card, Chip, ChipRow, DateNav, Field, H, InfoChip, Num, Row, Screen } from '../components/ui';
 
 type Line = { variety: string; qty: string; cost: string; life: string };
 const blank = (): Line => ({ variety: '', qty: '', cost: '', life: '' });

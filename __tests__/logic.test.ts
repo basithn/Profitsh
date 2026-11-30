@@ -1,6 +1,6 @@
 import { describe, expect, test } from "@jest/globals";
-import { addPurchase, addSale, addWaste, daysLeft, freshness, landedCosts, remaining, stockRows, weekRange, weekReport, DAY, startOfDay } from '../src/logic';
-import { emptyState } from '../src/types';
+import { addPurchase, addSale, addWaste, daysLeft, freshness, landedCosts, remaining, stockRows, weekRange, weekReport, DAY, startOfDay } from '../src/lib/logic';
+import { emptyState } from '../src/lib/types';
 
 const mon = startOfDay(new Date(2026, 10, 16).getTime()); // Mon 16 Nov 2026
 

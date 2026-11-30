@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Share, Text, View } from 'react-native';
-import { fmtDate, weekRange, weekReport, DAY } from '../logic';
-import { useStore } from '../store';
-import { Btn, C, Card, ChipRow, DateNav, Empty, Field, H, InfoChip, Num, Pill, Row, Screen, toneForMargin } from '../ui';
+import { fmtDate, weekRange, weekReport, DAY } from '../lib/logic';
+import { useStore } from '../state/store';
+import { Btn, C, Card, ChipRow, DateNav, Empty, Field, H, InfoChip, Num, Pill, Row, Screen, toneForMargin } from '../components/ui';
 
 export default function Profit() {
   const { state, update } = useStore();

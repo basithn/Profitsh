@@ -5,8 +5,8 @@ import Buy from './src/screens/Buy';
 import Profit from './src/screens/Profit';
 import Sell from './src/screens/Sell';
 import Stock from './src/screens/Stock';
-import { StoreProvider, useStore } from './src/store';
-import { C } from './src/ui';
+import { StoreProvider, useStore } from './src/state/store';
+import { C } from './src/components/ui';
 
 const TABS = [
   { key: 'stock', label: 'Stock', icon: '🧊' },

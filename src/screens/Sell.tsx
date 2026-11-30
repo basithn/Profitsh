@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
-import { addSale, allocateFifo, allocCost, deleteSale, fmtDate, lastSellingPrice, marginPct, priceForMargin, round2, startOfDay, stockRows } from '../logic';
-import { useStore } from '../store';
-import { Btn, C, Card, Chip, ChipRow, Empty, Field, H, InfoChip, Num, Row, Screen, toneForMargin } from '../ui';
+import { addSale, allocateFifo, allocCost, deleteSale, fmtDate, lastSellingPrice, marginPct, priceForMargin, round2, startOfDay, stockRows } from '../lib/logic';
+import { useStore } from '../state/store';
+import { Btn, C, Card, Chip, ChipRow, Empty, Field, H, InfoChip, Num, Row, Screen, toneForMargin } from '../components/ui';
 
 export default function Sell() {
   const { state, update } = useStore();
