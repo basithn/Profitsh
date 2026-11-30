@@ -1,8 +1,8 @@
 # Shop Owner Questionnaire / கடை உரிமையாளர் கேள்விகள்
 
-_For in-person interviews. Ask in spoken Tamil; the interviewer writes the answers. Feeds the [product roadmap](product-roadmap.md)._
+_For in-person interviews. Ask in spoken Tamil; the interviewer writes the answers. Feeds the [product roadmap](../../02_Product/Roadmap/product-roadmap.md)._
 
-**Files for the visit:** [Questionnaire-Cards.pdf](Questionnaire-Cards.pdf) (print, cut, laminate) · [Questionnaire-Answer-Sheet.pdf](Questionnaire-Answer-Sheet.pdf) (one per shop) · [Profitsh-Questionnaire.xlsx](Profitsh-Questionnaire.xlsx) (enter answers; summary calculates itself).
+**Files for the visit:** [Questionnaire-Cards.pdf](Print/Questionnaire-Cards.pdf) (print, cut, laminate) · [Questionnaire-Answer-Sheet.pdf](Print/Questionnaire-Answer-Sheet.pdf) (one per shop) · [Profitsh-Questionnaire.xlsx](Profitsh-Questionnaire.xlsx) (enter answers; summary calculates itself).
 
 > ⚠️ The Tamil lines are a colloquial first draft. Have a native speaker from the target market check them before the first visit.
 
@@ -165,4 +165,4 @@ A2, A3, A5 · B2, B5 · C1, C2, C4 · D1, D5 · E1, E2, E4 · F2 · G1 · **H (c
 3. Tally E1 and E2 → cash vs UPI share; % of shops giving credit; typical credit outstanding.
 4. Tally C4 → % who mind customers seeing the screen.
 5. Tally A3 + A5 → % with Tamil phone UI; % who prefer voice.
-6. Update the roadmap using the table in §6 of [product-roadmap.md](product-roadmap.md).
+6. Update the roadmap using the table in §6 of [product-roadmap.md](../../02_Product/Roadmap/product-roadmap.md).

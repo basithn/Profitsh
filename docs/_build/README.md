@@ -3,8 +3,8 @@
 All text lives in `content.py`. After editing it (e.g. Tamil corrections):
 
 ```bash
-python3 docs/build/build_xlsx.py     # Profitsh-Roadmap.xlsx, Profitsh-Questionnaire.xlsx
-python3 docs/build/build_cards.py    # Questionnaire-Cards.pdf, Questionnaire-Answer-Sheet.pdf
+python3 docs/_build/build_xlsx.py     # Profitsh-Roadmap.xlsx, Profitsh-Questionnaire.xlsx
+python3 docs/_build/build_cards.py    # Questionnaire-Cards.pdf, Questionnaire-Answer-Sheet.pdf
 ```
 
 Needs Python `openpyxl`, Node `playwright` with Chromium, and a Tamil font (e.g. Noto Sans Tamil).

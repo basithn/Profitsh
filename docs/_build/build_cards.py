@@ -1,6 +1,6 @@
 """Build printable interview cards + answer sheet (HTML -> PDF via Chromium) from content.py.
 
-Output: docs/Questionnaire-Cards.pdf, docs/Questionnaire-Answer-Sheet.pdf
+Output: docs/03_Research/Questionnaire/Print/*.pdf
 Needs a Tamil font (e.g. Noto Sans Tamil) installed for correct rendering.
 """
 import html
@@ -304,5 +304,5 @@ if __name__ == "__main__":
     if keep:
         open(os.path.join(HERE, "cards.html"), "w", encoding="utf-8").write(cards)
         open(os.path.join(HERE, "answer-sheet.html"), "w", encoding="utf-8").write(sheet)
-    render(cards, os.path.join(OUT, "Questionnaire-Cards.pdf"))
-    render(sheet, os.path.join(OUT, "Questionnaire-Answer-Sheet.pdf"))
+    render(cards, os.path.join(OUT, "03_Research", "Questionnaire", "Print", "Questionnaire-Cards.pdf"))
+    render(sheet, os.path.join(OUT, "03_Research", "Questionnaire", "Print", "Questionnaire-Answer-Sheet.pdf"))

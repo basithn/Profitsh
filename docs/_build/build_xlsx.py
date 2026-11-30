@@ -1,4 +1,4 @@
-"""Build docs/Profitsh-Roadmap.xlsx and docs/Profitsh-Questionnaire.xlsx from content.py."""
+"""Build the roadmap workbook (docs/02_Product/Roadmap) and questionnaire workbook (docs/03_Research/Questionnaire) from content.py."""
 import datetime as dt
 import os
 import sys
@@ -372,7 +372,7 @@ def build_roadmap():
         ws.sheet_properties.tabColor = {
             "Overview": NAVY, "Feature Backlog": "2E7D32", "Timeline": "1E88E5",
         }.get(ws.title, "90A4AE")
-    path = os.path.join(OUT, "Profitsh-Roadmap.xlsx")
+    path = os.path.join(OUT, "02_Product", "Roadmap", "Profitsh-Roadmap.xlsx")
     wb.save(path)
     return path
 
@@ -686,7 +686,7 @@ def build_questionnaire():
         ws.sheet_view.showGridLines = False
         ws.sheet_properties.tabColor = {"Guide": NAVY, "Interview Log": "2E7D32", "Summary": "C2571A",
                                         "Card Sort": "B8860B"}.get(ws.title, "90A4AE")
-    path = os.path.join(OUT, "Profitsh-Questionnaire.xlsx")
+    path = os.path.join(OUT, "03_Research", "Questionnaire", "Profitsh-Questionnaire.xlsx")
     wb.save(path)
     return path
 

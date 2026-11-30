@@ -1,7 +1,7 @@
 """Single source of truth for the roadmap workbook, questionnaire workbook and printable cards.
 
 Edit text here (e.g. after a native-speaker Tamil review), then run:
-    python3 docs/build/build_xlsx.py && python3 docs/build/build_cards.py
+    python3 docs/_build/build_xlsx.py && python3 docs/_build/build_cards.py
 """
 
 # ---------------------------------------------------------------- Questionnaire

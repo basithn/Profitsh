@@ -1,6 +1,6 @@
 # Profitsh – Product Roadmap (Brainstorm)
 
-_Status: draft for discussion · Nov 2026 · Validate with the shop-owner questionnaire ([shop-owner-questionnaire.md](shop-owner-questionnaire.md)) before building Phase 2+._
+_Status: draft for discussion · Nov 2026 · Validate with the shop-owner questionnaire ([shop-owner-questionnaire.md](../../03_Research/Questionnaire/shop-owner-questionnaire.md)) before building Phase 2+._
 
 _Working copy with scoring, timeline and status tracking: [Profitsh-Roadmap.xlsx](Profitsh-Roadmap.xlsx)._
 
