@@ -50,6 +50,12 @@ def validate(cfg):
             errors.append(f"question '{qid}' uses unknown section '{q.get('section')}'")
         if not q.get("primary"):
             errors.append(f"question '{qid}' has no 'primary' text")
+    for q in cfg.get("questions", []):
+        if len(q.get("primary", "")) > 140:
+            print(f"warning: question '{q.get('id')}' primary text is long ({len(q['primary'])} chars); "
+                  "it may overflow the card. Shorten it or move detail to 'secondary'.", file=sys.stderr)
+        if q.get("priority", "optional") not in ("must", "optional"):
+            errors.append(f"question '{q.get('id')}' has priority '{q.get('priority')}' (use 'must' or 'optional')")
     if errors:
         sys.exit("Content file has problems:\n  - " + "\n  - ".join(errors))
 
@@ -60,12 +66,16 @@ def slugify(text):
 
 
 def priority_info(cfg, key):
-    """Return (label, css class) for a priority key, using config overrides if given."""
+    """Return (label, secondary label, css class). Override per key with a string
+    or {"label": ..., "secondary": ...} in cfg["priority_labels"]."""
     base = dict(PRIORITY_DEFAULTS.get(key, {"label": key.upper(), "style": "optional"}))
     override = cfg.get("priority_labels", {}).get(key)
-    if override:
+    if isinstance(override, str):
         base["label"] = override
-    return base["label"], base["style"]
+    elif isinstance(override, dict):
+        base["label"] = override.get("label", base["label"])
+        base["secondary"] = override.get("secondary", "")
+    return base["label"], base.get("secondary", ""), base["style"]
 
 
 # ---------------------------------------------------------------- styles
@@ -95,6 +105,7 @@ body {{ font-family: '{font}', '{secondary_font}', sans-serif; color: #1a1a1a;
 .qid {{ min-width: 13mm; height: 13mm; padding: 0 2mm; border-radius: 6.5mm; color: #fff; font-weight: 800;
         font-size: 12pt; display: flex; align-items: center; justify-content: center; flex: none; }}
 .badge {{ border-radius: 2mm; padding: 1.2mm 2.6mm; font-size: 8pt; font-weight: 800; line-height: 1.25; }}
+.badge small {{ display: block; font-weight: 600; font-size: 7.5pt; }}
 .badge.must {{ background: #c62828; color: #fff; }}
 .badge.optional {{ border: 0.4mm solid #9e9e9e; color: #616161; }}
 .obs {{ margin-left: auto; font-size: 7.5pt; font-weight: 800; color: #6b3fa0; border: 0.4mm solid #6b3fa0;
@@ -130,8 +141,9 @@ body {{ font-family: '{font}', '{secondary_font}', sans-serif; color: #1a1a1a;
 
 # ---------------------------------------------------------------- cards
 def badge(cfg, pr):
-    label, style = priority_info(cfg, pr)
-    return f'<div class="badge {style}">{E(label)}</div>'
+    label, secondary, style = priority_info(cfg, pr)
+    sub = f'<small class="pri">{E(secondary)}</small>' if secondary else ""
+    return f'<div class="badge {style}">{E(label)}{sub}</div>'
 
 
 def section_map(cfg):
@@ -161,11 +173,13 @@ def question_card(cfg, sec, i, total, q):
 </div>"""
 
 
-def info_card(title, body, color="#1f3a5f", band="For the interviewer"):
+def info_card(cfg, title, body, color="#1f3a5f", band="For the interviewer"):
+    footer = cfg.get("interviewer_footer", "For the interviewer · not shown to the respondent")
     return f"""
 <div class="card">
-  <div class="band" style="background:{color}"><span>{E(band)}</span><span>{E(title)}</span></div>
+  <div class="band" style="background:{color}"><span>{E(band)}</span><span>{E(cfg['title'])}</span></div>
   <div class="inner info"><h2>{E(title)}</h2>{body}</div>
+  <div class="foot"><span>&nbsp;</span><span>{E(footer)}</span></div>
 </div>"""
 
 
@@ -181,6 +195,7 @@ def cover_card(cfg, total_q, total_must):
     <p><b>{total_q} question cards</b> in {len(cfg['sections'])} sections, plus {len(cfg.get('picture_cards', []))} picture cards.</p>
     <p><b>{total_must} must-ask</b> cards make the short version.</p>
     <p>{E(cfg.get('cover_note', 'Read the main-language line aloud. Write answers on the answer sheet.'))}</p>
+    <div style="margin-top:auto;font-size:34pt;font-family:'Noto Color Emoji',sans-serif">{E(cfg.get('cover_icon', ''))}</div>
   </div>
 </div>"""
 
@@ -199,14 +214,14 @@ def legend_card(cfg, total_q, total_must):
         f'<div class="legend-row">{badge(cfg, k)}&nbsp; {n} question(s)</div>'
         for k, n in (("must", total_must), ("optional", total_q - total_must)))
     body = f"<h3>Sections</h3>{rows}<h3>Priority on every card</h3>{pri_rows}"
-    return info_card("Sections and priority", body)
+    return info_card(cfg, "Sections and priority", body)
 
 
 def guide_cards(cfg):
     out = []
     for g in cfg.get("guide", []):
         items = "".join(f"<li>{E(x)}</li>" for x in g.get("items", []))
-        out.append(info_card(g["title"], f"<ul>{items}</ul>", color=g.get("color", "#0f7c7a")))
+        out.append(info_card(cfg, g["title"], f"<ul>{items}</ul>", color=g.get("color", "#0f7c7a")))
     return out
 
 
@@ -218,7 +233,7 @@ def route_card(cfg, must_ids):
              ".route span{color:#fff;font-weight:800;font-size:9pt;border-radius:1.5mm;padding:1mm 2mm}</style>")
     body = (f"{style}<p>Short version: ask only these {len(must_ids)} cards, in this order:</p>"
             f"<div class='route'>{chips}</div>")
-    return info_card("Short route", body, color="#c62828")
+    return info_card(cfg, "Short route", body, color="#c62828")
 
 
 def cfg_sec_color(cfg, qid):
@@ -231,16 +246,31 @@ def closing_card(cfg):
     items = cfg.get("closing", [])
     if not items:
         return ""
-    lis = "".join(f"<li>{E(x)}</li>" for x in items)
-    return info_card("Closing", f"<ol>{lis}</ol>", color="#455a64", band="Last card")
+    def line(x):
+        if isinstance(x, dict):
+            sec = f"<br>{E(x['secondary'])}" if x.get("secondary") else ""
+            return f"<li><b class='pri' style='font-size:11pt'>{E(x.get('primary', ''))}</b>{sec}</li>"
+        return f"<li>{E(x)}</li>"
+    lis = "".join(line(x) for x in items)
+    return info_card(cfg, "Closing", f"<ol>{lis}</ol>", color="#455a64", band="Last card")
+
+
+def obs_label(o):
+    return o["label"] if isinstance(o, dict) else o
+
+
+def obs_options_text(o):
+    if isinstance(o, dict) and o.get("options"):
+        return ": " + E(" / ".join(o["options"]))
+    return ""
 
 
 def observe_card(cfg):
     obs = cfg.get("observations", [])
     if not obs:
         return ""
-    lis = "".join(f"<li>{E(o)}</li>" for o in obs)
-    return info_card("Observe (do not ask)", f"<ul class='check'>{lis}</ul>", color="#6b3fa0",
+    lis = "".join(f"<li>{E(obs_label(o))}{obs_options_text(o)}</li>" for o in obs)
+    return info_card(cfg, "Observe (do not ask)", f"<ul class='check'>{lis}</ul>", color="#6b3fa0",
                      band="Observation checklist")
 
 
@@ -334,9 +364,11 @@ def build_sheet_html(cfg):
             opts = f'<div class="opts">{E(q["answer_hint"])}</div>'
         star = "*" if q.get("priority") == "must" else ""
         rows.append(f'<tr><td class="id" style="background:{color}">{E(q["id"])}</td>'
-                    f'<td class="pr">{star}</td><td class="lab">{E(q["short"] or q["primary"])}</td>'
+                    f'<td class="pr">{star}</td><td class="lab">{E(q.get("short") or q["primary"])}</td>'
                     f'<td class="ans">{opts}</td></tr>')
-    obs = "".join(f"<div>{E(o)}: ____________</div>" for o in cfg.get("observations", []))
+    obs = "".join(
+        f"<div><b>{E(obs_label(o))}</b>{obs_options_text(o) if isinstance(o, dict) and o.get('options') else ': ____________'}</div>"
+        for o in cfg.get("observations", []))
     obs_block = f"<h2>Observations (do not ask; note what you see)</h2><div class='obsgrid'>{obs}</div>" if obs else ""
     return f"""<!doctype html><html><head><meta charset='utf-8'><title>Answer sheet</title>
 <style>{SHEET_CSS}</style></head><body>
@@ -383,16 +415,49 @@ def render(html_text, out_pdf, keep_html=None):
     print(out_pdf)
 
 
+def preflight(font=None):
+    """Check Node, Playwright and (optionally) a font. Returns a list of problems."""
+    problems = []
+    if subprocess.run(["node", "--version"], capture_output=True).returncode != 0:
+        problems.append("Node.js not found. Install Node.js.")
+    else:
+        r = subprocess.run(["node", "-e", "require('playwright')"], capture_output=True, text=True)
+        if r.returncode != 0:
+            problems.append("Node package 'playwright' not found. Install it (npm i -g playwright) and set "
+                            "NODE_PATH=$(npm root -g) if it is installed globally.")
+    if font:
+        r = subprocess.run(["fc-list", f":family={font}"], capture_output=True, text=True)
+        if r.returncode == 0 and not r.stdout.strip():
+            problems.append(f"Font '{font}' is not installed; text in that script will render as boxes.")
+    return problems
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("content", help="content JSON file")
-    ap.add_argument("--out", required=True, help="output folder (created if missing)")
+    ap.add_argument("content", nargs="?", help="content JSON file")
+    ap.add_argument("--out", help="output folder (created if missing)")
     ap.add_argument("--keep-html", action="store_true", help="also keep the HTML next to the PDFs")
+    ap.add_argument("--check", action="store_true", help="only check Node, Playwright, fonts and the content file")
     args = ap.parse_args()
+    if not args.content or (not args.out and not args.check):
+        ap.error("give a content file and --out (or --check)")
+    if args.check:
+        font = None
+        if args.content:
+            with open(args.content, encoding="utf-8") as fh:
+                cfg = json.load(fh)
+            validate(cfg)
+            font = cfg.get("font")
+        problems = preflight(font)
+        print("OK: ready to build" if not problems else "Problems:\n  - " + "\n  - ".join(problems))
+        sys.exit(1 if problems else 0)
 
     with open(args.content, encoding="utf-8") as fh:
         cfg = json.load(fh)
     validate(cfg)
+    problems = preflight(cfg.get("font"))
+    if problems:
+        sys.exit("Cannot render:\n  - " + "\n  - ".join(problems))
     os.makedirs(args.out, exist_ok=True)
     slug = cfg.get("file_slug") or slugify(cfg["title"])
     cards_pdf = os.path.join(args.out, f"{slug}-cards.pdf")
