@@ -17,8 +17,8 @@ The single source of truth for what to build next. Development is driven by this
 ## Phase 2 — Project foundations
 - [x] Folder structure: `src/lib`, `src/state`, `src/components`, `src/screens`, `docs/`
 - [x] Roadmap-driven workflow documented in `CLAUDE.md`
-- [ ] Lint setup (`npx expo lint`) and add to CI
-- [ ] Typecheck + tests run in CI before APK build
+- [x] Lint setup (`npm run lint`, eslint-config-expo flat config) and added to CI
+- [x] Lint + typecheck + tests run in CI (`CI.yml`) and before the APK build (`Build.yml`)
 
 ## Phase 3 — Candidate features (unprioritised; see `claude/fish-shop-features-brainstorm-kp2xuv` branch for ideas)
 - [ ] Data export/backup (CSV / share sheet)

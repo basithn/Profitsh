@@ -2,13 +2,15 @@ import React, { useState } from 'react';
 import { Share, Text, View } from 'react-native';
 import { fmtDate, weekRange, weekReport, DAY } from '../lib/logic';
 import { useStore } from '../state/store';
+import { useNow } from '../state/useNow';
 import { Btn, C, Card, ChipRow, DateNav, Empty, Field, H, InfoChip, Num, Pill, Row, Screen, toneForMargin } from '../components/ui';
 
 export default function Profit() {
   const { state, update } = useStore();
+  const now = useNow();
   const cur = state.settings.currency;
   const [off, setOff] = useState(0);
-  const { start, end } = weekRange(Date.now(), off);
+  const { start, end } = weekRange(now, off);
   const rep = weekReport(state, start, end);
   const label = `${fmtDate(start)} – ${fmtDate(end - DAY)}`;
   const money = (n: number) => `${n < 0 ? '-' : ''}${cur}${Math.abs(Math.round(n)).toLocaleString()}`;

@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
-import { addSale, allocateFifo, allocCost, deleteSale, fmtDate, lastSellingPrice, marginPct, priceForMargin, round2, startOfDay, stockRows } from '../lib/logic';
+import { addSale, allocateFifo, allocCost, deleteSale, lastSellingPrice, marginPct, priceForMargin, round2, startOfDay, stockRows } from '../lib/logic';
 import { useStore } from '../state/store';
+import { useNow } from '../state/useNow';
 import { Btn, C, Card, Chip, ChipRow, Empty, Field, H, InfoChip, Num, Row, Screen, toneForMargin } from '../components/ui';
 
 export default function Sell() {
   const { state, update } = useStore();
+  const now = useNow();
   const cur = state.settings.currency;
   const rows = stockRows(state);
   const [variety, setVariety] = useState('');
@@ -29,13 +31,13 @@ export default function Sell() {
   };
 
   const save = () => {
-    const res = addSale(state, { variety, qty: q, pricePerKg: p, date: Date.now() });
+    const res = addSale(state, { variety, qty: q, pricePerKg: p, date: now });
     if (res.error) return Alert.alert('Not enough stock', res.error);
-    update((s) => addSale(s, { variety, qty: q, pricePerKg: p, date: Date.now() }).state);
+    update((s) => addSale(s, { variety, qty: q, pricePerKg: p, date: now }).state);
     setQty('');
   };
 
-  const today = state.sales.filter((x) => x.date >= startOfDay(Date.now())).sort((a, b) => b.date - a.date);
+  const today = state.sales.filter((x) => x.date >= startOfDay(now)).sort((a, b) => b.date - a.date);
 
   return (
     <Screen>
@@ -72,7 +74,7 @@ export default function Sell() {
       </Card>
 
       <Card>
-        <H>Today's sales</H>
+        <H>Today&apos;s sales</H>
         {today.length === 0 && <Empty text="No sales yet today." />}
         {today.map((x) => (
           <Row key={x.id} style={{ justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6, borderTopWidth: 1, borderTopColor: C.line }}>

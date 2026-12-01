@@ -19,4 +19,4 @@ npm i -g eas-cli && eas login
 eas build -p android --profile preview
 ```
 ## Dev
-`npm test` (business logic tests), `npm run typecheck`. Plan and status: `docs/ROADMAP.md`.
+`npm test` (business logic tests), `npm run typecheck`, `npm run lint`. Plan and status: `docs/ROADMAP.md`.

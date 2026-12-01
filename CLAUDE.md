@@ -29,4 +29,4 @@ assets/                Icons and splash images
 Keep business rules in `src/lib` (pure, unit-tested); screens only render and call into it.
 
 ## Definition of done
-`npx tsc --noEmit` and `npm test` pass (and `npx expo lint` once configured), roadmap updated, committed, and pushed to both synced branches per AGENTS.md.
+`npx tsc --noEmit`, `npm test` and `npm run lint`, roadmap updated, committed, and pushed to both synced branches per AGENTS.md.

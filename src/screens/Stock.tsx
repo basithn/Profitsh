@@ -1,15 +1,15 @@
 import React from 'react';
 import { Alert, Text, View } from 'react-native';
-import { fmtDate, freshness, freshnessLabel, stockRows } from '../lib/logic';
+import { addWaste, fmtDate, freshness, freshnessLabel, stockRows } from '../lib/logic';
 import { useStore } from '../state/store';
-import { addWaste } from '../lib/logic';
+import { useNow } from '../state/useNow';
 import { Btn, C, Card, ChipRow, Empty, InfoChip, Pill, Row, Screen } from '../components/ui';
 
 const tone = { expired: 'bad', today: 'bad', soon: 'warn', ok: 'good' } as const;
 
 export default function Stock() {
   const { state, update } = useStore();
-  const now = Date.now();
+  const now = useNow();
   const cur = state.settings.currency;
   const rows = stockRows(state);
   const totalKg = rows.reduce((a, r) => a + r.qty, 0);
@@ -19,7 +19,7 @@ export default function Stock() {
   const writeOff = (id: string, qty: number, variety: string, expired: boolean) =>
     Alert.alert(`Write off ${qty} kg ${variety}?`, 'Records the stock as spoiled/discarded; its cost counts as a loss.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Write off', style: 'destructive', onPress: () => update((s) => addWaste(s, { batchId: id, qty, reason: expired ? 'expired' : 'spoiled', date: Date.now() })) },
+      { text: 'Write off', style: 'destructive', onPress: () => update((s) => addWaste(s, { batchId: id, qty, reason: expired ? 'expired' : 'spoiled', date: now })) },
     ]);
 
   return (

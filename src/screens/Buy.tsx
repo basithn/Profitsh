@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Alert, Text } from 'react-native';
 import { addPurchase, fmtDate, knownVarieties, landedCosts, normName, startOfDay } from '../lib/logic';
 import { useStore } from '../state/store';
+import { useNow } from '../state/useNow';
 import { Btn, C, Card, Chip, ChipRow, DateNav, Field, H, InfoChip, Num, Row, Screen } from '../components/ui';
 
 type Line = { variety: string; qty: string; cost: string; life: string };
@@ -9,6 +10,7 @@ const blank = (): Line => ({ variety: '', qty: '', cost: '', life: '' });
 
 export default function Buy({ onSaved }: { onSaved: () => void }) {
   const { state, update } = useStore();
+  const now = useNow();
   const cur = state.settings.currency;
   const [daysAgo, setDaysAgo] = useState(0);
   const [harbor, setHarbor] = useState('');
@@ -24,7 +26,7 @@ export default function Buy({ onSaved }: { onSaved: () => void }) {
   const calc = valid.map((l) => ({ qty: Num(l.qty), rawCostPerKg: Num(l.cost) }));
   const landed = landedCosts(calc, Num(extra));
   const total = calc.reduce((a, l) => a + l.qty * l.rawCostPerKg, 0) + Num(extra);
-  const date = startOfDay(Date.now()) - daysAgo * 86400000;
+  const date = startOfDay(now) - daysAgo * 86400000;
 
   const save = () => {
     update((s) =>
