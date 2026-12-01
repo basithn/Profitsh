@@ -19,6 +19,7 @@ The single source of truth for what to build next. Development is driven by this
 - [x] Roadmap-driven workflow documented in `CLAUDE.md`
 - [x] Lint setup (`npm run lint`, eslint-config-expo flat config) and added to CI
 - [x] Lint + typecheck + tests run in CI (`CI.yml`) and before the APK build (`Build.yml`)
+- [x] Roadmap mindmap (`docs/roadmap-mindmap.html`): features grouped by phase and theme; update its `DATA` object when this file changes
 
 ## Phase 3 — Candidate features (unprioritised; see `claude/fish-shop-features-brainstorm-kp2xuv` branch for ideas)
 - [ ] Data export/backup (CSV / share sheet)

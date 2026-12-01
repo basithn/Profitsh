@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fish Shop Ledger Roadmap Mindmap</title>
+<style>
+  /* Layout: left-to-right tree. Root -> phase -> feature group -> feature. Nodes are HTML, links are SVG curves. */
+  :root {
+    --bg: #f3f6f7;
+    --panel: #ffffff;
+    --fg: #14262e;
+    --muted: #5b707a;
+    --line: #b9c8cf;
+    --root: #0e4f63;
+    --root-fg: #ffffff;
+    --done: #1f7a54;
+    --done-bg: #e3f3eb;
+    --plan: #b0620f;
+    --plan-bg: #fdf1e0;
+    --p1: #1d6f8c;
+    --p2: #5a6bb0;
+    --p3: #b0620f;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1a20; --panel: #14262e; --fg: #e4eef2; --muted: #8fa5af; --line: #35505c;
+      --root: #2f9bbb; --root-fg: #04161c;
+      --done: #55c795; --done-bg: #123327; --plan: #f0a75a; --plan-bg: #35250f;
+      --p1: #5db8d6; --p2: #9aa8e6; --p3: #f0a75a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1a20; --panel: #14262e; --fg: #e4eef2; --muted: #8fa5af; --line: #35505c;
+    --root: #2f9bbb; --root-fg: #04161c;
+    --done: #55c795; --done-bg: #123327; --plan: #f0a75a; --plan-bg: #35250f;
+    --p1: #5db8d6; --p2: #9aa8e6; --p3: #f0a75a;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 14px/1.4 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding-block: 24px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  header { max-width: 1100px; margin: 0 auto 16px; }
+  h1 { margin: 0 0 4px; font-size: 1.5rem; text-wrap: balance; }
+  header p { margin: 0; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dot.done { background: var(--done); }
+  .dot.plan { border: 2px dashed var(--plan); }
+  .scroller { max-width: 1100px; margin: 0 auto; overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  #map { position: relative; margin: 20px; }
+  #map svg { position: absolute; inset: 0; pointer-events: none; }
+  .node { position: absolute; display: flex; align-items: center; padding: 6px 12px; border-radius: 8px; line-height: 1.3; min-width: 0; }
+  .root { background: var(--root); color: var(--root-fg); font-weight: 700; font-size: 16px; justify-content: center; text-align: center; }
+  .phase { border: 2px solid var(--c); color: var(--c); font-weight: 700; flex-direction: column; align-items: flex-start; justify-content: center; background: var(--panel); }
+  .phase small { font-weight: 500; color: var(--muted); font-size: 11px; }
+  .group { font-weight: 600; background: var(--panel); border: 1px solid var(--line); border-bottom: 3px solid var(--c); }
+  .leaf { font-size: 13px; border: 1px solid var(--line); gap: 8px; }
+  .leaf.done { background: var(--done-bg); border-color: transparent; }
+  .leaf.plan { background: var(--plan-bg); border: 1px dashed var(--plan); }
+  .leaf::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; }
+  .leaf.done::before { background: var(--done); }
+  .leaf.plan::before { border: 2px dashed var(--plan); }
+  .leaf code { font-size: 12px; }
+  footer { max-width: 1100px; margin: 12px auto 0; color: var(--muted); font-size: 12px; }
+  :focus-visible { outline: 2px solid var(--root); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fish Shop Ledger roadmap</h1>
+  <p>Features grouped by phase and theme. Source of truth: <code>docs/ROADMAP.md</code>.</p>
+  <div class="legend">
+    <span><i class="dot done"></i>Done</span>
+    <span><i class="dot plan"></i>Planned</span>
+    <span id="count"></span>
+  </div>
+</header>
+
+<div class="scroller" tabindex="0" aria-label="Roadmap mindmap, scrolls sideways on small screens">
+  <div id="map"></div>
+</div>
+<footer>Edit the <code>DATA</code> object in this file when the roadmap changes.</footer>
+
+<script>
+const DATA = {
+  title: "Fish Shop Ledger",
+  phases: [
+    { name: "Phase 1", sub: "Core ledger (v1.0)", color: "--p1", groups: [
+      { name: "Daily workflow tabs", items: [
+        ["done", "Buy: harbor trips, shared costs, landed cost/kg"],
+        ["done", "Stock: batches, freshness badges, sell-first alert, write-off"],
+        ["done", "Sell: FIFO deduction, live margin, target-margin price, undo"],
+        ["done", "Profit: weekly sales, cost, wastage, net profit, movement ledger"] ] },
+      { name: "Reliability", items: [
+        ["done", "Offline-first persistence (AsyncStorage)"],
+        ["done", "Unit tests for business logic"],
+        ["done", "CI: Android APK build workflow"] ] },
+      { name: "Experience", items: [
+        ["done", "Unified UI across tabs; Sell pricing as chips"] ] }
+    ]},
+    { name: "Phase 2", sub: "Project foundations", color: "--p2", groups: [
+      { name: "Structure", items: [
+        ["done", "Folder structure: lib, state, components, screens, docs"],
+        ["done", "Roadmap-driven workflow in CLAUDE.md"] ] },
+      { name: "Quality gates", items: [
+        ["done", "Lint setup (eslint-config-expo), added to CI"],
+        ["done", "Lint + typecheck + tests in CI and before APK build"] ] }
+    ]},
+    { name: "Phase 3", sub: "Candidate features", color: "--p3", groups: [
+      { name: "Data safety", items: [["plan", "Data export / backup (CSV, share sheet)"]] },
+      { name: "Sales & customers", items: [
+        ["plan", "Customer credit (udhaar) tracking"],
+        ["plan", "Multiple price tiers (retail / wholesale)"] ] },
+      { name: "Engagement", items: [["plan", "Daily summary, low-stock and expiry notifications"]] },
+      { name: "Reach", items: [["plan", "Localisation"]] }
+    ]}
+  ]
+};
+
+const W = { root: 150, phase: 170, group: 170, leaf: 380, gap: 50 };
+const ROW = 46;
+const map = document.getElementById("map");
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.createElementNS(NS, "svg");
+map.appendChild(svg);
+
+const xRoot = 0, xPhase = W.root + W.gap, xGroup = xPhase + W.phase + W.gap, xLeaf = xGroup + W.group + W.gap;
+const totalW = xLeaf + W.leaf;
+let row = 0, total = 0, done = 0;
+const links = [];
+
+function node(cls, text, x, y, w, h, color, extra) {
+  const d = document.createElement("div");
+  d.className = "node " + cls;
+  d.style.cssText = `left:${x}px;top:${y - h / 2}px;width:${w}px;height:${h}px;` + (color ? `--c:var(${color});` : "");
+  d.innerHTML = text;
+  map.appendChild(d);
+  return d;
+}
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+
+const phaseYs = [];
+DATA.phases.forEach(p => {
+  const groupYs = [];
+  p.groups.forEach(g => {
+    const leafYs = [];
+    g.items.forEach(([st, label]) => {
+      const y = row * ROW + ROW / 2; row++;
+      total++; if (st === "done") done++;
+      node("leaf " + st, esc(label), xLeaf, y, W.leaf, ROW - 8);
+      leafYs.push(y);
+    });
+    const gy = mean(leafYs);
+    node("group", esc(g.name), xGroup, gy, W.group, 40, p.color);
+    leafYs.forEach(ly => links.push([xGroup + W.group, gy, xLeaf, ly, p.color]));
+    groupYs.push(gy);
+    row += 0.25; // small gap between groups
+  });
+  const py = mean(groupYs);
+  node("phase", `${esc(p.name)}<small>${esc(p.sub)}</small>`, xPhase, py, W.phase, 54, p.color);
+  groupYs.forEach(gy => links.push([xPhase + W.phase, py, xGroup, gy, p.color]));
+  phaseYs.push(py);
+  row += 0.5; // larger gap between phases
+});
+const ry = mean(phaseYs);
+node("root", esc(DATA.title), xRoot, ry, W.root, 64);
+DATA.phases.forEach((p, i) => links.push([xRoot + W.root, ry, xPhase, phaseYs[i], p.color]));
+
+const H = row * ROW;
+map.style.width = totalW + "px";
+map.style.height = H + "px";
+svg.setAttribute("width", totalW);
+svg.setAttribute("height", H);
+links.forEach(([x1, y1, x2, y2, c]) => {
+  const p = document.createElementNS(NS, "path");
+  const mx = (x1 + x2) / 2;
+  p.setAttribute("d", `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+  p.setAttribute("fill", "none");
+  p.setAttribute("stroke", `var(${c})`);
+  p.setAttribute("stroke-width", "2");
+  p.setAttribute("stroke-opacity", "0.55");
+  svg.appendChild(p);
+});
+document.getElementById("count").textContent = `${done} of ${total} features done`;
+</script>
+</body>
+</html>
