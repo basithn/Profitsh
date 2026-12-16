@@ -1,0 +1,2287 @@
+{
+  "schemaVersion": 1,
+  "generated": "2026-12-16",
+  "about": "Day scenarios for the Profitsh owner pitch. Every result was computed with the app's own src/lib logic (addPurchase, addSale, addWaste, addExpense, periodReport) on branch claude/pilot-ready-v1-1, so it matches Accounts > Day. Each scenario and each variant is computed on a fresh book: no stock carries between scenarios. Prices are illustrative, not market data.",
+  "currency": "INR",
+  "priceNote": "Harbor and counter prices are illustrative for a Chennai shop in December. For scale, a DT Next report on 26 Oct 2026 listed Kasimedu prices of seer ₹950, trevally ₹500, red snapper ₹350, mackerel ₹250, prawn ₹250–₹600, squid ₹400 per kg on a low-supply Sunday.",
+  "priceSource": "https://www.dtnext.in/news/chennai/kasimedu-fish-prices-rise-amid-low-supply-seer-fish-sells-at-rs-950-per-kg",
+  "shopProfile": {
+    "name": "One-counter fish shop in a Chennai neighbourhood market, owner + 1 helper/cutter",
+    "monthlyRent": 15000,
+    "rentPerDay": 500,
+    "helperWagePerDay": 700,
+    "extraHelperWagePerDay": 500,
+    "coverPrice": 1.5,
+    "shopIcePerDay": 200,
+    "monthlyPower": 3600,
+    "powerPerDay": 120,
+    "otherPerDay": 80,
+    "targetMarginPct": 20,
+    "usualTrip": {
+      "harbor": "Kasimedu",
+      "transport": 500,
+      "harborIce": 250,
+      "loading": 150
+    }
+  },
+  "howToLoad": {
+    "purchase": "addPurchase({ date, harbor, extraCost: tripCosts.total, lines: [{ variety, qty: kg, rawCostPerKg: harborRatePerKg, shelfLifeDays }] })",
+    "openingStock": "addPurchase dated daysAgo before, extraCost 0, rawCostPerKg = landedCostPerKg",
+    "sale": "addSale({ variety, qty: kg, pricePerKg, date, payment, cleaning }) — each line is the total of `bills` customers; split it into single sales for a realistic list",
+    "waste": "addWaste({ batchId, qty: kg, reason, date }) on the batch from this day (or the opening batch when fromOpening)",
+    "expense": "addExpense({ category, amount, note, date })",
+    "caution": "If several scenarios are loaded into one book, leftover stock from one day is sold first (first in, first out) on the next, so later days will not match these results exactly."
+  },
+  "scenarios": [
+    {
+      "id": "good-weekday",
+      "title": "A good weekday: almost everything sold",
+      "titleShort": "Good day",
+      "date": "2026-12-16",
+      "weekday": "Wednesday",
+      "outcome": "profit",
+      "story": "Normal supply at the harbor, normal prices. The owner buys 66 kg across five fish, sells all the one-day fish (mackerel, prawn, sardine) by noon and carries 1.5 kg of seer and trevally to tomorrow. About 60 of 112 customers pay for cleaning.",
+      "customers": 112,
+      "purchase": {
+        "time": "05:30",
+        "harbor": "Kasimedu",
+        "lines": [
+          {
+            "variety": "Seer",
+            "kg": 8,
+            "harborRatePerKg": 800,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 835.05
+          },
+          {
+            "variety": "Trevally",
+            "kg": 15,
+            "harborRatePerKg": 380,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 396.65
+          },
+          {
+            "variety": "Mackerel",
+            "kg": 20,
+            "harborRatePerKg": 180,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 187.89
+          },
+          {
+            "variety": "Prawn",
+            "kg": 8,
+            "harborRatePerKg": 380,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 396.65
+          },
+          {
+            "variety": "Sardine",
+            "kg": 15,
+            "harborRatePerKg": 120,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 125.26
+          }
+        ],
+        "harborValue": 20540,
+        "tripCosts": {
+          "transport": 500,
+          "harborIce": 250,
+          "loading": 150,
+          "total": 900
+        },
+        "totalPaidAtHarbor": 21440
+      },
+      "expenses": [
+        {
+          "category": "rent",
+          "amount": 500,
+          "note": "Daily share of ₹15,000 monthly rent"
+        },
+        {
+          "category": "wages",
+          "amount": 700,
+          "note": "Helper / cutter, daily wage"
+        },
+        {
+          "category": "covers",
+          "amount": 170,
+          "note": "About 112 carry covers at ₹1.50"
+        },
+        {
+          "category": "ice",
+          "amount": 200,
+          "note": "Display ice at the shop (harbor ice is in trip costs)"
+        },
+        {
+          "category": "power",
+          "amount": 120,
+          "note": "Daily share of ₹3,600 power bill (freezer, lights)"
+        },
+        {
+          "category": "other",
+          "amount": 80,
+          "note": "Water, newspaper / banana leaf, cleaning"
+        }
+      ],
+      "variants": [
+        {
+          "id": "main",
+          "label": "What happened",
+          "sales": [
+            {
+              "variety": "Sardine",
+              "kg": 10,
+              "pricePerKg": 170,
+              "payment": "cash",
+              "bills": 12,
+              "cleaning": 30,
+              "time": "08:00",
+              "fishCostPerKg": 125.26,
+              "marginPct": 26.32,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 156.57
+            },
+            {
+              "variety": "Seer",
+              "kg": 4,
+              "pricePerKg": 1050,
+              "payment": "cash",
+              "bills": 10,
+              "cleaning": 300,
+              "time": "08:30",
+              "fishCostPerKg": 835.05,
+              "marginPct": 20.47,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 1043.81
+            },
+            {
+              "variety": "Trevally",
+              "kg": 8,
+              "pricePerKg": 480,
+              "payment": "cash",
+              "bills": 14,
+              "cleaning": 250,
+              "time": "08:45",
+              "fishCostPerKg": 396.65,
+              "marginPct": 17.36,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 495.81
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 12,
+              "pricePerKg": 240,
+              "payment": "cash",
+              "bills": 22,
+              "cleaning": 150,
+              "time": "09:00",
+              "fishCostPerKg": 187.89,
+              "marginPct": 21.71,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 234.86
+            },
+            {
+              "variety": "Prawn",
+              "kg": 4,
+              "pricePerKg": 500,
+              "payment": "cash",
+              "bills": 8,
+              "cleaning": 100,
+              "time": "09:15",
+              "fishCostPerKg": 396.65,
+              "marginPct": 20.67,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 495.81
+            },
+            {
+              "variety": "Seer",
+              "kg": 3.5,
+              "pricePerKg": 1050,
+              "payment": "upi",
+              "bills": 8,
+              "cleaning": 250,
+              "time": "09:30",
+              "fishCostPerKg": 835.05,
+              "marginPct": 20.47,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 1043.81
+            },
+            {
+              "variety": "Trevally",
+              "kg": 6,
+              "pricePerKg": 480,
+              "payment": "upi",
+              "bills": 10,
+              "cleaning": 200,
+              "time": "10:00",
+              "fishCostPerKg": 396.65,
+              "marginPct": 17.36,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 495.81
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 8,
+              "pricePerKg": 240,
+              "payment": "upi",
+              "bills": 14,
+              "cleaning": 100,
+              "time": "10:30",
+              "fishCostPerKg": 187.89,
+              "marginPct": 21.71,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 234.86
+            },
+            {
+              "variety": "Prawn",
+              "kg": 4,
+              "pricePerKg": 500,
+              "payment": "upi",
+              "bills": 8,
+              "cleaning": 100,
+              "time": "11:00",
+              "fishCostPerKg": 396.65,
+              "marginPct": 20.67,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 495.81
+            },
+            {
+              "variety": "Sardine",
+              "kg": 5,
+              "pricePerKg": 170,
+              "payment": "upi",
+              "bills": 6,
+              "cleaning": 20,
+              "time": "11:30",
+              "fishCostPerKg": 125.26,
+              "marginPct": 26.32,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 156.57
+            }
+          ],
+          "wastes": [],
+          "result": {
+            "fishSales": 25945,
+            "cleaningIncome": 1500,
+            "totalTakings": 27445,
+            "fishCostOfSold": 20625.88,
+            "grossFishProfit": 5319.12,
+            "wastageLoss": 0,
+            "shopExpenses": 1770,
+            "netProfit": 5049.12,
+            "netMarginPct": 18.4,
+            "cashSales": 15450,
+            "upiSales": 11995,
+            "cashInDrawer": 13680,
+            "kgBought": 66,
+            "kgSold": 64.5,
+            "kgWasted": 0,
+            "leftoverStock": [
+              {
+                "variety": "Seer",
+                "kg": 0.5,
+                "valueAtCost": 417.53
+              },
+              {
+                "variety": "Trevally",
+                "kg": 1,
+                "valueAtCost": 396.65
+              }
+            ],
+            "leftoverValueAtCost": 814.18,
+            "dayExpensesCheck": 1770,
+            "outcome": "profit"
+          }
+        }
+      ],
+      "takeaway": "Sold out, and the Day close shows the real profit after shop costs",
+      "lesson": "A full counter by noon feels like a great day, but the real number is what is left after rent, wages, ice, power and covers. The Day close shows that figure, plus how much of it should be in the cash drawer and how much came by UPI.",
+      "appHelps": [
+        "Buy: trip costs spread into landed cost per kg",
+        "Sell: weight chips, cleaning charge, Cash / UPI per sale",
+        "Accounts > Day: net profit after shop expenses, cash in drawer, UPI total",
+        "Stock: leftover seer and trevally carry to tomorrow with days left"
+      ],
+      "appGaps": [
+        "Daily rent, wages and power must be typed every day (no fixed daily costs)"
+      ]
+    },
+    {
+      "id": "slow-rainy-day",
+      "title": "A slow rainy day: fixed costs eat the margin",
+      "titleShort": "Slow day",
+      "date": "2026-12-15",
+      "weekday": "Tuesday",
+      "outcome": "loss",
+      "story": "Heavy rain all morning. The owner bought the usual 51 kg before the rain started, but only 32 customers come. Late in the evening the owner cuts mackerel and sardine prices to move them. Rent, the helper's wage, ice and power are the same as on a busy day.",
+      "customers": 32,
+      "purchase": {
+        "time": "05:30",
+        "harbor": "Kasimedu",
+        "lines": [
+          {
+            "variety": "Seer",
+            "kg": 6,
+            "harborRatePerKg": 800,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 845.63
+          },
+          {
+            "variety": "Trevally",
+            "kg": 12,
+            "harborRatePerKg": 380,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 401.67
+          },
+          {
+            "variety": "Mackerel",
+            "kg": 15,
+            "harborRatePerKg": 180,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 190.27
+          },
+          {
+            "variety": "Prawn",
+            "kg": 6,
+            "harborRatePerKg": 380,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 401.67
+          },
+          {
+            "variety": "Sardine",
+            "kg": 12,
+            "harborRatePerKg": 120,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 126.84
+          }
+        ],
+        "harborValue": 15780,
+        "tripCosts": {
+          "transport": 500,
+          "harborIce": 250,
+          "loading": 150,
+          "total": 900
+        },
+        "totalPaidAtHarbor": 16680
+      },
+      "expenses": [
+        {
+          "category": "rent",
+          "amount": 500,
+          "note": "Daily share of ₹15,000 monthly rent"
+        },
+        {
+          "category": "wages",
+          "amount": 700,
+          "note": "Helper / cutter, daily wage"
+        },
+        {
+          "category": "covers",
+          "amount": 50,
+          "note": "About 32 carry covers at ₹1.50"
+        },
+        {
+          "category": "ice",
+          "amount": 200,
+          "note": "Display ice at the shop (harbor ice is in trip costs)"
+        },
+        {
+          "category": "power",
+          "amount": 120,
+          "note": "Daily share of ₹3,600 power bill (freezer, lights)"
+        },
+        {
+          "category": "other",
+          "amount": 80,
+          "note": "Water, newspaper / banana leaf, cleaning"
+        }
+      ],
+      "variants": [
+        {
+          "id": "main",
+          "label": "What happened",
+          "sales": [
+            {
+              "variety": "Seer",
+              "kg": 1,
+              "pricePerKg": 1050,
+              "payment": "cash",
+              "bills": 3,
+              "cleaning": 80,
+              "time": "09:30",
+              "fishCostPerKg": 845.63,
+              "marginPct": 19.46,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 1057.04
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 4,
+              "pricePerKg": 240,
+              "payment": "cash",
+              "bills": 8,
+              "cleaning": 40,
+              "time": "09:45",
+              "fishCostPerKg": 190.27,
+              "marginPct": 20.72,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 237.84
+            },
+            {
+              "variety": "Trevally",
+              "kg": 2,
+              "pricePerKg": 480,
+              "payment": "cash",
+              "bills": 4,
+              "cleaning": 60,
+              "time": "10:00",
+              "fishCostPerKg": 401.67,
+              "marginPct": 16.32,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 502.09
+            },
+            {
+              "variety": "Sardine",
+              "kg": 3,
+              "pricePerKg": 170,
+              "payment": "cash",
+              "bills": 4,
+              "cleaning": 20,
+              "time": "10:30",
+              "fishCostPerKg": 126.84,
+              "marginPct": 25.39,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 158.55
+            },
+            {
+              "variety": "Seer",
+              "kg": 0.5,
+              "pricePerKg": 1050,
+              "payment": "upi",
+              "bills": 1,
+              "cleaning": 30,
+              "time": "11:00",
+              "fishCostPerKg": 845.64,
+              "marginPct": 19.46,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 1057.05
+            },
+            {
+              "variety": "Prawn",
+              "kg": 2,
+              "pricePerKg": 500,
+              "payment": "upi",
+              "bills": 4,
+              "cleaning": 40,
+              "time": "11:30",
+              "fishCostPerKg": 401.67,
+              "marginPct": 19.67,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 502.09
+            },
+            {
+              "variety": "Trevally",
+              "kg": 1,
+              "pricePerKg": 480,
+              "payment": "upi",
+              "bills": 2,
+              "cleaning": 30,
+              "time": "12:00",
+              "fishCostPerKg": 401.67,
+              "marginPct": 16.32,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 502.09
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 2,
+              "pricePerKg": 200,
+              "payment": "cash",
+              "bills": 4,
+              "cleaning": 0,
+              "time": "18:30",
+              "note": "Evening price cut to move stock",
+              "fishCostPerKg": 190.27,
+              "marginPct": 4.86,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 237.84
+            },
+            {
+              "variety": "Sardine",
+              "kg": 2,
+              "pricePerKg": 150,
+              "payment": "cash",
+              "bills": 2,
+              "cleaning": 0,
+              "time": "18:45",
+              "note": "Evening price cut to move stock",
+              "fishCostPerKg": 126.84,
+              "marginPct": 15.44,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 158.55
+            }
+          ],
+          "wastes": [],
+          "result": {
+            "fishSales": 6185,
+            "cleaningIncome": 300,
+            "totalTakings": 6485,
+            "fishCostOfSold": 5052.62,
+            "grossFishProfit": 1132.38,
+            "wastageLoss": 0,
+            "shopExpenses": 1650,
+            "netProfit": -217.62,
+            "netMarginPct": -3.36,
+            "cashSales": 4380,
+            "upiSales": 2105,
+            "cashInDrawer": 2730,
+            "kgBought": 51,
+            "kgSold": 17.5,
+            "kgWasted": 0,
+            "leftoverStock": [
+              {
+                "variety": "Mackerel",
+                "kg": 9,
+                "valueAtCost": 1712.43
+              },
+              {
+                "variety": "Prawn",
+                "kg": 4,
+                "valueAtCost": 1606.68
+              },
+              {
+                "variety": "Sardine",
+                "kg": 7,
+                "valueAtCost": 887.88
+              },
+              {
+                "variety": "Seer",
+                "kg": 4.5,
+                "valueAtCost": 3805.34
+              },
+              {
+                "variety": "Trevally",
+                "kg": 9,
+                "valueAtCost": 3615.03
+              }
+            ],
+            "leftoverValueAtCost": 11627.36,
+            "dayExpensesCheck": 1650,
+            "outcome": "loss"
+          }
+        }
+      ],
+      "takeaway": "Every fish sold above cost, still a loss after rent and wages",
+      "lesson": "Every fish sold above its cost, yet the day ended in a loss, because the shop costs about ₹1,650 a day to open whatever the weather. The Day close shows the loss the same evening, and Stock shows ₹10,000+ of fish that must sell tomorrow, so the owner can buy less at the harbor next morning.",
+      "appHelps": [
+        "Accounts > Day: loss shown after shop expenses, not just fish margin",
+        "Stock: sell-first list and days left for the carried-over fish",
+        "Sell: price colour still shows the evening cut is above cost"
+      ],
+      "appGaps": [
+        "No \"sales needed today to cover shop costs\" figure; break-even on Sell covers fish cost only",
+        "No fixed daily costs, so a slow day's rent and wages are easy to forget to enter"
+      ]
+    },
+    {
+      "id": "spoilage-power-cut",
+      "title": "Spoilage: a power cut and short ice",
+      "titleShort": "Spoilage day",
+      "date": "2026-12-17",
+      "weekday": "Thursday",
+      "outcome": "loss",
+      "story": "A good morning, then a four-hour power cut from 2 pm and the ice delivery runs short. By evening the leftover prawns, sardines and the rest of the mackerel have gone soft. One kg of mackerel is given free to a regular. The owner buys two extra ice blocks in a hurry.",
+      "customers": 83,
+      "purchase": {
+        "time": "05:30",
+        "harbor": "Kasimedu",
+        "lines": [
+          {
+            "variety": "Seer",
+            "kg": 6,
+            "harborRatePerKg": 800,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 835.79
+          },
+          {
+            "variety": "Trevally",
+            "kg": 12,
+            "harborRatePerKg": 380,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 397
+          },
+          {
+            "variety": "Mackerel",
+            "kg": 18,
+            "harborRatePerKg": 180,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 188.05
+          },
+          {
+            "variety": "Prawn",
+            "kg": 10,
+            "harborRatePerKg": 380,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 397
+          },
+          {
+            "variety": "Sardine",
+            "kg": 15,
+            "harborRatePerKg": 120,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 125.37
+          },
+          {
+            "variety": "Squid",
+            "kg": 6,
+            "harborRatePerKg": 320,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 334.31
+          }
+        ],
+        "harborValue": 20120,
+        "tripCosts": {
+          "transport": 500,
+          "harborIce": 250,
+          "loading": 150,
+          "total": 900
+        },
+        "totalPaidAtHarbor": 21020
+      },
+      "expenses": [
+        {
+          "category": "rent",
+          "amount": 500,
+          "note": "Daily share of ₹15,000 monthly rent"
+        },
+        {
+          "category": "wages",
+          "amount": 700,
+          "note": "Helper / cutter, daily wage"
+        },
+        {
+          "category": "covers",
+          "amount": 120,
+          "note": "About 83 carry covers at ₹1.50"
+        },
+        {
+          "category": "ice",
+          "amount": 600,
+          "note": "Display ice ₹200 + 2 emergency blocks ₹400 during the power cut"
+        },
+        {
+          "category": "power",
+          "amount": 120,
+          "note": "Daily share of ₹3,600 power bill (freezer, lights)"
+        },
+        {
+          "category": "other",
+          "amount": 80,
+          "note": "Water, newspaper / banana leaf, cleaning"
+        }
+      ],
+      "variants": [
+        {
+          "id": "main",
+          "label": "What happened",
+          "sales": [
+            {
+              "variety": "Sardine",
+              "kg": 6,
+              "pricePerKg": 170,
+              "payment": "cash",
+              "bills": 7,
+              "cleaning": 30,
+              "time": "08:15",
+              "fishCostPerKg": 125.37,
+              "marginPct": 26.25,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 156.71
+            },
+            {
+              "variety": "Seer",
+              "kg": 3,
+              "pricePerKg": 1050,
+              "payment": "cash",
+              "bills": 8,
+              "cleaning": 200,
+              "time": "08:30",
+              "fishCostPerKg": 835.79,
+              "marginPct": 20.4,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 1044.74
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 9,
+              "pricePerKg": 240,
+              "payment": "cash",
+              "bills": 16,
+              "cleaning": 100,
+              "time": "08:45",
+              "fishCostPerKg": 188.05,
+              "marginPct": 21.65,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 235.06
+            },
+            {
+              "variety": "Trevally",
+              "kg": 6,
+              "pricePerKg": 480,
+              "payment": "cash",
+              "bills": 10,
+              "cleaning": 160,
+              "time": "09:00",
+              "fishCostPerKg": 397,
+              "marginPct": 17.29,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 496.25
+            },
+            {
+              "variety": "Prawn",
+              "kg": 3,
+              "pricePerKg": 500,
+              "payment": "cash",
+              "bills": 6,
+              "cleaning": 80,
+              "time": "09:30",
+              "fishCostPerKg": 397,
+              "marginPct": 20.6,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 496.25
+            },
+            {
+              "variety": "Squid",
+              "kg": 2,
+              "pricePerKg": 420,
+              "payment": "cash",
+              "bills": 4,
+              "cleaning": 60,
+              "time": "09:45",
+              "fishCostPerKg": 334.31,
+              "marginPct": 20.4,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 417.89
+            },
+            {
+              "variety": "Seer",
+              "kg": 2.5,
+              "pricePerKg": 1050,
+              "payment": "upi",
+              "bills": 6,
+              "cleaning": 180,
+              "time": "10:00",
+              "fishCostPerKg": 835.79,
+              "marginPct": 20.4,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 1044.74
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 5,
+              "pricePerKg": 240,
+              "payment": "upi",
+              "bills": 9,
+              "cleaning": 60,
+              "time": "10:30",
+              "fishCostPerKg": 188.05,
+              "marginPct": 21.65,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 235.06
+            },
+            {
+              "variety": "Trevally",
+              "kg": 4,
+              "pricePerKg": 480,
+              "payment": "upi",
+              "bills": 7,
+              "cleaning": 120,
+              "time": "11:00",
+              "fishCostPerKg": 397,
+              "marginPct": 17.29,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 496.25
+            },
+            {
+              "variety": "Sardine",
+              "kg": 3,
+              "pricePerKg": 170,
+              "payment": "upi",
+              "bills": 4,
+              "cleaning": 10,
+              "time": "11:45",
+              "fishCostPerKg": 125.37,
+              "marginPct": 26.25,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 156.71
+            },
+            {
+              "variety": "Prawn",
+              "kg": 2,
+              "pricePerKg": 500,
+              "payment": "upi",
+              "bills": 4,
+              "cleaning": 60,
+              "time": "12:00",
+              "fishCostPerKg": 397,
+              "marginPct": 20.6,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 496.25
+            },
+            {
+              "variety": "Squid",
+              "kg": 1,
+              "pricePerKg": 420,
+              "payment": "upi",
+              "bills": 2,
+              "cleaning": 40,
+              "time": "12:30",
+              "fishCostPerKg": 334.31,
+              "marginPct": 20.4,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 417.89
+            }
+          ],
+          "wastes": [
+            {
+              "variety": "Prawn",
+              "kg": 5,
+              "reason": "spoiled",
+              "note": "Power cut, freezer off"
+            },
+            {
+              "variety": "Sardine",
+              "kg": 6,
+              "reason": "spoiled",
+              "note": "Power cut, ice short"
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 3,
+              "reason": "spoiled",
+              "note": "Power cut, ice short"
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 1,
+              "reason": "free",
+              "note": "Given to a regular customer"
+            },
+            {
+              "variety": "Squid",
+              "kg": 2,
+              "reason": "spoiled",
+              "note": "Power cut"
+            }
+          ],
+          "result": {
+            "fishSales": 19225,
+            "cleaningIncome": 1100,
+            "totalTakings": 20325,
+            "fishCostOfSold": 15315.81,
+            "grossFishProfit": 3909.19,
+            "wastageLoss": 4158.04,
+            "shopExpenses": 2120,
+            "netProfit": -1268.85,
+            "netMarginPct": -6.24,
+            "cashSales": 12180,
+            "upiSales": 8145,
+            "cashInDrawer": 10060,
+            "kgBought": 67,
+            "kgSold": 46.5,
+            "kgWasted": 17,
+            "leftoverStock": [
+              {
+                "variety": "Seer",
+                "kg": 0.5,
+                "valueAtCost": 417.9
+              },
+              {
+                "variety": "Trevally",
+                "kg": 2,
+                "valueAtCost": 794
+              },
+              {
+                "variety": "Squid",
+                "kg": 1,
+                "valueAtCost": 334.31
+              }
+            ],
+            "leftoverValueAtCost": 1546.21,
+            "dayExpensesCheck": 2120,
+            "outcome": "loss"
+          }
+        }
+      ],
+      "takeaway": "A good morning wiped out by spoiled fish",
+      "lesson": "The morning made money; the afternoon gave it all back. Writing off spoiled fish with a reason shows exactly how much the power cut cost, and the pattern (prawns and sardines go first) tells the owner to buy short-life fish in smaller lots or keep a backup for ice.",
+      "appHelps": [
+        "Stock: write off any time with a reason (spoiled, expired, unsold, given free)",
+        "Accounts > Day: wastage loss as its own line, separate from shop expenses",
+        "Stock: shelf life and \"sell today\" badges for one-day fish"
+      ],
+      "appGaps": [
+        "No reason-wise wastage summary across the week or month (reasons are saved but not totalled)"
+      ]
+    },
+    {
+      "id": "harbor-price-spike",
+      "title": "Harbor price spike: selling at the old price loses money",
+      "titleShort": "Price spike",
+      "date": "2026-12-18",
+      "weekday": "Friday",
+      "outcome": "compare",
+      "story": "A rough-sea warning keeps many boats in. Harbor prices jump: seer ₹800 → ₹1,000, prawn ₹380 → ₹480, trevally ₹380 → ₹470, mackerel ₹180 → ₹220, sardine ₹120 → ₹150. The owner buys less (47 kg). Two ways the day can go.",
+      "customers": 82,
+      "purchase": {
+        "time": "05:30",
+        "harbor": "Kasimedu",
+        "lines": [
+          {
+            "variety": "Seer",
+            "kg": 6,
+            "harborRatePerKg": 1000,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 1048.97
+          },
+          {
+            "variety": "Trevally",
+            "kg": 10,
+            "harborRatePerKg": 470,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 493.01
+          },
+          {
+            "variety": "Mackerel",
+            "kg": 15,
+            "harborRatePerKg": 220,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 230.77
+          },
+          {
+            "variety": "Prawn",
+            "kg": 6,
+            "harborRatePerKg": 480,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 503.5
+          },
+          {
+            "variety": "Sardine",
+            "kg": 10,
+            "harborRatePerKg": 150,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 157.34
+          }
+        ],
+        "harborValue": 18380,
+        "tripCosts": {
+          "transport": 500,
+          "harborIce": 250,
+          "loading": 150,
+          "total": 900
+        },
+        "totalPaidAtHarbor": 19280
+      },
+      "expenses": [
+        {
+          "category": "rent",
+          "amount": 500,
+          "note": "Daily share of ₹15,000 monthly rent"
+        },
+        {
+          "category": "wages",
+          "amount": 700,
+          "note": "Helper / cutter, daily wage"
+        },
+        {
+          "category": "covers",
+          "amount": 120,
+          "note": "About 82 carry covers at ₹1.50"
+        },
+        {
+          "category": "ice",
+          "amount": 200,
+          "note": "Display ice at the shop (harbor ice is in trip costs)"
+        },
+        {
+          "category": "power",
+          "amount": 120,
+          "note": "Daily share of ₹3,600 power bill (freezer, lights)"
+        },
+        {
+          "category": "other",
+          "amount": 80,
+          "note": "Water, newspaper / banana leaf, cleaning"
+        }
+      ],
+      "variants": [
+        {
+          "id": "habit",
+          "label": "Sells at the usual prices out of habit",
+          "note": "Everything sells because the owner's prices are lower than the neighbours'.",
+          "sales": [
+            {
+              "variety": "Sardine",
+              "kg": 6,
+              "pricePerKg": 170,
+              "payment": "cash",
+              "bills": 7,
+              "cleaning": 20,
+              "time": "08:15",
+              "fishCostPerKg": 157.34,
+              "marginPct": 7.45,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 196.68
+            },
+            {
+              "variety": "Seer",
+              "kg": 3.5,
+              "pricePerKg": 1050,
+              "payment": "cash",
+              "bills": 9,
+              "cleaning": 250,
+              "time": "08:30",
+              "fishCostPerKg": 1048.97,
+              "marginPct": 0.1,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 1311.21
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 9,
+              "pricePerKg": 240,
+              "payment": "cash",
+              "bills": 16,
+              "cleaning": 80,
+              "time": "08:45",
+              "fishCostPerKg": 230.77,
+              "marginPct": 3.85,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 288.46
+            },
+            {
+              "variety": "Trevally",
+              "kg": 6,
+              "pricePerKg": 480,
+              "payment": "cash",
+              "bills": 10,
+              "cleaning": 160,
+              "time": "09:00",
+              "fishCostPerKg": 493.01,
+              "marginPct": -2.71,
+              "sellScreenSignal": "below-cost",
+              "priceForTargetMargin": 616.26
+            },
+            {
+              "variety": "Prawn",
+              "kg": 3,
+              "pricePerKg": 500,
+              "payment": "cash",
+              "bills": 6,
+              "cleaning": 60,
+              "time": "09:30",
+              "fishCostPerKg": 503.5,
+              "marginPct": -0.7,
+              "sellScreenSignal": "below-cost",
+              "priceForTargetMargin": 629.38
+            },
+            {
+              "variety": "Seer",
+              "kg": 2.5,
+              "pricePerKg": 1050,
+              "payment": "upi",
+              "bills": 6,
+              "cleaning": 180,
+              "time": "10:00",
+              "fishCostPerKg": 1048.97,
+              "marginPct": 0.1,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 1311.21
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 6,
+              "pricePerKg": 240,
+              "payment": "upi",
+              "bills": 10,
+              "cleaning": 60,
+              "time": "10:30",
+              "fishCostPerKg": 230.77,
+              "marginPct": 3.85,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 288.46
+            },
+            {
+              "variety": "Trevally",
+              "kg": 4,
+              "pricePerKg": 480,
+              "payment": "upi",
+              "bills": 7,
+              "cleaning": 120,
+              "time": "11:00",
+              "fishCostPerKg": 493.01,
+              "marginPct": -2.71,
+              "sellScreenSignal": "below-cost",
+              "priceForTargetMargin": 616.26
+            },
+            {
+              "variety": "Prawn",
+              "kg": 3,
+              "pricePerKg": 500,
+              "payment": "upi",
+              "bills": 6,
+              "cleaning": 60,
+              "time": "11:30",
+              "fishCostPerKg": 503.5,
+              "marginPct": -0.7,
+              "sellScreenSignal": "below-cost",
+              "priceForTargetMargin": 629.38
+            },
+            {
+              "variety": "Sardine",
+              "kg": 4,
+              "pricePerKg": 170,
+              "payment": "upi",
+              "bills": 5,
+              "cleaning": 10,
+              "time": "11:45",
+              "fishCostPerKg": 157.34,
+              "marginPct": 7.45,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 196.68
+            }
+          ],
+          "wastes": [],
+          "result": {
+            "fishSales": 19400,
+            "cleaningIncome": 1000,
+            "totalTakings": 20400,
+            "fishCostOfSold": 19279.88,
+            "grossFishProfit": 120.12,
+            "wastageLoss": 0,
+            "shopExpenses": 1720,
+            "netProfit": -599.88,
+            "netMarginPct": -2.94,
+            "cashSales": 11805,
+            "upiSales": 8595,
+            "cashInDrawer": 10085,
+            "kgBought": 47,
+            "kgSold": 47,
+            "kgWasted": 0,
+            "leftoverStock": [],
+            "leftoverValueAtCost": 0,
+            "dayExpensesCheck": 1720,
+            "outcome": "loss"
+          }
+        },
+        {
+          "id": "repriced",
+          "label": "Re-prices when the Sell screen turns red",
+          "note": "A few kg of each fish are left for tomorrow; seer and trevally are still fresh.",
+          "sales": [
+            {
+              "variety": "Sardine",
+              "kg": 6,
+              "pricePerKg": 190,
+              "payment": "cash",
+              "bills": 7,
+              "cleaning": 20,
+              "time": "08:15",
+              "fishCostPerKg": 157.34,
+              "marginPct": 17.19,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 196.68
+            },
+            {
+              "variety": "Seer",
+              "kg": 3,
+              "pricePerKg": 1250,
+              "payment": "cash",
+              "bills": 8,
+              "cleaning": 220,
+              "time": "08:30",
+              "fishCostPerKg": 1048.97,
+              "marginPct": 16.08,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 1311.21
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 8,
+              "pricePerKg": 280,
+              "payment": "cash",
+              "bills": 14,
+              "cleaning": 70,
+              "time": "08:45",
+              "fishCostPerKg": 230.77,
+              "marginPct": 17.58,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 288.46
+            },
+            {
+              "variety": "Trevally",
+              "kg": 5,
+              "pricePerKg": 580,
+              "payment": "cash",
+              "bills": 9,
+              "cleaning": 150,
+              "time": "09:00",
+              "fishCostPerKg": 493.01,
+              "marginPct": 15,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 616.26
+            },
+            {
+              "variety": "Prawn",
+              "kg": 3,
+              "pricePerKg": 620,
+              "payment": "cash",
+              "bills": 6,
+              "cleaning": 60,
+              "time": "09:30",
+              "fishCostPerKg": 503.5,
+              "marginPct": 18.79,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 629.38
+            },
+            {
+              "variety": "Seer",
+              "kg": 2.5,
+              "pricePerKg": 1250,
+              "payment": "upi",
+              "bills": 6,
+              "cleaning": 180,
+              "time": "10:00",
+              "fishCostPerKg": 1048.97,
+              "marginPct": 16.08,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 1311.21
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 6,
+              "pricePerKg": 280,
+              "payment": "upi",
+              "bills": 10,
+              "cleaning": 50,
+              "time": "10:30",
+              "fishCostPerKg": 230.77,
+              "marginPct": 17.58,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 288.46
+            },
+            {
+              "variety": "Trevally",
+              "kg": 4,
+              "pricePerKg": 580,
+              "payment": "upi",
+              "bills": 7,
+              "cleaning": 120,
+              "time": "11:00",
+              "fishCostPerKg": 493.01,
+              "marginPct": 15,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 616.26
+            },
+            {
+              "variety": "Prawn",
+              "kg": 2.5,
+              "pricePerKg": 620,
+              "payment": "upi",
+              "bills": 5,
+              "cleaning": 50,
+              "time": "11:30",
+              "fishCostPerKg": 503.5,
+              "marginPct": 18.79,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 629.38
+            },
+            {
+              "variety": "Sardine",
+              "kg": 3.5,
+              "pricePerKg": 190,
+              "payment": "upi",
+              "bills": 4,
+              "cleaning": 10,
+              "time": "11:45",
+              "fishCostPerKg": 157.34,
+              "marginPct": 17.19,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 196.68
+            }
+          ],
+          "wastes": [],
+          "result": {
+            "fishSales": 21230,
+            "cleaningIncome": 930,
+            "totalTakings": 22160,
+            "fishCostOfSold": 17701.19,
+            "grossFishProfit": 3528.81,
+            "wastageLoss": 0,
+            "shopExpenses": 1720,
+            "netProfit": 2738.81,
+            "netMarginPct": 12.36,
+            "cashSales": 12410,
+            "upiSales": 9750,
+            "cashInDrawer": 10690,
+            "kgBought": 47,
+            "kgSold": 43.5,
+            "kgWasted": 0,
+            "leftoverStock": [
+              {
+                "variety": "Mackerel",
+                "kg": 1,
+                "valueAtCost": 230.77
+              },
+              {
+                "variety": "Prawn",
+                "kg": 0.5,
+                "valueAtCost": 251.75
+              },
+              {
+                "variety": "Sardine",
+                "kg": 0.5,
+                "valueAtCost": 78.67
+              },
+              {
+                "variety": "Seer",
+                "kg": 0.5,
+                "valueAtCost": 524.49
+              },
+              {
+                "variety": "Trevally",
+                "kg": 1,
+                "valueAtCost": 493.01
+              }
+            ],
+            "leftoverValueAtCost": 1578.69,
+            "dayExpensesCheck": 1720,
+            "outcome": "profit"
+          }
+        }
+      ],
+      "takeaway": "Selling out at old prices loses money; re-pricing saves the day",
+      "lesson": "Selling out is not the same as making money. At the old prices prawn and trevally sell below landed cost and the day is a loss. The Sell screen shows the colour (red below cost, amber low margin) without customers seeing the numbers, so the owner can raise prices with confidence.",
+      "appHelps": [
+        "Sell: Good / Low margin / Below cost colour per price, numbers hidden from customers",
+        "Sell: break-even and target-margin price chips (tap to fill)",
+        "Buy: landed cost includes the trip costs"
+      ],
+      "appGaps": [
+        "No harbor price history to show how far today's rate is above normal"
+      ]
+    },
+    {
+      "id": "last-day-stock",
+      "title": "Last-day stock: sell at break-even or throw it away",
+      "titleShort": "Discount or throw",
+      "date": "2026-12-19",
+      "weekday": "Saturday",
+      "outcome": "compare",
+      "story": "Seven kg of trevally bought on Thursday must go today. A normal Saturday otherwise. By 5 pm, 4 kg of the old trevally and 3 kg of sardine are still on the counter. Two ways the evening can go.",
+      "customers": 100,
+      "openingStock": {
+        "daysAgo": 2,
+        "note": "Trevally left from Thursday, landed cost about ₹396/kg",
+        "lines": [
+          {
+            "variety": "Trevally",
+            "kg": 7,
+            "landedCostPerKg": 396,
+            "shelfLifeDays": 2
+          }
+        ]
+      },
+      "purchase": {
+        "time": "05:30",
+        "harbor": "Kasimedu",
+        "lines": [
+          {
+            "variety": "Seer",
+            "kg": 7,
+            "harborRatePerKg": 800,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 841.67
+          },
+          {
+            "variety": "Pomfret",
+            "kg": 6,
+            "harborRatePerKg": 600,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 631.25
+          },
+          {
+            "variety": "Mackerel",
+            "kg": 20,
+            "harborRatePerKg": 180,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 189.38
+          },
+          {
+            "variety": "Prawn",
+            "kg": 8,
+            "harborRatePerKg": 380,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 399.79
+          },
+          {
+            "variety": "Sardine",
+            "kg": 12,
+            "harborRatePerKg": 120,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 126.25
+          }
+        ],
+        "harborValue": 17280,
+        "tripCosts": {
+          "transport": 500,
+          "harborIce": 250,
+          "loading": 150,
+          "total": 900
+        },
+        "totalPaidAtHarbor": 18180
+      },
+      "expenses": [
+        {
+          "category": "rent",
+          "amount": 500,
+          "note": "Daily share of ₹15,000 monthly rent"
+        },
+        {
+          "category": "wages",
+          "amount": 700,
+          "note": "Helper / cutter, daily wage"
+        },
+        {
+          "category": "covers",
+          "amount": 150,
+          "note": "About 100 carry covers at ₹1.50"
+        },
+        {
+          "category": "ice",
+          "amount": 200,
+          "note": "Display ice at the shop (harbor ice is in trip costs)"
+        },
+        {
+          "category": "power",
+          "amount": 120,
+          "note": "Daily share of ₹3,600 power bill (freezer, lights)"
+        },
+        {
+          "category": "other",
+          "amount": 80,
+          "note": "Water, newspaper / banana leaf, cleaning"
+        }
+      ],
+      "variants": [
+        {
+          "id": "throw",
+          "label": "Holds the price, throws the rest at night",
+          "sales": [
+            {
+              "variety": "Sardine",
+              "kg": 6,
+              "pricePerKg": 170,
+              "payment": "cash",
+              "bills": 8,
+              "cleaning": 20,
+              "time": "08:00",
+              "fishCostPerKg": 126.25,
+              "marginPct": 25.74,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 157.81
+            },
+            {
+              "variety": "Seer",
+              "kg": 4,
+              "pricePerKg": 1050,
+              "payment": "cash",
+              "bills": 10,
+              "cleaning": 300,
+              "time": "08:30",
+              "fishCostPerKg": 841.67,
+              "marginPct": 19.84,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 1052.09
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 12,
+              "pricePerKg": 240,
+              "payment": "cash",
+              "bills": 22,
+              "cleaning": 150,
+              "time": "08:45",
+              "fishCostPerKg": 189.38,
+              "marginPct": 21.09,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 236.73
+            },
+            {
+              "variety": "Pomfret",
+              "kg": 3,
+              "pricePerKg": 800,
+              "payment": "cash",
+              "bills": 6,
+              "cleaning": 150,
+              "time": "09:00",
+              "fishCostPerKg": 631.25,
+              "marginPct": 21.09,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 789.06
+            },
+            {
+              "variety": "Prawn",
+              "kg": 4,
+              "pricePerKg": 500,
+              "payment": "cash",
+              "bills": 8,
+              "cleaning": 100,
+              "time": "09:15",
+              "fishCostPerKg": 399.79,
+              "marginPct": 20.04,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 499.74
+            },
+            {
+              "variety": "Trevally",
+              "kg": 2,
+              "pricePerKg": 480,
+              "payment": "cash",
+              "bills": 4,
+              "cleaning": 60,
+              "time": "09:30",
+              "fishCostPerKg": 396,
+              "marginPct": 17.5,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 495
+            },
+            {
+              "variety": "Seer",
+              "kg": 3,
+              "pricePerKg": 1050,
+              "payment": "upi",
+              "bills": 8,
+              "cleaning": 240,
+              "time": "10:00",
+              "fishCostPerKg": 841.67,
+              "marginPct": 19.84,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 1052.09
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 8,
+              "pricePerKg": 240,
+              "payment": "upi",
+              "bills": 14,
+              "cleaning": 100,
+              "time": "10:15",
+              "fishCostPerKg": 189.38,
+              "marginPct": 21.09,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 236.73
+            },
+            {
+              "variety": "Pomfret",
+              "kg": 3,
+              "pricePerKg": 800,
+              "payment": "upi",
+              "bills": 6,
+              "cleaning": 150,
+              "time": "10:30",
+              "fishCostPerKg": 631.25,
+              "marginPct": 21.09,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 789.06
+            },
+            {
+              "variety": "Prawn",
+              "kg": 4,
+              "pricePerKg": 500,
+              "payment": "upi",
+              "bills": 8,
+              "cleaning": 100,
+              "time": "11:00",
+              "fishCostPerKg": 399.79,
+              "marginPct": 20.04,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 499.74
+            },
+            {
+              "variety": "Sardine",
+              "kg": 3,
+              "pricePerKg": 170,
+              "payment": "upi",
+              "bills": 4,
+              "cleaning": 10,
+              "time": "11:30",
+              "fishCostPerKg": 126.25,
+              "marginPct": 25.74,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 157.81
+            },
+            {
+              "variety": "Trevally",
+              "kg": 1,
+              "pricePerKg": 480,
+              "payment": "upi",
+              "bills": 2,
+              "cleaning": 30,
+              "time": "12:00",
+              "fishCostPerKg": 396,
+              "marginPct": 17.5,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 495
+            }
+          ],
+          "wastes": [
+            {
+              "variety": "Trevally",
+              "kg": 4,
+              "reason": "expired",
+              "note": "Past its sell-by day",
+              "fromOpening": true
+            },
+            {
+              "variety": "Sardine",
+              "kg": 3,
+              "reason": "unsold",
+              "note": "Soft by night"
+            }
+          ],
+          "result": {
+            "fishSales": 23920,
+            "cleaningIncome": 1410,
+            "totalTakings": 25330,
+            "fishCostOfSold": 18989.36,
+            "grossFishProfit": 4930.64,
+            "wastageLoss": 1962.75,
+            "shopExpenses": 1750,
+            "netProfit": 2627.89,
+            "netMarginPct": 10.37,
+            "cashSales": 14240,
+            "upiSales": 11090,
+            "cashInDrawer": 12490,
+            "kgBought": 53,
+            "kgSold": 53,
+            "kgWasted": 7,
+            "leftoverStock": [],
+            "leftoverValueAtCost": 0,
+            "dayExpensesCheck": 1750,
+            "outcome": "profit"
+          }
+        },
+        {
+          "id": "clear",
+          "label": "Clears it from 5 pm near break-even",
+          "note": "Prices chosen with the break-even chip on Sell.",
+          "sales": [
+            {
+              "variety": "Sardine",
+              "kg": 6,
+              "pricePerKg": 170,
+              "payment": "cash",
+              "bills": 8,
+              "cleaning": 20,
+              "time": "08:00",
+              "fishCostPerKg": 126.25,
+              "marginPct": 25.74,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 157.81
+            },
+            {
+              "variety": "Seer",
+              "kg": 4,
+              "pricePerKg": 1050,
+              "payment": "cash",
+              "bills": 10,
+              "cleaning": 300,
+              "time": "08:30",
+              "fishCostPerKg": 841.67,
+              "marginPct": 19.84,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 1052.09
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 12,
+              "pricePerKg": 240,
+              "payment": "cash",
+              "bills": 22,
+              "cleaning": 150,
+              "time": "08:45",
+              "fishCostPerKg": 189.38,
+              "marginPct": 21.09,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 236.73
+            },
+            {
+              "variety": "Pomfret",
+              "kg": 3,
+              "pricePerKg": 800,
+              "payment": "cash",
+              "bills": 6,
+              "cleaning": 150,
+              "time": "09:00",
+              "fishCostPerKg": 631.25,
+              "marginPct": 21.09,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 789.06
+            },
+            {
+              "variety": "Prawn",
+              "kg": 4,
+              "pricePerKg": 500,
+              "payment": "cash",
+              "bills": 8,
+              "cleaning": 100,
+              "time": "09:15",
+              "fishCostPerKg": 399.79,
+              "marginPct": 20.04,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 499.74
+            },
+            {
+              "variety": "Trevally",
+              "kg": 2,
+              "pricePerKg": 480,
+              "payment": "cash",
+              "bills": 4,
+              "cleaning": 60,
+              "time": "09:30",
+              "fishCostPerKg": 396,
+              "marginPct": 17.5,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 495
+            },
+            {
+              "variety": "Seer",
+              "kg": 3,
+              "pricePerKg": 1050,
+              "payment": "upi",
+              "bills": 8,
+              "cleaning": 240,
+              "time": "10:00",
+              "fishCostPerKg": 841.67,
+              "marginPct": 19.84,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 1052.09
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 8,
+              "pricePerKg": 240,
+              "payment": "upi",
+              "bills": 14,
+              "cleaning": 100,
+              "time": "10:15",
+              "fishCostPerKg": 189.38,
+              "marginPct": 21.09,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 236.73
+            },
+            {
+              "variety": "Pomfret",
+              "kg": 3,
+              "pricePerKg": 800,
+              "payment": "upi",
+              "bills": 6,
+              "cleaning": 150,
+              "time": "10:30",
+              "fishCostPerKg": 631.25,
+              "marginPct": 21.09,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 789.06
+            },
+            {
+              "variety": "Prawn",
+              "kg": 4,
+              "pricePerKg": 500,
+              "payment": "upi",
+              "bills": 8,
+              "cleaning": 100,
+              "time": "11:00",
+              "fishCostPerKg": 399.79,
+              "marginPct": 20.04,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 499.74
+            },
+            {
+              "variety": "Sardine",
+              "kg": 3,
+              "pricePerKg": 170,
+              "payment": "upi",
+              "bills": 4,
+              "cleaning": 10,
+              "time": "11:30",
+              "fishCostPerKg": 126.25,
+              "marginPct": 25.74,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 157.81
+            },
+            {
+              "variety": "Trevally",
+              "kg": 1,
+              "pricePerKg": 480,
+              "payment": "upi",
+              "bills": 2,
+              "cleaning": 30,
+              "time": "12:00",
+              "fishCostPerKg": 396,
+              "marginPct": 17.5,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 495
+            },
+            {
+              "variety": "Trevally",
+              "kg": 4,
+              "pricePerKg": 400,
+              "payment": "cash",
+              "bills": 6,
+              "cleaning": 0,
+              "time": "17:30",
+              "note": "Evening clearance near break-even",
+              "fishCostPerKg": 396,
+              "marginPct": 1,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 495
+            },
+            {
+              "variety": "Sardine",
+              "kg": 3,
+              "pricePerKg": 130,
+              "payment": "cash",
+              "bills": 4,
+              "cleaning": 0,
+              "time": "18:00",
+              "note": "Evening clearance near break-even",
+              "fishCostPerKg": 126.25,
+              "marginPct": 2.88,
+              "sellScreenSignal": "low-margin",
+              "priceForTargetMargin": 157.81
+            }
+          ],
+          "wastes": [],
+          "result": {
+            "fishSales": 25910,
+            "cleaningIncome": 1410,
+            "totalTakings": 27320,
+            "fishCostOfSold": 20952.11,
+            "grossFishProfit": 4957.89,
+            "wastageLoss": 0,
+            "shopExpenses": 1750,
+            "netProfit": 4617.89,
+            "netMarginPct": 16.9,
+            "cashSales": 16230,
+            "upiSales": 11090,
+            "cashInDrawer": 14480,
+            "kgBought": 53,
+            "kgSold": 60,
+            "kgWasted": 0,
+            "leftoverStock": [],
+            "leftoverValueAtCost": 0,
+            "dayExpensesCheck": 1750,
+            "outcome": "profit"
+          }
+        }
+      ],
+      "takeaway": "Selling near break-even beats throwing fish away",
+      "lesson": "Fish that cannot be sold tomorrow is worth only what it fetches today. Selling it near break-even recovers the money that throwing it away loses. Stock shows what must go today, and the break-even chip shows how low the price can go.",
+      "appHelps": [
+        "Stock: \"Sell today\" badge and sell-first card",
+        "Sell: break-even chip (landed cost) to set a clearance price",
+        "Sell: oldest stock is costed first (first in, first out)"
+      ],
+      "appGaps": [
+        "Clearance sales are ordinary sales; no discount marker or \"lost to clearance\" figure"
+      ]
+    },
+    {
+      "id": "sunday-rush",
+      "title": "Sunday rush: biggest day, extra helpers and covers",
+      "titleShort": "Sunday rush",
+      "date": "2026-12-20",
+      "weekday": "Sunday",
+      "outcome": "profit",
+      "story": "The busiest day of the week. The owner buys 133 kg across eight fish in a bigger vehicle, hires two extra helpers to clean and cut, and nearly every customer pays for cleaning. About 230 customers; about half the money comes by UPI.",
+      "customers": 232,
+      "purchase": {
+        "time": "04:45",
+        "harbor": "Kasimedu",
+        "lines": [
+          {
+            "variety": "Seer",
+            "kg": 15,
+            "harborRatePerKg": 800,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 826.86
+          },
+          {
+            "variety": "Pomfret",
+            "kg": 10,
+            "harborRatePerKg": 600,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 620.15
+          },
+          {
+            "variety": "Trevally",
+            "kg": 20,
+            "harborRatePerKg": 380,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 392.76
+          },
+          {
+            "variety": "Red snapper",
+            "kg": 15,
+            "harborRatePerKg": 300,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 310.07
+          },
+          {
+            "variety": "Mackerel",
+            "kg": 30,
+            "harborRatePerKg": 180,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 186.04
+          },
+          {
+            "variety": "Prawn",
+            "kg": 15,
+            "harborRatePerKg": 380,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 392.76
+          },
+          {
+            "variety": "Sardine",
+            "kg": 20,
+            "harborRatePerKg": 120,
+            "shelfLifeDays": 1,
+            "landedCostPerKg": 124.03
+          },
+          {
+            "variety": "Squid",
+            "kg": 8,
+            "harborRatePerKg": 320,
+            "shelfLifeDays": 2,
+            "landedCostPerKg": 330.75
+          }
+        ],
+        "harborValue": 46160,
+        "tripCosts": {
+          "transport": 800,
+          "harborIce": 450,
+          "loading": 300,
+          "total": 1550
+        },
+        "totalPaidAtHarbor": 47710
+      },
+      "expenses": [
+        {
+          "category": "rent",
+          "amount": 500,
+          "note": "Daily share of ₹15,000 monthly rent"
+        },
+        {
+          "category": "wages",
+          "amount": 700,
+          "note": "Helper / cutter, daily wage"
+        },
+        {
+          "category": "covers",
+          "amount": 350,
+          "note": "About 232 carry covers at ₹1.50"
+        },
+        {
+          "category": "ice",
+          "amount": 350,
+          "note": "Display ice at the shop (harbor ice is in trip costs)"
+        },
+        {
+          "category": "power",
+          "amount": 120,
+          "note": "Daily share of ₹3,600 power bill (freezer, lights)"
+        },
+        {
+          "category": "other",
+          "amount": 150,
+          "note": "Water, banana leaf, tea for helpers"
+        },
+        {
+          "category": "wages",
+          "amount": 1000,
+          "note": "Two extra Sunday helpers at ₹500"
+        }
+      ],
+      "variants": [
+        {
+          "id": "main",
+          "label": "What happened",
+          "sales": [
+            {
+              "variety": "Sardine",
+              "kg": 9,
+              "pricePerKg": 180,
+              "payment": "cash",
+              "bills": 10,
+              "cleaning": 60,
+              "time": "07:00",
+              "fishCostPerKg": 124.03,
+              "marginPct": 31.09,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 155.04
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 14,
+              "pricePerKg": 250,
+              "payment": "cash",
+              "bills": 26,
+              "cleaning": 260,
+              "time": "07:15",
+              "fishCostPerKg": 186.04,
+              "marginPct": 25.58,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 232.55
+            },
+            {
+              "variety": "Seer",
+              "kg": 8,
+              "pricePerKg": 1100,
+              "payment": "cash",
+              "bills": 20,
+              "cleaning": 700,
+              "time": "07:30",
+              "fishCostPerKg": 826.86,
+              "marginPct": 24.83,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 1033.58
+            },
+            {
+              "variety": "Pomfret",
+              "kg": 5,
+              "pricePerKg": 850,
+              "payment": "cash",
+              "bills": 10,
+              "cleaning": 300,
+              "time": "07:45",
+              "fishCostPerKg": 620.15,
+              "marginPct": 27.04,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 775.19
+            },
+            {
+              "variety": "Trevally",
+              "kg": 9,
+              "pricePerKg": 500,
+              "payment": "cash",
+              "bills": 16,
+              "cleaning": 320,
+              "time": "08:00",
+              "fishCostPerKg": 392.76,
+              "marginPct": 21.45,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 490.95
+            },
+            {
+              "variety": "Red snapper",
+              "kg": 7,
+              "pricePerKg": 420,
+              "payment": "cash",
+              "bills": 12,
+              "cleaning": 240,
+              "time": "08:15",
+              "fishCostPerKg": 310.07,
+              "marginPct": 26.17,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 387.59
+            },
+            {
+              "variety": "Prawn",
+              "kg": 7,
+              "pricePerKg": 520,
+              "payment": "cash",
+              "bills": 14,
+              "cleaning": 210,
+              "time": "08:30",
+              "fishCostPerKg": 392.76,
+              "marginPct": 24.47,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 490.95
+            },
+            {
+              "variety": "Squid",
+              "kg": 3.5,
+              "pricePerKg": 440,
+              "payment": "cash",
+              "bills": 6,
+              "cleaning": 120,
+              "time": "08:45",
+              "fishCostPerKg": 330.75,
+              "marginPct": 24.83,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 413.44
+            },
+            {
+              "variety": "Seer",
+              "kg": 6.5,
+              "pricePerKg": 1100,
+              "payment": "upi",
+              "bills": 16,
+              "cleaning": 560,
+              "time": "09:00",
+              "fishCostPerKg": 826.86,
+              "marginPct": 24.83,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 1033.58
+            },
+            {
+              "variety": "Pomfret",
+              "kg": 5,
+              "pricePerKg": 850,
+              "payment": "upi",
+              "bills": 10,
+              "cleaning": 300,
+              "time": "09:30",
+              "fishCostPerKg": 620.15,
+              "marginPct": 27.04,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 775.19
+            },
+            {
+              "variety": "Mackerel",
+              "kg": 16,
+              "pricePerKg": 250,
+              "payment": "upi",
+              "bills": 28,
+              "cleaning": 280,
+              "time": "09:45",
+              "fishCostPerKg": 186.04,
+              "marginPct": 25.58,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 232.55
+            },
+            {
+              "variety": "Trevally",
+              "kg": 10,
+              "pricePerKg": 500,
+              "payment": "upi",
+              "bills": 17,
+              "cleaning": 340,
+              "time": "10:00",
+              "fishCostPerKg": 392.76,
+              "marginPct": 21.45,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 490.95
+            },
+            {
+              "variety": "Red snapper",
+              "kg": 7,
+              "pricePerKg": 420,
+              "payment": "upi",
+              "bills": 12,
+              "cleaning": 240,
+              "time": "10:30",
+              "fishCostPerKg": 310.07,
+              "marginPct": 26.17,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 387.59
+            },
+            {
+              "variety": "Prawn",
+              "kg": 8,
+              "pricePerKg": 520,
+              "payment": "upi",
+              "bills": 16,
+              "cleaning": 240,
+              "time": "10:45",
+              "fishCostPerKg": 392.76,
+              "marginPct": 24.47,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 490.95
+            },
+            {
+              "variety": "Sardine",
+              "kg": 11,
+              "pricePerKg": 180,
+              "payment": "upi",
+              "bills": 12,
+              "cleaning": 70,
+              "time": "11:00",
+              "fishCostPerKg": 124.03,
+              "marginPct": 31.09,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 155.04
+            },
+            {
+              "variety": "Squid",
+              "kg": 4,
+              "pricePerKg": 440,
+              "payment": "upi",
+              "bills": 7,
+              "cleaning": 140,
+              "time": "11:15",
+              "fishCostPerKg": 330.75,
+              "marginPct": 24.83,
+              "sellScreenSignal": "good",
+              "priceForTargetMargin": 413.44
+            }
+          ],
+          "wastes": [],
+          "result": {
+            "fishSales": 62030,
+            "cleaningIncome": 4380,
+            "totalTakings": 66410,
+            "fishCostOfSold": 46428.22,
+            "grossFishProfit": 15601.78,
+            "wastageLoss": 0,
+            "shopExpenses": 3170,
+            "netProfit": 16811.78,
+            "netMarginPct": 25.32,
+            "cashSales": 33000,
+            "upiSales": 33410,
+            "cashInDrawer": 29830,
+            "kgBought": 133,
+            "kgSold": 130,
+            "kgWasted": 0,
+            "leftoverStock": [
+              {
+                "variety": "Seer",
+                "kg": 0.5,
+                "valueAtCost": 413.43
+              },
+              {
+                "variety": "Trevally",
+                "kg": 1,
+                "valueAtCost": 392.76
+              },
+              {
+                "variety": "Red snapper",
+                "kg": 1,
+                "valueAtCost": 310.07
+              },
+              {
+                "variety": "Squid",
+                "kg": 0.5,
+                "valueAtCost": 165.38
+              }
+            ],
+            "leftoverValueAtCost": 1281.64,
+            "dayExpensesCheck": 3170,
+            "outcome": "profit"
+          }
+        }
+      ],
+      "takeaway": "Biggest day; cleaning charges and UPI need tracking",
+      "lesson": "Cleaning charges add thousands of rupees on a Sunday and are real income; extra wages and covers are real costs. With half the money coming by UPI, the cash-in-drawer figure tells the owner exactly how much cash to expect at closing.",
+      "appHelps": [
+        "Sell: cleaning charge chips per sale, counted as income",
+        "Accounts > Day: cash vs UPI totals and cash that should be in the drawer",
+        "Accounts > Expenses: extra wages and covers as separate lines"
+      ],
+      "appGaps": [
+        "Cash in drawer does not include the morning's opening cash or the cash paid at the harbor"
+      ]
+    }
+  ]
+}
