@@ -1,0 +1,33 @@
+const { chromium } = require('playwright');
+(async () => {
+  const [url, outDir] = process.argv.slice(2);
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2 });
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(String(e)));
+  p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  require('fs').mkdirSync(outDir, { recursive: true });
+  await p.goto(url);
+  await p.waitForTimeout(2500);
+  // Plain run (no ?demo=1): open the sample shop the way an owner would, from Accounts.
+  if (!url.includes('demo=1')) {
+    await p.getByText('Accounts', { exact: true }).last().click();
+    await p.waitForTimeout(600);
+    await p.screenshot({ path: `${outDir}/0-accounts-own-books.png`, fullPage: true });
+    await p.getByText('Show sample shop', { exact: true }).click();
+    await p.waitForTimeout(800);
+    await p.getByText('Sell', { exact: true }).last().click();
+    await p.waitForTimeout(600);
+  }
+  const tab = async (name) => { await p.getByText(name, { exact: true }).last().click(); await p.waitForTimeout(800); };
+  await p.screenshot({ path: `${outDir}/1-sell.png` });
+  await tab('Stock'); await p.screenshot({ path: `${outDir}/2-stock.png` });
+  await tab('Accounts'); await p.screenshot({ path: `${outDir}/3-accounts-today.png` });
+  await p.screenshot({ path: `${outDir}/3b-accounts-today-full.png`, fullPage: true });
+  await p.getByText('Week', { exact: true }).first().click(); await p.waitForTimeout(500);
+  await p.getByText('‹').first().click(); await p.waitForTimeout(800);
+  await p.screenshot({ path: `${outDir}/4-accounts-last-week.png` });
+  await p.screenshot({ path: `${outDir}/4b-accounts-last-week-full.png`, fullPage: true });
+  console.log('errors:', JSON.stringify(errs.slice(0, 10)));
+  await b.close();
+})();
