@@ -47,4 +47,14 @@ test('same moment gives the same shop; owner settings carry over', () => {
   expect(a.settings.language).toBe('ta');
   expect(a.settings.showCost).toBe(true);
   expect(now - a.settings.lastBackupAt).toBeLessThan(7 * DAY);
+  expect(a.settings.targetMarginPct).toBe(20); // the pitch scenarios' target
+});
+
+test('one rainy day ends in a small loss, like the slow-day pitch scenario', () => {
+  const nets = Array.from({ length: 20 }, (_, i) => {
+    const { start, end } = dayRange(now, -1 - i);
+    return periodReport(s, start, end).netProfit;
+  });
+  expect(nets.filter((n) => n < 0).length).toBe(1);
+  expect(Math.min(...nets)).toBeGreaterThan(-2000);
 });

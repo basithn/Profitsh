@@ -14,34 +14,41 @@ import { emptyState, ExpenseCategory, PayMode, Settings, State } from './types';
 
 type Fish = {
   variety: string;
-  harbor: number; // typical harbor price, ₹/kg
-  markup: number; // counter price = landed cost × markup
-  kgPerDay: number; // typical demand on a normal weekday
+  harbor: number; // usual Kasimedu rate, ₹/kg
+  price: number; // usual counter price, ₹/kg
+  sundayPrice: number;
+  kgPerDay: number; // usual sales on a normal weekday
   shelf: number; // days
-  buyChance: number; // chance it's bought on a given trip
+  buyChance: number; // chance it's bought on a weekday (Sunday buys everything)
 };
 
-/** Illustrative December prices for a Tamil Nadu coast shop. Not market data. */
+/**
+ * The shop from the owner-pitch scenarios (docs/pitch/scenarios on branch claude/pitch-scenarios):
+ * one counter in a Chennai market, owner + 1 helper, buys at Kasimedu. Same fish, harbor rates,
+ * counter prices and daily costs. Illustrative December prices, not market data.
+ */
 export const DEMO_FISH: Fish[] = [
-  { variety: 'Seer', harbor: 640, markup: 1.32, kgPerDay: 6, shelf: 2, buyChance: 1 },
-  { variety: 'Pomfret', harbor: 620, markup: 1.3, kgPerDay: 4, shelf: 2, buyChance: 0.85 },
-  { variety: 'Red snapper', harbor: 360, markup: 1.35, kgPerDay: 5, shelf: 2, buyChance: 0.9 },
-  { variety: 'Trevally', harbor: 250, markup: 1.38, kgPerDay: 5, shelf: 2, buyChance: 0.8 },
-  { variety: 'Mackerel', harbor: 170, markup: 1.45, kgPerDay: 9, shelf: 1, buyChance: 1 },
-  { variety: 'Sardine', harbor: 95, markup: 1.55, kgPerDay: 10, shelf: 1, buyChance: 1 },
-  { variety: 'Anchovy', harbor: 170, markup: 1.45, kgPerDay: 4, shelf: 1, buyChance: 0.7 },
-  { variety: 'Prawn', harbor: 380, markup: 1.35, kgPerDay: 4, shelf: 1, buyChance: 0.9 },
-  { variety: 'Squid', harbor: 260, markup: 1.38, kgPerDay: 3, shelf: 2, buyChance: 0.6 },
-  { variety: 'Crab', harbor: 280, markup: 1.4, kgPerDay: 2.5, shelf: 1, buyChance: 0.5 },
+  { variety: 'Seer', harbor: 800, price: 1050, sundayPrice: 1100, kgPerDay: 7.5, shelf: 2, buyChance: 1 },
+  { variety: 'Trevally', harbor: 380, price: 480, sundayPrice: 500, kgPerDay: 13, shelf: 2, buyChance: 1 },
+  { variety: 'Mackerel', harbor: 180, price: 240, sundayPrice: 250, kgPerDay: 19, shelf: 1, buyChance: 1 },
+  { variety: 'Prawn', harbor: 380, price: 500, sundayPrice: 520, kgPerDay: 8, shelf: 1, buyChance: 1 },
+  { variety: 'Sardine', harbor: 120, price: 170, sundayPrice: 180, kgPerDay: 14, shelf: 1, buyChance: 1 },
+  { variety: 'Squid', harbor: 320, price: 420, sundayPrice: 440, kgPerDay: 4, shelf: 2, buyChance: 0.35 },
+  { variety: 'Pomfret', harbor: 600, price: 800, sundayPrice: 850, kgPerDay: 4, shelf: 2, buyChance: 0.3 },
+  { variety: 'Red snapper', harbor: 300, price: 400, sundayPrice: 420, kgPerDay: 5, shelf: 2, buyChance: 0.2 },
 ];
 
-const HARBORS = ['Kasimedu', 'Kasimedu', 'Kasimedu', 'Royapuram'];
+/** Sunday is the big fish day; Tuesday is quiet. Index = Date.getDay(). */
+const DAY_FACTOR = [2.0, 0.9, 0.75, 1.0, 0.95, 0.95, 1.1];
 
-/** Sunday is the big fish day; Tuesday is quiet (many families skip non-veg). Index = Date.getDay(). */
-const DAY_FACTOR = [1.7, 0.95, 0.65, 1.0, 0.9, 1.05, 1.25];
+/** Shop running costs per day, as in the pitch scenarios (rent ₹15,000 and power ₹3,600 a month, entered daily). */
+export const DEMO_COSTS = { rent: 500, wages: 700, sundayHelpers: 1000, ice: 200, sundayIce: 350, power: 120, other: 80, sundayOther: 150, coverEach: 1.5 };
 
-/** Shop running costs. Rent and power are paid monthly, the rest daily. */
-export const DEMO_COSTS = { wages: 1200, ice: 150, covers: 70, rent: 18000, power: 2600 };
+/** Harbor trip costs (transport, harbor ice, loading): ₹900 usually, ₹1,550 for the big Sunday buy. */
+const TRIP = { usual: 900, sunday: 1550 };
+
+/** Target margin used by the scenarios; at the app default of 25% most usual prices show amber. */
+export const DEMO_TARGET_MARGIN = 20;
 
 /** Small seeded random generator (mulberry32), so a given seed always gives the same shop. */
 function rng(seed: number) {
@@ -59,8 +66,8 @@ const H = 3600 * 1000;
 const MIN = 60 * 1000;
 const roundTo = (n: number, step: number) => Math.round(n / step) * step;
 
-/** Typical counter weights, kg. */
-const WEIGHTS = [0.25, 0.5, 0.5, 0.75, 1, 1, 1, 1.5, 1.5, 2, 2.5, 3];
+/** Typical counter weights, kg (the scenarios average a little over half a kilo a customer). */
+const WEIGHTS = [0.25, 0.25, 0.5, 0.5, 0.5, 0.5, 0.75, 1, 1, 1.5];
 
 export type DemoOptions = { days?: number; seed?: number; settings?: Partial<Settings> };
 
@@ -76,6 +83,7 @@ export function demoState(now: number, opts: DemoOptions = {}): State {
     settings: {
       ...emptyState().settings,
       ...opts.settings,
+      targetMarginPct: DEMO_TARGET_MARGIN,
       // A recent backup, so the sample doesn't nag about one.
       lastBackupAt: now - 2 * DAY,
     },
@@ -83,91 +91,100 @@ export function demoState(now: number, opts: DemoOptions = {}): State {
   const expense = (category: ExpenseCategory, amount: number, date: number, note?: string) => {
     if (date <= now) s = addExpense(s, { category, amount, date, note }).state;
   };
+  // Stock only lives 1–2 days, so work on recent records: keeps the sample quick to build on a phone.
+  const recent = (from: number): State => ({
+    ...s,
+    batches: s.batches.filter((b) => b.purchasedAt >= from),
+    sales: s.sales.filter((x) => x.date >= from),
+    wastes: s.wastes.filter((x) => x.date >= from),
+  });
 
   const today = startOfDay(now);
   for (let d = days - 1; d >= 0; d--) {
     const day = startOfDay(today - d * DAY + 2 * H);
     const isToday = day === today;
     const dow = new Date(day).getDay();
+    const sunday = dow === 0;
     const factor = DAY_FACTOR[dow] * between(0.9, 1.1);
+    // One rainy weekday, a week back: bought as usual before the rain, few customers came.
+    const rain = d === 6 && !sunday ? 0.35 : 1;
+    const window = day - 4 * DAY;
 
     // 1. Harbor trip at dawn: buy roughly what the day should sell, less what's still in stock.
-    const tripAt = day + 5 * H + Math.floor(between(0, 50)) * MIN;
+    const tripAt = day + 5 * H + Math.floor(between(15, 50)) * MIN;
     if (tripAt > now) break;
+    const w = recent(window);
     const lines: { variety: string; qty: number; rawCostPerKg: number; shelfLifeDays: number }[] = [];
     for (const f of DEMO_FISH) {
-      if (r() > f.buyChance && dow !== 0) continue;
-      const inStock = s.batches
-        .filter((b) => b.variety === f.variety)
-        .reduce((a, b) => a + remaining(b, s), 0);
-      const want = f.kgPerDay * factor * between(1.0, 1.25) - inStock;
-      if (want < 1.5) continue;
+      if (!sunday && r() > f.buyChance) continue;
+      const inStock = w.batches.filter((b) => b.variety === f.variety).reduce((a, b) => a + remaining(b, w), 0);
+      const want = f.kgPerDay * factor * between(1.0, 1.2) - inStock;
+      if (want < 2) continue;
       lines.push({
         variety: f.variety,
         qty: roundTo(want, 0.5),
-        rawCostPerKg: roundTo(f.harbor * between(0.9, 1.1), 5),
+        // Harbor rates move a little day to day; the counter price mostly doesn't.
+        rawCostPerKg: roundTo(f.harbor * between(0.93, 1.08), 10),
         shelfLifeDays: f.shelf,
       });
     }
-    const boughtKg = lines.reduce((a, l) => a + l.qty, 0);
-    // Transport, ice and loading at the harbor; goes into landed cost, not shop expenses.
-    const tripCost = roundTo(450 + boughtKg * 4 + between(0, 150), 10);
-    s = addPurchase(s, { date: tripAt, harbor: pick(HARBORS), extraCost: tripCost, lines });
+    s = addPurchase(s, { date: tripAt, harbor: 'Kasimedu', extraCost: sunday ? TRIP.sunday : TRIP.usual, lines });
 
-    // 2. Shop running costs.
-    expense('ice', DEMO_COSTS.ice, day + 6 * H + 30 * MIN);
-    expense('covers', DEMO_COSTS.covers, day + 6 * H + 35 * MIN, 'Carry bags');
-    expense('wages', DEMO_COSTS.wages, day + 20 * H + 30 * MIN, '2 helpers');
-    if (new Date(day).getDate() === 1) expense('rent', DEMO_COSTS.rent, day + 10 * H, 'Shop rent');
-    if (new Date(day).getDate() === 5) expense('power', DEMO_COSTS.power, day + 11 * H, 'EB bill');
-    if (r() < 0.15) expense('other', roundTo(between(100, 300), 10), day + 15 * H, pick(['Knife sharpening', 'Scale repair', 'Cleaning']));
-
-    // 3. Counter sales, morning rush and evening, with today's price for each fish.
-    const price = new Map<string, number>();
-    for (const b of s.batches.filter((x) => x.tripId === s.trips[s.trips.length - 1].id)) {
-      const f = DEMO_FISH.find((x) => x.variety === b.variety)!;
-      price.set(b.variety, roundTo(b.costPerKg * f.markup, 10));
-    }
+    // 2. Counter sales: morning rush and evening, one sale per customer.
     const slots = [
       { from: day + 6 * H + 30 * MIN, to: day + 12 * H + 30 * MIN, share: 0.65 },
       { from: day + 16 * H, to: day + 20 * H + 30 * MIN, share: 0.35 },
     ];
+    let bills = 0;
     for (const f of DEMO_FISH) {
-      const stocked = s.batches.filter((b) => b.variety === f.variety && remaining(b, s) > 0);
-      if (!stocked.length) continue;
-      // Older stock still in the cold room is sold at its own day's price, a little cheaper.
-      const p = price.get(f.variety) ?? roundTo(stocked[0].costPerKg * (f.markup - 0.08), 10);
-      const demand = f.kgPerDay * factor * between(0.8, 1.0);
+      const price = sunday ? f.sundayPrice : f.price;
+      const demand = f.kgPerDay * factor * rain * between(0.85, 1.05);
       for (const slot of slots) {
         let left = demand * slot.share;
-        let t = slot.from + Math.floor(between(0, 20)) * MIN;
+        let t = slot.from + Math.floor(between(0, 15)) * MIN;
+        // Spread this fish's customers across the slot.
+        const gap = Math.max(3, Math.floor((slot.to - slot.from) / MIN / Math.max(1, left / 0.6)));
         while (left > 0.2 && t < slot.to && t < now) {
-          const qty = Math.min(pick(WEIGHTS), roundTo(left, 0.25) || 0.25);
-          const payment: PayMode = r() < 0.58 ? 'upi' : 'cash';
-          const cleaning = r() < 0.45 ? Math.max(20, roundTo(qty * 30, 10)) : 0;
-          // Now and then a regular gets ₹10–20 off.
-          const pricePerKg = r() < 0.12 ? p - roundTo(between(10, 20), 10) : p;
-          const res = addSale(s, { variety: f.variety, qty, pricePerKg, date: t, payment, cleaning });
-          if (res.error) break; // sold out
-          s = res.state;
+          const qty = Math.min(pick(WEIGHTS), Math.max(0.25, roundTo(left, 0.25)));
+          const payment: PayMode = r() < (sunday ? 0.5 : 0.44) ? 'upi' : 'cash';
+          const cleaning = r() < (sunday ? 0.6 : 0.5) ? Math.max(20, roundTo(qty * 40, 10)) : 0;
+          // Evening: the one-day fish go ₹20–40 cheaper to clear them.
+          const evening = slot.from > day + 15 * H && f.shelf === 1 && r() < 0.5;
+          const pricePerKg = evening ? price - roundTo(between(20, 40), 10) : price;
+          const w2 = recent(window);
+          const res = addSale(w2, { variety: f.variety, qty, pricePerKg, date: t, payment, cleaning });
+          if (res.error || !res.sale) break; // sold out
+          s = { ...s, sales: [...s.sales, res.sale] };
+          bills++;
           left -= qty;
-          t += Math.floor(between(4, 25)) * MIN;
+          t += Math.floor(between(gap * 0.5, gap * 1.5)) * MIN;
         }
       }
     }
 
-    // 4. End of day: throw what can't be sold tomorrow; the odd spoiled piece.
+    // 3. Shop running costs, typed in every day (the app has no fixed daily costs yet):
+    // the known ones when the shop opens, covers at the close once the day's count is known.
+    const openAt = day + 6 * H + 20 * MIN;
+    const closeAt = day + 20 * H + 45 * MIN;
+    expense('rent', DEMO_COSTS.rent, openAt, 'Daily share of ₹15,000 rent');
+    expense('wages', DEMO_COSTS.wages, openAt, 'Helper / cutter');
+    if (sunday) expense('wages', DEMO_COSTS.sundayHelpers, openAt, '2 extra helpers for Sunday');
+    expense('ice', sunday ? DEMO_COSTS.sundayIce : DEMO_COSTS.ice, openAt, 'Display ice');
+    expense('power', DEMO_COSTS.power, openAt, 'Daily share of ₹3,600 power bill');
+    expense('other', sunday ? DEMO_COSTS.sundayOther : DEMO_COSTS.other, openAt, 'Water, leaves, cleaning');
+    expense('covers', Math.max(30, roundTo(bills * DEMO_COSTS.coverEach, 10)), closeAt, `About ${bills} carry covers`);
+
+    // 4. End of day: throw what can't be sold tomorrow; now and then a soft piece or one given free.
     const close = day + 21 * H;
     if (isToday || close > now) continue;
-    for (const b of s.batches) {
-      const left = remaining(b, s);
+    const w3 = recent(window);
+    for (const b of w3.batches) {
+      const left = remaining(b, w3);
       if (left <= 0) continue;
-      if (daysLeft(b, close) <= 0) s = addWaste(s, { batchId: b.id, qty: round2(left), reason: 'expired', date: close });
-      else if (r() < 0.1) s = addWaste(s, { batchId: b.id, qty: Math.min(left, roundTo(between(0.25, 1), 0.25)), reason: 'spoiled', date: close });
+      if (daysLeft(b, close) <= 0) s = addWaste(s, { batchId: b.id, qty: round2(left), reason: 'unsold', date: close });
+      else if (r() < 0.12) s = addWaste(s, { batchId: b.id, qty: Math.min(left, roundTo(between(0.25, 1), 0.25)), reason: pick(['spoiled', 'spoiled', 'free']), date: close });
     }
   }
-  s.sales.sort((a, b) => a.date - b.date);
-  s.expenses.sort((a, b) => a.date - b.date);
-  s.wastes.sort((a, b) => a.date - b.date);
+  for (const k of ['sales', 'wastes', 'expenses'] as const) (s[k] as { date: number }[]).sort((a, b) => a.date - b.date);
   return s;
 }
