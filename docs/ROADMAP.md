@@ -31,6 +31,7 @@ The single source of truth for what to build next. Development is driven by this
 - [x] Buy: lot-total price, common fish chips with shelf-life defaults
 - [x] Tamil UI (draft, needs native check) + Tamil fish names; bigger touch targets
 - [x] Tests for all new logic (`__tests__/pilot.test.ts`)
+- [x] Sample shop (demo mode) for pitches and owner demos: Accounts → Sample shop → Show sample shop. 3 weeks of made-up Cash/UPI sales, purchases, cleaning, wastage and expenses (`src/lib/demo.ts`), held in memory only so the owner's files are never touched; web preview opens it with `?demo=1` (`__tests__/demo.test.ts`)
 
 ## Phase 3 — Candidate features (unprioritised; see `claude/fish-shop-features-brainstorm-kp2xuv` branch for ideas)
 - [x] Data export/backup (share sheet) — v1.1; CSV export still open

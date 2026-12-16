@@ -154,6 +154,13 @@ const en = {
   restoreBody: 'The file has {sales} sales and {batches} stock batches. Everything now on this phone will be replaced.',
   restoreDone: 'Restored.',
   restoreBad: 'This file is not a Profitsh backup.',
+
+  // sample shop (demo)
+  demoTitle: 'Sample shop',
+  demoHelp: 'See the app filled with 3 weeks of made-up sales, to show how the accounts read. Your own books are kept aside, and nothing you do in the sample is saved.',
+  demoStart: 'Show sample shop',
+  demoExit: 'Back to my books',
+  demoBanner: 'Sample shop: made-up numbers, not saved',
   replace: 'Replace',
   shareUnavailable: 'Sharing is not available on this phone.',
 };
@@ -298,6 +305,11 @@ const ta: Partial<Record<TKey, string>> = {
   restoreBody: 'ஃபைலில் {sales} விற்பனை, {batches} ஸ்டாக் உள்ளன. இப்போது உள்ளவை மாற்றப்படும்.',
   restoreDone: 'மீட்டெடுக்கப்பட்டது.',
   restoreBad: 'இது Profitsh பேக்கப் ஃபைல் அல்ல.',
+  demoTitle: 'மாதிரி கடை',
+  demoHelp: '3 வாரக் கற்பனை விற்பனையுடன் ஆப் எப்படி இருக்கும் என்று பாருங்கள். உங்கள் கணக்கு தனியாக பாதுகாக்கப்படும்; மாதிரியில் செய்வது எதுவும் சேமிக்கப்படாது.',
+  demoStart: 'மாதிரி கடையைக் காட்டு',
+  demoExit: 'என் கணக்குக்குத் திரும்பு',
+  demoBanner: 'மாதிரி கடை: கற்பனை எண்கள், சேமிக்கப்படாது',
   replace: 'மாற்று',
   shareUnavailable: 'இந்த ஃபோனில் பகிர முடியாது.',
   ofBought: '{qty}-ல் · வாங்கியது {date}',
