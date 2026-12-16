@@ -1,4 +1,4 @@
-import { Allocation, Batch, Sale, State, Waste } from './types';
+import { Allocation, Batch, PayMode, Sale, State, Waste } from './types';
 
 export const DAY = 24 * 60 * 60 * 1000;
 
@@ -161,16 +161,26 @@ export type VarietyReport = {
 };
 
 export type WeekReport = {
-  revenue: number;
+  revenue: number; // fish sales only
+  cleaningIncome: number; // cleaning / cutting charges
   cogs: number;
   grossProfit: number;
   wasteCost: number;
+  expenses: number; // shop running costs (ice, covers, wages, ...)
   tripCosts: number; // memo only: already inside landed cost
-  netProfit: number;
-  marginPct: number; // net profit / revenue
+  netProfit: number; // revenue + cleaning - cogs - waste - expenses
+  marginPct: number; // net profit / (revenue + cleaning)
   soldKg: number;
   purchasedKg: number;
   purchasedValue: number;
+  /** Money side: what came in, and how. Sale totals include cleaning charges. */
+  cashSales: number;
+  upiSales: number;
+  creditSales: number;
+  collectedCash: number; // credit paid back in cash
+  collectedUpi: number;
+  /** Cash that should be in the drawer from this period: cash sales + cash collections - expenses. */
+  cashInHand: number;
   varieties: VarietyReport[];
 };
 
@@ -232,22 +242,53 @@ export function weekReport(s: State, start: number, end: number): WeekReport {
   const cogs = sum((r) => r.cogs);
   const wasteCost = sum((r) => r.wasteCost);
   const wkBatches = s.batches.filter((b) => within(b.purchasedAt, start, end));
+  const pSales = s.sales.filter((x) => within(x.date, start, end));
+  const cleaningIncome = round2(pSales.reduce((a, x) => a + (x.cleaning ?? 0), 0));
+  const byMode = (m: PayMode) =>
+    round2(pSales.filter((x) => payModeOf(x) === m).reduce((a, x) => a + saleTotal(x), 0));
+  const pPays = (s.payments ?? []).filter((x) => within(x.date, start, end));
+  const collected = (m: 'cash' | 'upi') =>
+    round2(pPays.filter((x) => x.mode === m).reduce((a, x) => a + x.amount, 0));
+  const expenses = round2(
+    (s.expenses ?? []).filter((x) => within(x.date, start, end)).reduce((a, x) => a + x.amount, 0),
+  );
+  const income = revenue + cleaningIncome;
+  const netProfit = round2(income - cogs - wasteCost - expenses);
+  const cashSales = byMode('cash');
+  const collectedCash = collected('cash');
   return {
     revenue,
+    cleaningIncome,
     cogs,
     grossProfit: round2(revenue - cogs),
     wasteCost,
+    expenses,
     tripCosts: round2(
       s.trips.filter((t) => within(t.date, start, end)).reduce((a, t) => a + t.extraCost, 0),
     ),
-    netProfit: round2(revenue - cogs - wasteCost),
-    marginPct: revenue > 0 ? round2(((revenue - cogs - wasteCost) / revenue) * 100) : 0,
+    netProfit,
+    marginPct: income > 0 ? round2((netProfit / income) * 100) : 0,
     soldKg: sum((r) => r.sold),
     purchasedKg: round3(wkBatches.reduce((a, b) => a + b.qty, 0)),
     purchasedValue: round2(wkBatches.reduce((a, b) => a + b.qty * b.costPerKg, 0)),
+    cashSales,
+    upiSales: byMode('upi'),
+    creditSales: byMode('credit'),
+    collectedCash,
+    collectedUpi: collected('upi'),
+    cashInHand: round2(cashSales + collectedCash - expenses),
     varieties: active,
   };
 }
+
+/** Same numbers as weekReport, for any [start, end) window (e.g. one day). */
+export const periodReport = weekReport;
+
+export const dayRange = (now: number, offsetDays = 0) => {
+  const start = startOfDay(now) + offsetDays * DAY;
+  // Next local midnight (robust to DST-length days).
+  return { start, end: startOfDay(start + DAY + 2 * 3600 * 1000) };
+};
 
 export const fmtDate = (t: number) =>
   new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
@@ -284,15 +325,47 @@ export function addPurchase(
   };
 }
 
+export const payModeOf = (x: Sale): PayMode => x.payment ?? 'cash';
+
+/** What the customer pays for a sale: fish + cleaning charge. */
+export const saleTotal = (x: Sale) => round2(x.qty * x.pricePerKg + (x.cleaning ?? 0));
+
+/** Kg that a money amount buys at a price per kg (sell by amount: "₹500 worth"). */
+export const kgForAmount = (amount: number, pricePerKg: number) =>
+  pricePerKg > 0 && amount > 0 ? round3(amount / pricePerKg) : 0;
+
 export function addSale(
   s: State,
-  p: { variety: string; qty: number; pricePerKg: number; date: number },
-): { state: State; error?: string } {
+  p: {
+    variety: string;
+    qty: number;
+    pricePerKg: number;
+    date: number;
+    payment?: PayMode;
+    customerId?: string;
+    cleaning?: number;
+  },
+): { state: State; error?: string; sale?: Sale } {
+  if (!(p.qty > 0)) return { state: s, error: 'Enter the weight sold' };
+  if (!(p.pricePerKg > 0)) return { state: s, error: 'Enter the price' };
+  const payment = p.payment ?? 'cash';
+  if (payment === 'credit' && !(s.customers ?? []).some((c) => c.id === p.customerId))
+    return { state: s, error: 'Pick the customer for a credit sale' };
   const allocations = allocateFifo(s, p.variety, p.qty);
   const got = round3(allocations.reduce((a, x) => a + x.qty, 0));
   if (got + 1e-9 < p.qty) return { state: s, error: `Only ${got} kg of ${p.variety} in stock` };
-  const sale: Sale = { id: uid(), ...p, allocations };
-  return { state: { ...s, sales: [...s.sales, sale] } };
+  const sale: Sale = {
+    id: uid(),
+    date: p.date,
+    variety: p.variety,
+    qty: p.qty,
+    pricePerKg: p.pricePerKg,
+    allocations,
+    payment,
+    ...(payment === 'credit' ? { customerId: p.customerId } : {}),
+    ...(p.cleaning && p.cleaning > 0 ? { cleaning: round2(p.cleaning) } : {}),
+  };
+  return { state: { ...s, sales: [...s.sales, sale] }, sale };
 }
 
 export function addWaste(

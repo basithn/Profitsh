@@ -3,10 +3,13 @@
 Android app (Expo / React Native, TypeScript) for fish shop owners. Works offline; data stays on the phone.
 
 ## What it does
-- **Buy** – record a harbor trip: variety, kg, cost/kg, shelf life (days). Trip costs (transport, ice, labour) are shared across the fish by value, giving a true *landed cost* per kg.
-- **Stock** – cold-room inventory by variety and batch, with freshness badges (Sell today / 1 day left / Expired), a "sell first" alert, and write-off of spoiled stock.
-- **Sell** – record sales through the week. Stock is deducted oldest-expiry-first (FIFO), so cost follows the batch actually sold. Shows live margin and the price needed for your target margin. Undo supported.
-- **Profit** – week-by-week (Mon–Sun) sales, cost, wastage, net profit, margin per variety, and a stock movement ledger (Opening + Bought − Sold − Waste = Left) that carries across restocks.
+- **Sell** (opens first) – tap fish, tap a weight or enter "₹ worth", cleaning charge, Cash / UPI / Credit. Price check shows as a colour so customers can't read your cost (toggle "Show cost"). Stock is deducted oldest-expiry-first (FIFO). Undo supported.
+- **Stock** – cold-room inventory by fish and batch, freshness badges, "sell first" alert, write-off any time with a reason, backup reminder.
+- **Buy** – record a harbor trip: fish, kg, price per kg or lot total, shelf life. Trip costs (transport, ice, labour) are shared across the fish by value, giving a true *landed cost* per kg.
+- **Credit** – credit book: customers, balances, part payments, history, WhatsApp reminder.
+- **Accounts** – Day or Week: net profit after fish cost, wastage and shop expenses; money in by Cash / UPI / Credit; cash that should be in the drawer; per-fish ledger. Backup / restore and settings (English / Tamil).
+
+Owner's guide: [`docs/OWNER-GUIDE.md`](docs/OWNER-GUIDE.md). Pilot scope and analysis: [`docs/PILOT-ANALYSIS.md`](docs/PILOT-ANALYSIS.md).
 
 ## Run
 ```
@@ -14,9 +17,7 @@ npm install
 npx expo start        # scan the QR code with Expo Go on your Android phone
 ```
 ## Build an installable APK
-```
-npm i -g eas-cli && eas login
-eas build -p android --profile preview
-```
+GitHub Actions → **Build Android APK** → Run workflow (or push to the default branch). The APK is in the run's `fish-shop-ledger-apk` artifact.
+Or with EAS: `npx eas-cli@latest build -p android --profile preview`.
 ## Dev
 `npm test` (business logic tests), `npm run typecheck`, `npm run lint`. Plan and status: `docs/ROADMAP.md`.

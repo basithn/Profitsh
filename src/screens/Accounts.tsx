@@ -1,0 +1,188 @@
+import React, { useState } from 'react';
+import { Alert, Pressable, Share, Text, View } from 'react-native';
+import { fishLabel } from '../lib/fish';
+import { LANGS, TKey } from '../lib/i18n';
+import { dayRange, DAY, fmtDate, periodReport, weekRange } from '../lib/logic';
+import { addExpense, deleteExpense, EXPENSE_CATEGORIES, fmtMoney } from '../lib/money';
+import { ExpenseCategory } from '../lib/types';
+import { pickBackup, shareBackup } from '../state/backup';
+import { useStore } from '../state/store';
+import { useNow } from '../state/useNow';
+import { Btn, C, Card, Chip, ChipRow, DateNav, Empty, Field, H, InfoChip, Num, Pill, Row, Screen, Seg, toneForMargin } from '../components/ui';
+
+const EXP_LABEL: Record<ExpenseCategory, TKey> = {
+  ice: 'expIce', covers: 'expCovers', wages: 'expWages', rent: 'expRent', power: 'expPower', other: 'expOther',
+};
+
+export default function Accounts() {
+  const { state, update, replace, t } = useStore();
+  const now = useNow();
+  const cur = state.settings.currency;
+  const lang = state.settings.language;
+  const [view, setView] = useState<'day' | 'week'>('day');
+  const [off, setOff] = useState(0);
+  const [cat, setCat] = useState<ExpenseCategory>('ice');
+  const [expAmt, setExpAmt] = useState('');
+  const [expNote, setExpNote] = useState('');
+
+  const { start, end } = view === 'day' ? dayRange(now, off) : weekRange(now, off);
+  const rep = periodReport(state, start, end);
+  const money = (n: number) => fmtMoney(n, cur);
+  const label = view === 'day' ? fmtDate(start) : `${fmtDate(start)} – ${fmtDate(end - DAY)}`;
+  const sub = view === 'day'
+    ? off === 0 ? t('today') : off === -1 ? t('yesterday') : ''
+    : off === 0 ? t('thisWeek') : off === -1 ? t('lastWeek') : t('weeksAgo', { n: -off });
+  const periodExpenses = (state.expenses ?? []).filter((e) => e.date >= start && e.date < end).sort((a, b) => b.date - a.date);
+
+  const switchView = (v: 'day' | 'week') => { setView(v); setOff(0); };
+
+  const share = () =>
+    Share.share({
+      message:
+        `${label}\n${t('sales')} ${money(rep.revenue)}\n${t('cleaningIncome')} ${money(rep.cleaningIncome)}\n` +
+        `${t('fishCostSold')} ${money(rep.cogs)}\n${t('wastageLoss')} ${money(rep.wasteCost)}\n${t('expenses')} ${money(rep.expenses)}\n` +
+        `${t('netProfit')} ${money(rep.netProfit)} (${rep.marginPct}%)\n\n` +
+        `${t('cash')} ${money(rep.cashSales)} · ${t('upi')} ${money(rep.upiSales)} · ${t('credit')} ${money(rep.creditSales)}\n\n` +
+        rep.varieties.filter((v) => v.sold > 0).map((v) => `${fishLabel(v.variety, lang)}: ${v.sold} ${t('kg')}, ${v.marginPct}%, ${money(v.profit)}`).join('\n'),
+    });
+
+  const saveExpense = () => {
+    // Expenses entered while looking at a past day are dated to that day.
+    const date = off === 0 ? now : start + 12 * 3600 * 1000;
+    const r = addExpense(state, { category: cat, amount: Num(expAmt), note: expNote, date });
+    if (r.error) return Alert.alert(r.error);
+    update((s) => addExpense(s, { category: cat, amount: Num(expAmt), note: expNote, date }).state);
+    setExpAmt(''); setExpNote('');
+  };
+
+  const backup = async () => {
+    const ok = await shareBackup(state, now).catch(() => false);
+    if (ok) update((s) => ({ ...s, settings: { ...s.settings, lastBackupAt: now } }));
+    else Alert.alert(t('shareUnavailable'));
+  };
+
+  const restore = async () => {
+    const res = await pickBackup().catch(() => ({ error: 'bad' as const }));
+    if (!res) return;
+    if ('error' in res) return Alert.alert(t('restoreBad'));
+    Alert.alert(t('restoreTitle'), t('restoreBody', res.summary), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('replace'), style: 'destructive', onPress: () => { replace(res.state); Alert.alert(t('restoreDone')); } },
+    ]);
+  };
+
+  return (
+    <Screen>
+      <Seg style={{ marginBottom: 12 }} value={view} onChange={switchView} options={[{ key: 'day', label: t('day') }, { key: 'week', label: t('week') }]} />
+      <DateNav title={label} subtitle={sub} onPrev={() => setOff((o) => o - 1)} onNext={() => setOff((o) => o + 1)} nextDisabled={off >= 0} />
+
+      <Card>
+        <Text style={{ color: C.sub, fontSize: 13, fontWeight: '600' }}>{t('netProfit')}</Text>
+        <Text style={{ fontSize: 34, fontWeight: '800', color: rep.netProfit >= 0 ? C.good : C.bad }}>{money(rep.netProfit)}</Text>
+        <ChipRow style={{ marginTop: 12 }}>
+          <InfoChip label={t('netMargin')} value={`${rep.marginPct}%`} tone={toneForMargin(rep.marginPct)} />
+          <InfoChip label={t('sales')} value={money(rep.revenue)} tone="brand" />
+          {rep.cleaningIncome > 0 && <InfoChip label={t('cleaningIncome')} value={money(rep.cleaningIncome)} tone="brand" />}
+          <InfoChip label={t('fishCostSold')} value={money(rep.cogs)} />
+          <InfoChip label={t('wastageLoss')} value={money(rep.wasteCost)} tone={rep.wasteCost > 0 ? 'bad' : 'neutral'} />
+          <InfoChip label={t('expenses')} value={money(rep.expenses)} tone={rep.expenses > 0 ? 'warn' : 'neutral'} />
+        </ChipRow>
+        <Text style={{ color: C.sub, marginTop: 12, fontSize: 13 }}>
+          {t('soldBought', { sold: rep.soldKg, bought: rep.purchasedKg, value: money(rep.purchasedValue) })}
+        </Text>
+      </Card>
+
+      <Card>
+        <H>{t('moneyIn')}</H>
+        <ChipRow>
+          <InfoChip label={t('cash')} value={money(rep.cashSales)} tone="good" />
+          <InfoChip label={t('upi')} value={money(rep.upiSales)} tone="brand" />
+          <InfoChip label={t('creditGiven')} value={money(rep.creditSales)} tone={rep.creditSales > 0 ? 'warn' : 'neutral'} />
+          <InfoChip label={t('creditCollected')} value={money(rep.collectedCash + rep.collectedUpi)} tone="good" />
+        </ChipRow>
+        <View style={{ marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: C.chip }}>
+          <Text style={{ color: C.sub, fontWeight: '600' }}>{t('cashInHand', { period: t(view) })}</Text>
+          <Text style={{ fontSize: 26, fontWeight: '800', color: C.ink }}>{money(rep.cashInHand)}</Text>
+          <Text style={{ color: C.sub, fontSize: 12, marginTop: 4 }}>{t('cashInHandHelp')}</Text>
+        </View>
+      </Card>
+
+      <Card>
+        <H>{t('expenses')}</H>
+        {view === 'day' && (
+          <>
+            <ChipRow>
+              {EXPENSE_CATEGORIES.map((c) => <Chip key={c} label={t(EXP_LABEL[c])} active={cat === c} onPress={() => setCat(c)} />)}
+            </ChipRow>
+            <Row style={{ marginTop: 10 }}>
+              <Field label={t('amount', { cur })} value={expAmt} onChangeText={setExpAmt} keyboardType="decimal-pad" placeholder="0" />
+              <Field label={t('note')} value={expNote} onChangeText={setExpNote} />
+            </Row>
+            <Btn title={t('addExpense')} disabled={Num(expAmt) <= 0} onPress={saveExpense} style={{ marginTop: 10, marginBottom: 6 }} />
+          </>
+        )}
+        {periodExpenses.map((e) => (
+          <Row key={e.id} style={{ justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: C.line, paddingVertical: 8 }}>
+            <Text style={{ color: C.ink, flex: 1 }}>
+              {view === 'week' ? `${fmtDate(e.date)} · ` : ''}{t(EXP_LABEL[e.category])}{e.note ? ` · ${e.note}` : ''}
+            </Text>
+            <Text style={{ fontWeight: '800', color: C.ink }}>{money(e.amount)}</Text>
+            <Pressable hitSlop={8} style={{ paddingLeft: 12 }} onPress={() =>
+              Alert.alert(t('remove'), '', [
+                { text: t('cancel'), style: 'cancel' },
+                { text: t('remove'), style: 'destructive', onPress: () => update((s) => deleteExpense(s, e.id)) },
+              ])}>
+              <Text style={{ color: C.sub, fontSize: 18 }}>✕</Text>
+            </Pressable>
+          </Row>
+        ))}
+      </Card>
+
+      {rep.varieties.length === 0 && <Empty text={t('noActivity')} />}
+
+      {rep.varieties.map((v) => (
+        <Card key={v.variety}>
+          <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={{ fontSize: 17, fontWeight: '800', color: C.ink, flex: 1 }}>{fishLabel(v.variety, lang)}</Text>
+            <Pill label={v.sold > 0 ? `${t('margin')} ${v.marginPct}%` : t('noSales')} tone={v.sold > 0 ? toneForMargin(v.marginPct) : 'neutral'} />
+          </Row>
+          <Text style={{ color: C.sub, marginTop: 4 }}>
+            {t('avgCostPrice', { cur, cost: v.avgCost, price: v.avgPrice, profit: money(v.profit) })}
+            {v.wasteCost > 0 ? t('afterWastage', { waste: money(v.wasteCost) }) : ''}
+          </Text>
+          <Row style={{ marginTop: 10, justifyContent: 'space-between' }}>
+            {([['opening', v.opening], ['bought', v.purchased], ['sold', v.sold], ['waste', v.wasted], ['left', v.closing]] as const).map(([k, n]) => (
+              <View key={k} style={{ alignItems: 'center', flex: 1 }}>
+                <Text style={{ color: C.sub, fontSize: 11 }}>{t(k)}</Text>
+                <Text style={{ fontWeight: '800', color: C.ink }}>{n}</Text>
+              </View>
+            ))}
+          </Row>
+        </Card>
+      ))}
+
+      <Btn kind="ghost" title={`💬 ${t('share')}`} onPress={share} style={{ marginBottom: 14 }} />
+
+      <Card>
+        <H sub={t('backupHelp')}>{t('backup')}</H>
+        <Text style={{ color: C.sub, marginBottom: 10 }}>
+          {t('lastBackup', { date: state.settings.lastBackupAt ? fmtDate(state.settings.lastBackupAt) : t('never') })}
+        </Text>
+        <Btn title={t('backupNow')} onPress={backup} />
+        <Btn kind="ghost" title={t('restore')} onPress={restore} style={{ marginTop: 10 }} />
+      </Card>
+
+      <Card>
+        <H>{t('settings')}</H>
+        <Text style={{ color: C.sub, fontWeight: '600', marginBottom: 6, fontSize: 12 }}>{t('language')}</Text>
+        <Seg value={lang} onChange={(l) => update((s) => ({ ...s, settings: { ...s.settings, language: l } }))}
+          options={LANGS.map((l) => ({ key: l.code, label: l.label }))} />
+        <Row style={{ marginTop: 12 }}>
+          <Field label={t('currency')} value={cur} maxLength={4} onChangeText={(x) => update((s) => ({ ...s, settings: { ...s.settings, currency: x } }))} />
+          <Field label={t('targetMargin')} value={String(state.settings.targetMarginPct)} keyboardType="number-pad"
+            onChangeText={(x) => update((s) => ({ ...s, settings: { ...s.settings, targetMarginPct: Math.min(90, Num(x)) } }))} />
+        </Row>
+      </Card>
+    </Screen>
+  );
+}

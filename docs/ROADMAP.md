@@ -20,12 +20,24 @@ The single source of truth for what to build next. Development is driven by this
 - [x] Lint setup (`npm run lint`, eslint-config-expo flat config) and added to CI
 - [x] Lint + typecheck + tests run in CI (`CI.yml`) and before the APK build (`Build.yml`)
 
+## Phase 2.5 — Pilot-ready (v1.1) ✅ — see [`PILOT-ANALYSIS.md`](PILOT-ANALYSIS.md) and [`OWNER-GUIDE.md`](OWNER-GUIDE.md)
+- [x] Safe storage: monthly JSON files via expo-file-system (no AsyncStorage 6 MB / 2 MB-row limit), atomic writes, save-error banner, v1.0 data migrated
+- [x] Backup to a shared file + restore from file; 7-day backup reminder
+- [x] Sell: opens first; weight chips; sell by amount; cleaning charge; Cash / UPI / Credit
+- [x] Cost hidden by default (colour price check), "Show cost" toggle
+- [x] Credit book: customers, balances, part payments, history, reminder text (F2 credit book)
+- [x] Accounts: Day / Week, shop expenses, money in by mode, cash-in-drawer figure
+- [x] Write-off any time with reasons (F28 reasons; icon picker not done)
+- [x] Buy: lot-total price, common fish chips with shelf-life defaults
+- [x] Tamil UI (draft, needs native check) + Tamil fish names; bigger touch targets
+- [x] Tests for all new logic (`__tests__/pilot.test.ts`)
+
 ## Phase 3 — Candidate features (unprioritised; see `claude/fish-shop-features-brainstorm-kp2xuv` branch for ideas)
-- [ ] Data export/backup (CSV / share sheet)
-- [ ] Customer credit (udhaar) tracking
+- [x] Data export/backup (share sheet) — v1.1; CSV export still open
+- [x] Customer credit (udhaar) tracking — v1.1
 - [ ] Multiple price tiers (retail / wholesale)
-- [ ] Daily summary & low-stock / expiry notifications
-- [ ] Localisation
+- [~] Daily summary & low-stock / expiry notifications — daily summary done in v1.1; notifications open
+- [~] Localisation — Tamil in v1.1; more languages open
 
 ## Product roadmap stock-take (vs `Profitsh-Roadmap.xlsx`) — as of 2026-12-01
 

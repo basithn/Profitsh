@@ -16,10 +16,10 @@ All development is driven by [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ```
 App.tsx / index.ts     App shell and entry point
-src/screens/           Tab screens (Buy, Stock, Sell, Profit)
+src/screens/           Tab screens (Sell, Stock, Buy, Credit, Accounts)
 src/components/        Shared UI components and theme (ui.tsx)
-src/state/             App state and persistence (store.tsx)
-src/lib/               Pure business logic and types (logic.ts, types.ts) — no React imports
+src/state/             App state, file persistence (store.tsx), backup/share (backup.ts)
+src/lib/               Pure business logic and types (logic, money, persist, i18n, fish) — no React imports
 __tests__/             Jest tests for src/lib
 docs/                  ROADMAP.md and other project docs
 assets/                Icons and splash images

@@ -139,21 +139,56 @@ export const Empty = ({ text }: { text: string }) => (
   <Text style={{ color: C.sub, textAlign: 'center', padding: 24 }}>{text}</Text>
 );
 
+/** One-of-several choice shown as big side-by-side buttons (payment mode, sell mode, ...). */
+export function Seg<T extends string>({ options, value, onChange, style }: {
+  options: { key: T; label: string }[]; value: T; onChange: (k: T) => void; style?: ViewStyle;
+}) {
+  return (
+    <View style={[s.seg, style]}>
+      {options.map((o) => {
+        const on = o.key === value;
+        return (
+          <Pressable key={o.key} onPress={() => onChange(o.key)} style={[s.segBtn, on && { backgroundColor: C.brand }]}>
+            <Text style={[s.segTxt, on && { color: '#fff' }]}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Coloured message strip (saved confirmation, warnings). */
+export const Banner = ({ text, tone = 'good', action, onAction }: {
+  text: string; tone?: 'good' | 'warn' | 'bad'; action?: string; onAction?: () => void;
+}) => {
+  const [bg, fg] = TONES[tone];
+  return (
+    <View style={[s.banner, { backgroundColor: bg }]}>
+      <Text style={{ color: fg, fontWeight: '700', flex: 1, fontSize: 15 }}>{text}</Text>
+      {!!action && onAction && (
+        <Pressable onPress={onAction} hitSlop={8} style={s.bannerBtn}>
+          <Text style={{ color: fg, fontWeight: '800' }}>{action}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+};
+
 export const toneForMargin = (m: number): 'good' | 'warn' | 'bad' => (m >= 20 ? 'good' : m >= 0 ? 'warn' : 'bad');
 
 const s = StyleSheet.create({
   card: { backgroundColor: C.card, borderRadius: 16, padding: 16, marginBottom: SP.gap, borderWidth: 1, borderColor: C.line },
   h: { fontSize: 18, fontWeight: '800', color: C.ink },
   hSub: { fontSize: 12, color: C.sub, marginTop: 2 },
-  btn: { backgroundColor: C.brand, paddingVertical: 13, paddingHorizontal: 16, borderRadius: 10, alignItems: 'center' },
+  btn: { backgroundColor: C.brand, paddingVertical: 15, paddingHorizontal: 16, borderRadius: 12, alignItems: 'center', minHeight: 52, justifyContent: 'center' },
   btnGhost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: C.brand },
   btnDanger: { backgroundColor: 'transparent', borderWidth: 1, borderColor: C.bad },
-  btnTxt: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  chip: { backgroundColor: C.chip, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20 },
-  chipTxt: { color: C.ink, fontWeight: '600' },
+  btnTxt: { color: '#fff', fontWeight: '700', fontSize: 17 },
+  chip: { backgroundColor: C.chip, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 24, minHeight: 48, justifyContent: 'center' },
+  chipTxt: { color: C.ink, fontWeight: '700', fontSize: 16 },
   pill: { paddingVertical: 3, paddingHorizontal: 9, borderRadius: 10, alignSelf: 'flex-start' },
   lbl: { fontSize: 12, color: C.sub, marginBottom: 4, fontWeight: '600' },
-  input: { borderWidth: 1, borderColor: C.line, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 9, fontSize: 16, color: C.ink, backgroundColor: '#FAFCFD' },
+  input: { borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, fontSize: 18, color: C.ink, backgroundColor: '#FAFCFD', minHeight: 50 },
   info: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, minWidth: 96 },
   infoLbl: { fontSize: 11, fontWeight: '600', opacity: 0.85 },
   infoVal: { fontSize: 16, fontWeight: '800', marginTop: 1 },
@@ -163,5 +198,10 @@ const s = StyleSheet.create({
   navTitle: { fontWeight: '800', color: C.ink, fontSize: 15 },
   navSub: { color: C.sub, fontSize: 12, marginTop: 1 },
   stat: { flex: 1, minWidth: 100 },
+  seg: { flexDirection: 'row', backgroundColor: C.chip, borderRadius: 12, padding: 4, gap: 4 },
+  segBtn: { flex: 1, minHeight: 48, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  segTxt: { fontWeight: '800', color: C.ink, fontSize: 16 },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, padding: 12, marginBottom: SP.gap },
+  bannerBtn: { paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.6)' },
   statV: { fontSize: 20, fontWeight: '800', color: C.ink },
 });
