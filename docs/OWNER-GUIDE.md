@@ -1,6 +1,6 @@
 # Fish Shop Ledger: owner's guide
 
-The app keeps your shop's books on your phone: what you bought, what's in the ice box, what you sold, who owes you, and what you made. It works without internet.
+The app keeps your shop's books on your phone: what you bought, what's in the ice box, what you sold, and what you made. It works without internet.
 
 ## Install (one time)
 
@@ -25,12 +25,9 @@ Updates: install the new APK the same way. Your books stay.
 2. Tap a weight (¼, ½, 1, 2 kg…) or type it. For "₹500 worth", switch to **By amount**.
 3. The price is filled from your last sale; change it if needed. A coloured tag tells you if the price is good, low or below cost. Customers can't see your cost. Tap **👁 Show cost** to see numbers yourself.
 4. Tap a cleaning charge if you cut or clean the fish.
-5. Tap **Cash**, **UPI** or **Credit**. For credit, tap the customer or add a new name.
+5. Tap **Cash** or **UPI**.
 6. Tell the customer the big **To collect** amount, then tap **Save sale**.
 Made a mistake? Tap **Undo** next to the sale in **Today's sales**.
-
-**When someone pays back: Credit (📒)**
-Tap the customer → enter the amount → Cash or UPI → **Record payment**. Tap **Send reminder** to send a polite WhatsApp message.
 
 **Spoiled or unsold fish: Stock (🧊)**
 Fish to sell first is at the top. Tap **Write off** under a batch, choose why, and confirm.
@@ -38,7 +35,7 @@ Fish to sell first is at the top. Tap **Write off** under a batch, choose why, a
 **Closing: Accounts (📈)**
 - **Day** shows today's profit after fish cost, wastage and expenses.
 - Add expenses (ice, covers, wages, rent, power).
-- **Cash in drawer** is what your cash sales and cash credit payments should add up to. Add your opening cash and compare with the drawer.
+- **Cash in drawer** is your cash sales minus the expenses you paid. Add your opening cash and compare with the drawer.
 - **Week** shows the whole week, fish by fish.
 
 ## Once a week: Backup
@@ -54,8 +51,7 @@ New phone? Install the app, then Accounts → **Restore from file** → pick the
 On one real phone (ideally a cheap one):
 - [ ] Install over v1.0 if a shop already has it: old stock and sales are still there.
 - [ ] Buy two fish (one per kg, one lot total) with trip costs; check Stock.
-- [ ] Sell by weight chip, by amount, with cleaning, each of Cash / UPI / Credit; Undo one.
-- [ ] Credit: part payment, reminder opens WhatsApp, balance is right.
+- [ ] Sell by weight chip, by amount, with cleaning, both Cash and UPI; Undo one.
 - [ ] Write off part of a batch.
 - [ ] Accounts → Day: numbers match what you entered; add an expense.
 - [ ] Back up to WhatsApp; Restore from that file.

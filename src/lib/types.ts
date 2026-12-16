@@ -19,7 +19,7 @@ export type Trip = {
 
 export type Allocation = { batchId: string; qty: number; costPerKg: number };
 
-export type PayMode = 'cash' | 'upi' | 'credit';
+export type PayMode = 'cash' | 'upi';
 
 export type Sale = {
   id: string;
@@ -30,8 +30,6 @@ export type Sale = {
   allocations: Allocation[];
   /** How the customer paid. Missing on sales recorded before v1.1: treated as cash. */
   payment?: PayMode;
-  /** Set when payment is 'credit'. */
-  customerId?: string;
   /** Cleaning / cutting charge for this sale, in money (not per kg). */
   cleaning?: number;
 };
@@ -46,17 +44,6 @@ export type Waste = {
   qty: number;
   costPerKg: number;
   reason: string;
-};
-
-export type Customer = { id: string; name: string; phone?: string; createdAt: number };
-
-/** Money a credit customer paid back. */
-export type Payment = {
-  id: string;
-  date: number;
-  customerId: string;
-  amount: number;
-  mode: 'cash' | 'upi';
 };
 
 export type ExpenseCategory = 'ice' | 'covers' | 'wages' | 'rent' | 'power' | 'other';
@@ -88,8 +75,6 @@ export type State = {
   batches: Batch[];
   sales: Sale[];
   wastes: Waste[];
-  customers: Customer[];
-  payments: Payment[];
   expenses: Expense[];
   settings: Settings;
 };
@@ -108,8 +93,6 @@ export const emptyState = (): State => ({
   batches: [],
   sales: [],
   wastes: [],
-  customers: [],
-  payments: [],
   expenses: [],
   settings: defaultSettings(),
 });

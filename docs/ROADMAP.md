@@ -23,9 +23,9 @@ The single source of truth for what to build next. Development is driven by this
 ## Phase 2.5 — Pilot-ready (v1.1) ✅ — see [`PILOT-ANALYSIS.md`](PILOT-ANALYSIS.md) and [`OWNER-GUIDE.md`](OWNER-GUIDE.md)
 - [x] Safe storage: monthly JSON files via expo-file-system (no AsyncStorage 6 MB / 2 MB-row limit), atomic writes, save-error banner, v1.0 data migrated
 - [x] Backup to a shared file + restore from file; 7-day backup reminder
-- [x] Sell: opens first; weight chips; sell by amount; cleaning charge; Cash / UPI / Credit
+- [x] Sell: opens first; weight chips; sell by amount; cleaning charge; Cash / UPI
 - [x] Cost hidden by default (colour price check), "Show cost" toggle
-- [x] Credit book: customers, balances, part payments, history, reminder text (F2 credit book)
+- [x] Credit removed after Abdul's review (16 Dec 2026): fish shops are paid on the spot by cash or UPI; old test-build credit sales load as cash
 - [x] Accounts: Day / Week, shop expenses, money in by mode, cash-in-drawer figure
 - [x] Write-off any time with reasons (F28 reasons; icon picker not done)
 - [x] Buy: lot-total price, common fish chips with shelf-life defaults
@@ -34,7 +34,7 @@ The single source of truth for what to build next. Development is driven by this
 
 ## Phase 3 — Candidate features (unprioritised; see `claude/fish-shop-features-brainstorm-kp2xuv` branch for ideas)
 - [x] Data export/backup (share sheet) — v1.1; CSV export still open
-- [x] Customer credit (udhaar) tracking — v1.1
+- [ ] ~~Customer credit (udhaar) tracking~~ — dropped: not used in fish shops (Abdul, 16 Dec 2026)
 - [ ] Multiple price tiers (retail / wholesale)
 - [~] Daily summary & low-stock / expiry notifications — daily summary done in v1.1; notifications open
 - [~] Localisation — Tamil in v1.1; more languages open
@@ -47,7 +47,7 @@ The product roadmap workbook (44 features, Phases 0–4) is the longer-term plan
 |---|---|---|---|
 | Phase 0 — Discover | 0 | — | Research (interviews, prototypes); no code. Not started. |
 | Phase 1 — Usable at the counter | 13 | 0 | F07 undo partial (undo exists; no last-5 view/edit). Tamil UI, photo grid, weight chips, secret floor price (v1 shows cost openly), rate card, end-of-day reconcile, backup all unstarted. |
-| Phase 2 — Money in, money out | 9 | 0 | F25 partial (in-app "Sell first" banner, no push alert); F28 partial (waste reason stored, no icon picker). Payment mode, credit book, UPI QR, tally unstarted. |
+| Phase 2 — Money in, money out | 9 | 0 | F25 partial (in-app "Sell first" banner, no push alert); F28 partial (waste reason stored, no icon picker). Payment mode, UPI QR, tally unstarted; credit book dropped. |
 | Phase 3 — Counter flow and speed | 9 | 0 | Unstarted. |
 | Phase 4 — Grow and plan | 13 | 0 | Unstarted. F32 price history has data (raw cost/kg per batch) but no view. |
 

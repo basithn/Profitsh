@@ -176,10 +176,7 @@ export type WeekReport = {
   /** Money side: what came in, and how. Sale totals include cleaning charges. */
   cashSales: number;
   upiSales: number;
-  creditSales: number;
-  collectedCash: number; // credit paid back in cash
-  collectedUpi: number;
-  /** Cash that should be in the drawer from this period: cash sales + cash collections - expenses. */
+  /** Cash that should be in the drawer from this period: cash sales - expenses paid. */
   cashInHand: number;
   varieties: VarietyReport[];
 };
@@ -246,16 +243,12 @@ export function weekReport(s: State, start: number, end: number): WeekReport {
   const cleaningIncome = round2(pSales.reduce((a, x) => a + (x.cleaning ?? 0), 0));
   const byMode = (m: PayMode) =>
     round2(pSales.filter((x) => payModeOf(x) === m).reduce((a, x) => a + saleTotal(x), 0));
-  const pPays = (s.payments ?? []).filter((x) => within(x.date, start, end));
-  const collected = (m: 'cash' | 'upi') =>
-    round2(pPays.filter((x) => x.mode === m).reduce((a, x) => a + x.amount, 0));
   const expenses = round2(
     (s.expenses ?? []).filter((x) => within(x.date, start, end)).reduce((a, x) => a + x.amount, 0),
   );
   const income = revenue + cleaningIncome;
   const netProfit = round2(income - cogs - wasteCost - expenses);
   const cashSales = byMode('cash');
-  const collectedCash = collected('cash');
   return {
     revenue,
     cleaningIncome,
@@ -273,10 +266,7 @@ export function weekReport(s: State, start: number, end: number): WeekReport {
     purchasedValue: round2(wkBatches.reduce((a, b) => a + b.qty * b.costPerKg, 0)),
     cashSales,
     upiSales: byMode('upi'),
-    creditSales: byMode('credit'),
-    collectedCash,
-    collectedUpi: collected('upi'),
-    cashInHand: round2(cashSales + collectedCash - expenses),
+    cashInHand: round2(cashSales - expenses),
     varieties: active,
   };
 }
@@ -342,15 +332,12 @@ export function addSale(
     pricePerKg: number;
     date: number;
     payment?: PayMode;
-    customerId?: string;
     cleaning?: number;
   },
 ): { state: State; error?: string; sale?: Sale } {
   if (!(p.qty > 0)) return { state: s, error: 'Enter the weight sold' };
   if (!(p.pricePerKg > 0)) return { state: s, error: 'Enter the price' };
-  const payment = p.payment ?? 'cash';
-  if (payment === 'credit' && !(s.customers ?? []).some((c) => c.id === p.customerId))
-    return { state: s, error: 'Pick the customer for a credit sale' };
+  const payment: PayMode = p.payment === 'upi' ? 'upi' : 'cash';
   const allocations = allocateFifo(s, p.variety, p.qty);
   const got = round3(allocations.reduce((a, x) => a + x.qty, 0));
   if (got + 1e-9 < p.qty) return { state: s, error: `Only ${got} kg of ${p.variety} in stock` };
@@ -362,7 +349,6 @@ export function addSale(
     pricePerKg: p.pricePerKg,
     allocations,
     payment,
-    ...(payment === 'credit' ? { customerId: p.customerId } : {}),
     ...(p.cleaning && p.cleaning > 0 ? { cleaning: round2(p.cleaning) } : {}),
   };
   return { state: { ...s, sales: [...s.sales, sale] }, sale };

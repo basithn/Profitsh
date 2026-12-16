@@ -16,7 +16,7 @@ All development is driven by [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ```
 App.tsx / index.ts     App shell and entry point
-src/screens/           Tab screens (Sell, Stock, Buy, Credit, Accounts)
+src/screens/           Tab screens (Sell, Stock, Buy, Accounts)
 src/components/        Shared UI components and theme (ui.tsx)
 src/state/             App state, file persistence (store.tsx), backup/share (backup.ts)
 src/lib/               Pure business logic and types (logic, money, persist, i18n, fish) — no React imports

@@ -5,7 +5,7 @@ import {
   addSale, allocateFifo, allocCost, deleteSale, kgForAmount, lastSellingPrice, marginPct, payModeOf, priceForMargin,
   round2, saleTotal, startOfDay, stockRows,
 } from '../lib/logic';
-import { addCustomer, customerBalances, fmtMoney } from '../lib/money';
+import { fmtMoney } from '../lib/money';
 import { PayMode } from '../lib/types';
 import { useStore } from '../state/store';
 import { useNow } from '../state/useNow';
@@ -21,7 +21,6 @@ export default function Sell() {
   const lang = state.settings.language;
   const showCost = state.settings.showCost;
   const rows = stockRows(state);
-  const customers = customerBalances(state);
   const [variety, setVariety] = useState('');
   const [mode, setMode] = useState<'kg' | 'amt'>('kg');
   const [qty, setQty] = useState('');
@@ -29,8 +28,6 @@ export default function Sell() {
   const [price, setPrice] = useState('');
   const [cleaning, setCleaning] = useState('');
   const [pay, setPay] = useState<PayMode>('cash');
-  const [customerId, setCustomerId] = useState('');
-  const [newName, setNewName] = useState('');
   const [msg, setMsg] = useState('');
 
   const row = rows.find((r) => r.variety === variety);
@@ -44,8 +41,7 @@ export default function Sell() {
   const m = marginPct(p, unitCost);
   const target = priceForMargin(unitCost, state.settings.targetMarginPct);
   const total = round2(q * p + clean);
-  const needCustomer = pay === 'credit' && !customers.some((c) => c.id === customerId);
-  const canSave = !!row && q > 0 && p > 0 && !over && !needCustomer;
+  const canSave = !!row && q > 0 && p > 0 && !over;
 
   // Price check without showing numbers, so a customer looking at the phone learns nothing.
   const check = p <= 0 ? null : p < unitCost ? 'bad' : m < state.settings.targetMarginPct ? 'warn' : 'good';
@@ -60,20 +56,8 @@ export default function Sell() {
 
   const toggleCost = () => update((s) => ({ ...s, settings: { ...s.settings, showCost: !s.settings.showCost } }));
 
-  const addNewCustomer = () => {
-    if (!newName.trim()) return;
-    let id = '';
-    update((s) => {
-      const r = addCustomer(s, newName, now);
-      id = r.id;
-      return r.state;
-    });
-    setCustomerId(id);
-    setNewName('');
-  };
-
   const save = () => {
-    const input = { variety, qty: q, pricePerKg: p, date: now, payment: pay, customerId, cleaning: clean };
+    const input = { variety, qty: q, pricePerKg: p, date: now, payment: pay, cleaning: clean };
     const res = addSale(state, input);
     if (res.error) return Alert.alert(res.error);
     update((s) => {
@@ -81,10 +65,9 @@ export default function Sell() {
       return r.error ? s : r.state;
     });
     setMsg(t('savedSale', { fish: fishLabel(variety, lang), qty: q, total: fmtMoney(total, cur) }));
-    setQty(''); setAmount(''); setCleaning(''); setPay('cash'); setCustomerId('');
+    setQty(''); setAmount(''); setCleaning(''); setPay('cash');
   };
 
-  const nameOf = (id?: string) => customers.find((c) => c.id === id)?.name ?? '';
   const today = state.sales.filter((x) => x.date >= startOfDay(now)).sort((a, b) => b.date - a.date);
 
   return (
@@ -152,19 +135,7 @@ export default function Sell() {
 
             <Text style={{ color: C.sub, fontWeight: '600', marginTop: 16, marginBottom: 6, fontSize: 12 }}>{t('paidBy')}</Text>
             <Seg value={pay} onChange={setPay}
-              options={[{ key: 'cash', label: t('cash') }, { key: 'upi', label: t('upi') }, { key: 'credit', label: t('credit') }]} />
-            {pay === 'credit' && (
-              <View style={{ marginTop: 12 }}>
-                <ChipRow>
-                  {customers.map((c) => <Chip key={c.id} label={c.name} active={customerId === c.id} onPress={() => setCustomerId(c.id)} />)}
-                </ChipRow>
-                <Row style={{ marginTop: 10 }}>
-                  <Field label={t('newCustomer')} value={newName} onChangeText={setNewName} />
-                  <Btn kind="ghost" title={t('addCustomer')} onPress={addNewCustomer} disabled={!newName.trim()} style={{ minWidth: 80 }} />
-                </Row>
-                {needCustomer && <Text style={{ color: C.warn, marginTop: 6 }}>{t('pickCustomer')}</Text>}
-              </View>
-            )}
+              options={[{ key: 'cash', label: t('cash') }, { key: 'upi', label: t('upi') }]} />
 
             {over && <Text style={{ color: C.bad, marginTop: 10, fontWeight: '700' }}>{t('onlyInStock', { qty: row.qty })}</Text>}
             {q > 0 && p > 0 && (
@@ -191,7 +162,7 @@ export default function Sell() {
                   {fishLabel(x.variety, lang)} · {x.qty} {t('kg')} @ {cur}{x.pricePerKg}
                 </Text>
                 <Text style={{ color: C.sub, fontSize: 13 }}>
-                  {fmtMoney(saleTotal(x), cur)}{x.cleaning ? ` (+${cur}${x.cleaning})` : ''} · {t(pm)}{pm === 'credit' ? ` · ${nameOf(x.customerId)}` : ''}
+                  {fmtMoney(saleTotal(x), cur)}{x.cleaning ? ` (+${cur}${x.cleaning})` : ''} · {t(pm)}
                   {showCost ? ` · ${t('profit')} ${fmtMoney(x.qty * x.pricePerKg - allocCost(x.allocations), cur)}` : ''}
                 </Text>
               </View>

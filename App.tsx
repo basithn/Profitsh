@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import Accounts from './src/screens/Accounts';
 import Buy from './src/screens/Buy';
-import Credit from './src/screens/Credit';
 import Sell from './src/screens/Sell';
 import Stock from './src/screens/Stock';
 import { StoreProvider, useStore } from './src/state/store';
@@ -14,10 +13,9 @@ const TABS: { key: Tab; label: TKey; icon: string }[] = [
   { key: 'sell', label: 'tabSell', icon: '🐟' },
   { key: 'stock', label: 'tabStock', icon: '🧊' },
   { key: 'buy', label: 'tabBuy', icon: '⚓' },
-  { key: 'credit', label: 'tabCredit', icon: '📒' },
   { key: 'accounts', label: 'tabAccounts', icon: '📈' },
 ];
-type Tab = 'sell' | 'stock' | 'buy' | 'credit' | 'accounts';
+type Tab = 'sell' | 'stock' | 'buy' | 'accounts';
 
 function Shell() {
   const { loaded, saveError, loadError, t } = useStore();
@@ -41,7 +39,6 @@ function Shell() {
             {tab === 'sell' && <Sell />}
             {tab === 'stock' && <Stock />}
             {tab === 'buy' && <Buy onSaved={() => setTab('stock')} />}
-            {tab === 'credit' && <Credit />}
             {tab === 'accounts' && <Accounts />}
           </View>
         )}

@@ -20,7 +20,7 @@ _16 Dec 2026. Goal: hand Profitsh to fish shop owners who buy at the harbor and 
 
 **At the harbor (4–6 am):** buys from auction or agent by lot or by kg, several species, pays cash or runs a tab with the agent. Extra costs: vehicle, ice, loading. Needs: record it fast on the way back; know the real cost per kg.
 
-**At the counter (7 am – 1 pm, busiest on weekends):** weighs fish, haggles, cleans and cuts (charges ₹20–₹100), packs, takes cash or UPI, gives credit to regulars (hotels, messes, neighbours). Wet hands, crowd, customers watching. Needs: record a sale in a few taps; know how low he can go without the customer seeing; never forget who owes what.
+**At the counter (7 am – 1 pm, busiest on weekends):** weighs fish, haggles, cleans and cuts (charges ₹20–₹100), packs, takes cash or UPI on the spot. Wet hands, crowd, customers watching. Needs: record a sale in a few taps; know how low he can go without the customer seeing.
 
 **Evening / closing:** counts cash, checks UPI, writes off spoiled fish, pays ice and helper wages, decides what to buy tomorrow. Needs: today's profit, what cash should be in the drawer, what must be sold first tomorrow.
 
@@ -39,9 +39,9 @@ Rule for picking: an owner must be able to use it **every day for two weeks with
 | 3 | **Faster sale**: opens on Sell; weight chips ¼–5 kg; sell by amount (₹500 worth); price pre-filled from last sale | Counter rush |
 | 4 | **Hidden cost by default**: price shows as Good / Low margin / Below cost colour; numbers behind a "Show cost" toggle | Customers stand next to the phone |
 | 5 | **Cleaning / cutting charge** per sale, counted as income | Real income line in every shop |
-| 6 | **Cash / UPI / Credit** per sale | Owners reconcile cash and UPI separately |
-| 7 | **Credit book**: customers, balances, part payments (cash/UPI), history, WhatsApp reminder text | Udhaar is a top pain; paper notebooks get lost |
-| 8 | **Daily close**: Day / Week view with net profit after shop expenses, money in by mode, credit given/collected, *cash that should be in the drawer* | Owners close the day, not the week |
+| 6 | **Cash / UPI** per sale | Owners reconcile cash and UPI separately |
+| 7 | ~~Credit book~~ **removed** after Abdul tried the app (16 Dec 2026) | Fish shop customers pay on the spot by cash or UPI; credit only added clutter |
+| 8 | **Daily close**: Day / Week view with net profit after shop expenses, money in by mode, *cash that should be in the drawer* | Owners close the day, not the week |
 | 9 | **Shop expenses** (ice, covers, wages, rent, power, other) | Profit is wrong without them |
 | 10 | **Write-off any time** with reasons (spoiled, expired, unsold, given free, other) | Fish goes bad before the date too |
 | 11 | **Lot-total pricing** in Buy; common fish chips with shelf-life defaults | Harbor lots are priced as a total |

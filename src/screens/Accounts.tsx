@@ -42,7 +42,7 @@ export default function Accounts() {
         `${label}\n${t('sales')} ${money(rep.revenue)}\n${t('cleaningIncome')} ${money(rep.cleaningIncome)}\n` +
         `${t('fishCostSold')} ${money(rep.cogs)}\n${t('wastageLoss')} ${money(rep.wasteCost)}\n${t('expenses')} ${money(rep.expenses)}\n` +
         `${t('netProfit')} ${money(rep.netProfit)} (${rep.marginPct}%)\n\n` +
-        `${t('cash')} ${money(rep.cashSales)} · ${t('upi')} ${money(rep.upiSales)} · ${t('credit')} ${money(rep.creditSales)}\n\n` +
+        `${t('cash')} ${money(rep.cashSales)} · ${t('upi')} ${money(rep.upiSales)}\n\n` +
         rep.varieties.filter((v) => v.sold > 0).map((v) => `${fishLabel(v.variety, lang)}: ${v.sold} ${t('kg')}, ${v.marginPct}%, ${money(v.profit)}`).join('\n'),
     });
 
@@ -97,8 +97,6 @@ export default function Accounts() {
         <ChipRow>
           <InfoChip label={t('cash')} value={money(rep.cashSales)} tone="good" />
           <InfoChip label={t('upi')} value={money(rep.upiSales)} tone="brand" />
-          <InfoChip label={t('creditGiven')} value={money(rep.creditSales)} tone={rep.creditSales > 0 ? 'warn' : 'neutral'} />
-          <InfoChip label={t('creditCollected')} value={money(rep.collectedCash + rep.collectedUpi)} tone="good" />
         </ChipRow>
         <View style={{ marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: C.chip }}>
           <Text style={{ color: C.sub, fontWeight: '600' }}>{t('cashInHand', { period: t(view) })}</Text>

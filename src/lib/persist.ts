@@ -1,19 +1,19 @@
-import { defaultSettings, emptyState, State } from './types';
+import { defaultSettings, emptyState, Sale, State } from './types';
 
 /**
  * On-phone storage is split into small JSON files so that:
  *  - no single value grows past Android AsyncStorage's limits (6 MB database, ~2 MB per row),
  *  - a sale only rewrites the current month's file, not the whole history.
  *
- * Files: core.json (settings, trips, batches, customers) and log-YYYY-MM.json
- * (that month's sales, wastes, payments, expenses).
+ * Files: core.json (settings, trips, batches) and log-YYYY-MM.json
+ * (that month's sales, wastes, expenses).
  */
 
 export const CORE = 'core.json';
 const LOG_RE = /^log-(\d{4})-(\d{2})\.json$/;
 
-type Log = Pick<State, 'sales' | 'wastes' | 'payments' | 'expenses'>;
-const LOG_KEYS = ['sales', 'wastes', 'payments', 'expenses'] as const;
+type Log = Pick<State, 'sales' | 'wastes' | 'expenses'>;
+const LOG_KEYS = ['sales', 'wastes', 'expenses'] as const;
 
 export const monthKey = (t: number) => {
   const d = new Date(t);
@@ -25,7 +25,7 @@ export function toChunks(s: State): Record<string, string> {
   for (const k of LOG_KEYS) {
     for (const item of s[k] as { date: number }[]) {
       const name = monthKey(item.date);
-      const log = logs.get(name) ?? { sales: [], wastes: [], payments: [], expenses: [] };
+      const log = logs.get(name) ?? { sales: [], wastes: [], expenses: [] };
       (log[k] as { date: number }[]).push(item);
       logs.set(name, log);
     }
@@ -36,7 +36,6 @@ export function toChunks(s: State): Record<string, string> {
       settings: s.settings,
       trips: s.trips,
       batches: s.batches,
-      customers: s.customers,
     }),
   };
   for (const [name, log] of logs) out[name] = JSON.stringify(log);
@@ -59,18 +58,26 @@ export function fromChunks(files: Record<string, string>): State | null {
 
 export const isChunkName = (n: string) => n === CORE || LOG_RE.test(n);
 
-/** Fill in anything missing (older versions, partial files) so the app never sees undefined lists. */
+/**
+ * Fill in anything missing (older versions, partial files) so the app never sees undefined lists.
+ * Early v1.1 test builds had a credit book; its customers and repayments are dropped and any
+ * credit sale is kept as a cash sale, so stock and profit history stay intact.
+ */
 export function normalizeState(raw: unknown): State {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Partial<State>;
   const e = emptyState();
   const arr = <T,>(x: unknown, d: T[]): T[] => (Array.isArray(x) ? (x as T[]) : d);
+  type OldSale = Omit<Sale, 'payment'> & { customerId?: unknown; payment?: string };
+  const sales = arr<OldSale>(r.sales, e.sales).map((x): Sale => {
+    if (x.payment !== 'credit' && x.customerId === undefined) return x as Sale;
+    const { customerId: _c, ...rest } = x;
+    return { ...rest, payment: x.payment === 'upi' ? 'upi' : 'cash' } as Sale;
+  });
   return {
     trips: arr(r.trips, e.trips),
     batches: arr(r.batches, e.batches),
-    sales: arr(r.sales, e.sales),
+    sales,
     wastes: arr(r.wastes, e.wastes),
-    customers: arr(r.customers, e.customers),
-    payments: arr(r.payments, e.payments),
     expenses: arr(r.expenses, e.expenses),
     settings: { ...defaultSettings(), ...(r.settings && typeof r.settings === 'object' ? r.settings : {}) },
   };
@@ -89,7 +96,7 @@ export const backupFileName = (now: number) => {
 export const makeBackup = (s: State, now: number) =>
   JSON.stringify({ app: BACKUP_APP, version: 2, exportedAt: now, state: s });
 
-export type BackupSummary = { exportedAt: number; sales: number; batches: number; customers: number };
+export type BackupSummary = { exportedAt: number; sales: number; batches: number };
 
 /** Parse and check a backup file's text. Accepts v2 backups and a bare v1 state object. */
 export function parseBackup(text: string): { state: State; summary: BackupSummary } | { error: string } {
@@ -111,7 +118,6 @@ export function parseBackup(text: string): { state: State; summary: BackupSummar
       exportedAt: typeof o.exportedAt === 'number' ? o.exportedAt : 0,
       sales: state.sales.length,
       batches: state.batches.length,
-      customers: state.customers.length,
     },
   };
 }
