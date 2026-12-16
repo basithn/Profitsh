@@ -1,0 +1,13 @@
+accounts-backup.png /_blob/7ca8c20087ebe33fd46d8f800c849168
+accounts-day.png /_blob/b8883ca8552f39d6385d37d8dcae05a5
+accounts-week.png /_blob/dadbf154748d92bd1a6b9703730cd18c
+buy-trip-costs.png /_blob/aba20a6a14463b1d1044174bafeb112a
+buy-trip-start.png /_blob/c577778c782ad606986093a8fb892a63
+price-below-hidden.png /_blob/055ec37474ba6c3e4976499843661dba
+price-below-shown.png /_blob/af5c018b098e005d4ddfa960f198d2b0
+sell-collect.png /_blob/1e9f455c57afeac3e89d0334ed37a377
+sell-pick.png /_blob/16c487924e9fb61c2e38c937d4154e93
+stock-backup-due.png /_blob/8c81cf8a2002af357424da7b33c4bee0
+stock-sell-first.png /_blob/c908762776b3681e789077a50dc5487c
+stock-write-off.png /_blob/759eab7d88c5e1fbae734628e7cd3cbd
+tamil-sell.png /_blob/27c929ca58ff7b8ecb8aa9f756dc4a55

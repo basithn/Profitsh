@@ -1,0 +1,39 @@
+diff --git a/home/claude/profitsh/src/state/store.tsx b/src/state/store.tsx
+index 364dbec..d331aea 100644
+--- a/home/claude/profitsh/src/state/store.tsx
++++ b/src/state/store.tsx
+@@ -33,7 +33,18 @@ const StoreCtx = createContext<Ctx>({
+ 
+ const dataDir = () => new Directory(Paths.document, DIR);
+ 
++// SCREENSHOT HARNESS ONLY: on web, keep the month files in localStorage.
++const WEB = typeof window !== 'undefined' && typeof (window as any).localStorage !== 'undefined';
++const LS = 'profitsh-file:';
+ function readFiles(): Record<string, string> {
++  if (WEB) {
++    const out: Record<string, string> = {};
++    for (let i = 0; i < localStorage.length; i++) {
++      const k = localStorage.key(i)!;
++      if (k.startsWith(LS) && isChunkName(k.slice(LS.length))) out[k.slice(LS.length)] = localStorage.getItem(k)!;
++    }
++    return out;
++  }
+   const dir = dataDir();
+   if (!dir.exists) return {};
+   const out: Record<string, string> = {};
+@@ -43,6 +54,7 @@ function readFiles(): Record<string, string> {
+ 
+ /** Write via a temp file and move it into place, so a crash mid-write can't leave a half-written file. */
+ async function writeFile(name: string, text: string) {
++  if (WEB) { localStorage.setItem(LS + name, text); return; }
+   const dir = dataDir();
+   if (!dir.exists) dir.create({ intermediates: true });
+   const tmp = new File(dir, `${name}.tmp`);
+@@ -51,6 +63,7 @@ async function writeFile(name: string, text: string) {
+ }
+ 
+ function removeFile(name: string) {
++  if (WEB) { localStorage.removeItem(LS + name); return; }
+   const f = new File(dataDir(), name);
+   if (f.exists) f.delete();
+ }

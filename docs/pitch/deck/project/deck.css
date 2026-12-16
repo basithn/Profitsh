@@ -1,0 +1,67 @@
+:root{--ink:#0B3B4A;--sand:#F6F2E9;--paper:#FFFCF6;--teal:#0E6E86;--amber:#F2A541;--soft:#3E5560;--good:#1D7A4E;--bad:#B03A2E;--line:#E2DCCE}
+section{padding:128px;background:var(--sand);color:var(--ink);font-family:'Nunito Sans',Arial,sans-serif;font-size:30px;line-height:1.35}
+section.dark{background:var(--ink);color:#F6F2E9}
+section.amber{background:var(--amber);color:var(--ink)}
+h1,h2,h3{font-family:'Rubik',Verdana,sans-serif;margin:0;color:inherit}
+h1{font-size:112px;font-weight:800;line-height:1.02;letter-spacing:-1px}
+h2{font-size:64px;font-weight:700;line-height:1.08}
+h3{font-size:40px;font-weight:700;line-height:1.15}
+p{margin:0;font-size:30px}
+.eyebrow{font-family:'Rubik',Verdana,sans-serif;font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--teal);margin-bottom:20px}
+.dark .eyebrow{color:var(--amber)}
+.lead{font-size:40px;line-height:1.3;color:var(--soft)}
+.dark .lead{color:#BFD8D5}
+.muted{color:var(--soft)}
+.dark .muted{color:#BFD8D5}
+.small{font-size:24px}
+/* screen + points layout */
+.split{display:flex;gap:96px;align-items:center;height:100%}
+.split .text{flex:1;display:flex;flex-direction:column;gap:28px}
+.phone{width:400px;height:824px;object-fit:contain;border-radius:36px;border:10px solid var(--ink);background:var(--paper);box-shadow:0 18px 40px rgba(11,59,74,.18)}
+.phone.wide{width:520px}
+.points{display:flex;flex-direction:column;gap:22px;margin-top:12px}
+.pt{display:flex;gap:22px;align-items:flex-start}
+.num{flex:none;width:52px;height:52px;border-radius:26px;background:var(--teal);color:var(--paper);font-family:'Rubik',Verdana,sans-serif;font-weight:700;font-size:26px;line-height:52px;text-align:center}
+.pt p{font-size:30px;padding-top:6px}
+/* cards */
+.cards{display:flex;gap:36px;margin-top:64px}
+.card{flex:1;background:var(--paper);border:2px solid var(--line);border-radius:24px;padding:44px}
+.card h3{margin-bottom:16px}
+.card p{color:var(--soft)}
+.tag{display:inline-block;font-family:'Rubik',Verdana,sans-serif;font-size:24px;font-weight:600;padding:6px 18px;border-radius:999px;background:#E3EEF0;color:var(--teal);margin-bottom:18px}
+.big{font-family:'Rubik',Verdana,sans-serif;font-size:64px;font-weight:800}
+.good{color:var(--good)} .bad{color:var(--bad)}
+/* timeline */
+.steps{display:flex;gap:28px;margin-top:72px}
+.step{flex:1;background:var(--paper);border-radius:24px;padding:40px 36px;border-top:10px solid var(--teal)}
+.step .time{font-family:'Rubik',Verdana,sans-serif;font-size:24px;font-weight:600;color:var(--teal);margin-bottom:10px}
+.step h3{margin-bottom:12px}
+.step p{font-size:26px;color:var(--soft)}
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.rise{animation:rise .6s ease-out both}
+.d1{animation-delay:.12s}.d2{animation-delay:.24s}.d3{animation-delay:.36s}.d4{animation-delay:.48s}
+/* two phones beside the points */
+.split.two .text{flex:none;width:700px}
+.phones{display:flex;gap:40px;flex:none}
+.phones .phone{width:380px;height:782px}
+.sample{font-size:24px;color:var(--soft);border-left:6px solid var(--amber);padding-left:16px}
+/* profit tables */
+.tbl{width:100%;border-collapse:collapse;margin-top:48px;background:var(--paper);border-radius:24px;overflow:hidden}
+.tbl th,.tbl td{padding:22px 32px;text-align:left;font-size:30px;border-bottom:2px solid var(--line)}
+.tbl th{font-family:'Rubik',Verdana,sans-serif;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--teal);background:#EAF2F1}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl tr.total td{font-family:'Rubik',Verdana,sans-serif;font-weight:700;font-size:36px;border-bottom:none}
+.callout{margin-top:40px;background:var(--ink);color:var(--paper);border-radius:24px;padding:32px 44px;font-size:30px}
+.callout b{color:var(--amber)}
+.cols{display:flex;gap:48px;margin-top:40px}
+.cols>div{flex:1}
+.cols .tbl{margin-top:16px}
+.cols h3 .small{font-family:'Nunito Sans',Arial,sans-serif;font-weight:600;color:var(--soft)}
+.vs{display:flex;gap:24px;margin-top:24px}
+.opt{flex:1;background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:28px 32px}
+.opt p{font-size:26px;color:var(--soft)}
+.opt .big{font-size:52px}
+.gain{margin-top:20px;font-family:'Rubik',Verdana,sans-serif;font-weight:700;font-size:32px;color:var(--good)}
+.install{display:flex;gap:28px;margin-top:48px}
+.dark .step{color:var(--ink)}

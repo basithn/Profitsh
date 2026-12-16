@@ -1,0 +1,60 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-16T17:05:00Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Fish Shop Ledger pitch for shop owners",
+ "cover": "cover",
+ "order": [
+  "cover",
+  "problem",
+  "day",
+  "buy",
+  "stock",
+  "sell",
+  "price",
+  "close",
+  "days",
+  "compare",
+  "choices",
+  "safe",
+  "start"
+ ],
+ "sections": {
+  "s1": {
+   "description": "Why an owner needs this",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "An owner’s day in the app, from harbor to closing",
+   "start": "day"
+  },
+  "s3": {
+   "description": "What the numbers say: a week in one shop",
+   "start": "days"
+  },
+  "s4": {
+   "description": "Safe, simple, and how to start",
+   "start": "safe"
+  }
+ },
+ "faces": {
+  "rubik": {
+   "family": "Rubik",
+   "href": "https://fonts.googleapis.com/css2?family=Rubik:wght@400..800&display=swap"
+  },
+  "nunito-sans": {
+   "family": "Nunito Sans",
+   "href": "https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap"
+  }
+ },
+ "designSystems": []
+}

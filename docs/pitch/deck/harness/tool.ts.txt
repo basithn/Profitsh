@@ -1,0 +1,71 @@
+// Screenshot harness tool. seed: builds a fallback demo backup. chunks: backup -> localStorage files.
+import { readFileSync } from 'fs';
+import { addPurchase, addSale, addWaste, stockRows, startOfDay, DAY } from '../../shots/src/lib/logic';
+import { addExpense } from '../../shots/src/lib/money';
+import { makeBackup, parseBackup, toChunks } from '../../shots/src/lib/persist';
+import { emptyState, State } from '../../shots/src/lib/types';
+
+const [mode, arg] = process.argv.slice(2);
+
+if (mode === 'chunks') {
+  const r = parseBackup(readFileSync(arg, 'utf8'));
+  if ('error' in r) throw new Error(r.error);
+  process.stdout.write(JSON.stringify(toChunks(r.state)));
+} else if (mode === 'seed') {
+  const NOW = Date.parse(arg);
+  const today = startOfDay(NOW);
+  let s: State = emptyState();
+  const at = (dayOff: number, h: number, m = 0) => today + dayOff * DAY + (h * 60 + m) * 60000;
+  // Shelf-life defaults the app suggests: seer/pomfret/snapper/squid 2 days, sardine/mackerel/prawn 1 day.
+  const buys: [number, number, [string, number, number, number][]][] = [
+    // [day offset, trip costs, [fish, kg, ₹/kg at harbor, shelf days]]
+    [-6, 850, [['Seer', 10, 700, 2], ['Pomfret', 6, 540, 2], ['Sardine', 15, 130, 1], ['Prawn', 8, 360, 1]]],
+    [-5, 800, [['Seer', 8, 690, 2], ['Mackerel', 12, 170, 1], ['Red snapper', 8, 410, 2]]],
+    [-4, 900, [['Seer', 10, 720, 2], ['Pomfret', 6, 560, 2], ['Sardine', 15, 140, 1], ['Squid', 6, 300, 2]]],
+    [-3, 750, [['Mackerel', 12, 175, 1], ['Prawn', 8, 370, 1], ['Red snapper', 6, 420, 2]]],
+    [-2, 900, [['Seer', 10, 710, 2], ['Sardine', 15, 135, 1], ['Pomfret', 6, 550, 2], ['Squid', 5, 310, 2]]],
+    [-1, 850, [['Seer', 10, 700, 2], ['Red snapper', 8, 420, 2], ['Mackerel', 12, 180, 1], ['Sardine', 15, 130, 1]]],
+    [0, 950, [['Seer', 12, 720, 2], ['Pomfret', 8, 560, 2], ['Prawn', 10, 380, 1], ['Sardine', 15, 140, 1]]],
+  ];
+  const price: Record<string, number> = { Seer: 980, Pomfret: 760, Sardine: 200, Prawn: 520, Mackerel: 260, 'Red snapper': 560, Squid: 440 };
+  const wt = [0.5, 1, 1.5, 0.75, 2, 1, 0.5, 1, 3, 0.25, 1.5, 1, 2, 0.5];
+  const clean = [0, 30, 0, 50, 0, 20, 0, 0, 30, 0, 50, 0];
+  let k = 0;
+  for (const [d, extra, lines] of buys) {
+    s = addPurchase(s, { date: at(d, 6), harbor: 'Kasimedu', extraCost: extra,
+      lines: lines.map(([variety, qty, rawCostPerKg, shelfLifeDays]) => ({ variety, qty, rawCostPerKg, shelfLifeDays })) });
+    // Sales through the day; today stops at 1:15 PM, other days run to 8 PM.
+    const endMin = d === 0 ? 13 * 60 + 15 : 20 * 60;
+    for (let t = 7 * 60 + 10; t < endMin; t += d === 0 ? 24 : 11) {
+      const rows = stockRows(s).filter((r) => r.qty > 0.3);
+      if (!rows.length) break;
+      const r = rows[(k * 7) % rows.length];
+      const q = Math.min(wt[k % wt.length], Math.floor(r.qty * 4) / 4);
+      if (q <= 0) { k++; continue; }
+      const res = addSale(s, { variety: r.variety, qty: q, pricePerKg: price[r.variety] + (d % 2 ? -20 : 0),
+        date: at(d, 0, t), payment: k % 3 === 0 ? 'cash' : 'upi', cleaning: clean[k % clean.length] });
+      if (!res.error) s = res.state;
+      k++;
+    }
+    s = addExpense(s, { category: 'ice', amount: 300, date: at(d, 6, 30) }).state;
+    s = addExpense(s, { category: 'covers', amount: 120, date: at(d, 9) }).state;
+    s = addExpense(s, { category: 'wages', amount: 600, note: 'Helper', date: at(d, 12) }).state;
+    if (d < 0) {
+      // End of day: throw what has gone off.
+      for (const b of s.batches) {
+        const left = stockRows(s).flatMap((r) => r.batches).find((x) => x.id === b.id)?.left ?? 0;
+        if (left > 0 && b.expiresAt <= at(d + 1, 0)) s = addWaste(s, { batchId: b.id, qty: left, reason: b.variety === 'Prawn' ? 'spoiled' : 'unsold', date: at(d, 20, 30) });
+      }
+    }
+  }
+  s = addExpense(s, { category: 'rent', amount: 9000, note: 'December', date: at(-6, 10) }).state;
+  process.stdout.write(makeBackup(s, NOW));
+}
+
+if (mode === 'demo') {
+  // Sample shop from the demo-data thread (src/lib/demo.ts on claude/demo-sample-data), loaded as ordinary books.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { demoState } = require('../../shots/src/lib/demo');
+  const NOW = Date.parse(arg);
+  process.stdout.write(JSON.stringify(toChunks(demoState(NOW))));
+}
