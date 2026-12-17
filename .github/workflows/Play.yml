@@ -4,6 +4,10 @@ name: Build Play Store bundle (AAB)
 # so you can check the build works; that bundle must not be uploaded to Google Play.
 on:
   workflow_dispatch:
+  # Also test the signing setup on working branches when it changes (test key, never uploaded).
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/Play.yml', 'plugins/**', 'app.json']
 
 jobs:
   bundle:
