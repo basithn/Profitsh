@@ -1,6 +1,9 @@
 const { chromium } = require('playwright');
 (async () => {
-  const [url, outDir] = process.argv.slice(2);
+  const [url, outDir, lang] = process.argv.slice(2);
+  const L = lang === 'ta'
+    ? { sell: 'விற்பனை', stock: 'ஸ்டாக்', acc: 'கணக்கு', week: 'வாரம்' }
+    : { sell: 'Sell', stock: 'Stock', acc: 'Accounts', week: 'Week' };
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2 });
   const errs = [];
@@ -19,12 +22,18 @@ const { chromium } = require('playwright');
     await p.getByText('Sell', { exact: true }).last().click();
     await p.waitForTimeout(600);
   }
+  if (lang === 'ta') {
+    await p.getByText('Accounts', { exact: true }).last().click(); await p.waitForTimeout(600);
+    await p.getByText('தமிழ்', { exact: true }).click(); await p.waitForTimeout(800);
+    await p.screenshot({ path: `${outDir}/0-accounts-sample-card.png`, fullPage: true });
+    await p.getByText(L.sell, { exact: true }).last().click(); await p.waitForTimeout(600);
+  }
   const tab = async (name) => { await p.getByText(name, { exact: true }).last().click(); await p.waitForTimeout(800); };
   await p.screenshot({ path: `${outDir}/1-sell.png` });
-  await tab('Stock'); await p.screenshot({ path: `${outDir}/2-stock.png` });
-  await tab('Accounts'); await p.screenshot({ path: `${outDir}/3-accounts-today.png` });
+  await tab(L.stock); await p.screenshot({ path: `${outDir}/2-stock.png` });
+  await tab(L.acc); await p.screenshot({ path: `${outDir}/3-accounts-today.png` });
   await p.screenshot({ path: `${outDir}/3b-accounts-today-full.png`, fullPage: true });
-  await p.getByText('Week', { exact: true }).first().click(); await p.waitForTimeout(500);
+  await p.getByText(L.week, { exact: true }).first().click(); await p.waitForTimeout(500);
   await p.getByText('‹').first().click(); await p.waitForTimeout(800);
   await p.screenshot({ path: `${outDir}/4-accounts-last-week.png` });
   await p.screenshot({ path: `${outDir}/4b-accounts-last-week-full.png`, fullPage: true });
