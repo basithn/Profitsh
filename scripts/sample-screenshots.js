@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
     await p.getByText('Accounts', { exact: true }).last().click();
     await p.waitForTimeout(600);
     await p.screenshot({ path: `${outDir}/0-accounts-own-books.png`, fullPage: true });
-    await p.getByText('Show sample shop', { exact: true }).click();
+    await p.getByText('Open Selvam Fish Stall', { exact: true }).click();
     await p.waitForTimeout(800);
     await p.getByText('Sell', { exact: true }).last().click();
     await p.waitForTimeout(600);

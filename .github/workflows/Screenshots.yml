@@ -26,8 +26,8 @@ jobs:
           npx serve -s web-dist -l 5055 &
           sleep 3
           mkdir -p out
-          node scripts/sample-screenshots.js "http://localhost:5055/?demo=1" out
-          node scripts/sample-screenshots.js "http://localhost:5055/" out/plain || true
+          SHOT_NOW=1797408000000 node scripts/sample-screenshots.js "http://localhost:5055/?demo=1" out
+          SHOT_NOW=1797408000000 node scripts/sample-screenshots.js "http://localhost:5055/" out/plain || true
           SHOT_NOW=1797408000000 node scripts/sample-screenshots.js "http://localhost:5055/?demo=1" out/ta ta
           ls -la out out/plain || true
       - name: Push screenshots
