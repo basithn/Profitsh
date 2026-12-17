@@ -46,6 +46,7 @@ The single source of truth for what to build next. Development is driven by this
 - [ ] Multiple price tiers (retail / wholesale)
 - [~] Daily summary & low-stock / expiry notifications — daily summary done in v1.1; notifications open
 - [~] Localisation — Tamil in v1.1; more languages open
+- [~] Cloud copy to Firebase Realtime Database (Abdul, 17 Dec 2026): one way phone → Firebase, phone files stay the source of truth; anonymous auth + per-phone `shops/{uid}` rules; Sample shop never sent; off in builds without config. Setup: [`FIREBASE-SETUP.md`](FIREBASE-SETUP.md). Code, tests and APK build done; on-device check with a real Firebase project still open.
 
 ## Product roadmap stock-take (vs `Profitsh-Roadmap.xlsx`) — as of 2026-12-01
 

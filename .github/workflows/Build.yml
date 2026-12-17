@@ -7,6 +7,13 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Firebase cloud copy (optional). Set these repository secrets to turn it on; see docs/FIREBASE-SETUP.md.
+      # Without them the APK still builds and the cloud copy is simply off.
+      EXPO_PUBLIC_FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+      EXPO_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+      EXPO_PUBLIC_FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
+      EXPO_PUBLIC_FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -27,6 +34,13 @@ jobs:
         run: npm test
       - name: Generate native Android project
         run: npx expo prebuild -p android --no-install
+      - name: Firebase cloud copy in this build
+        run: |
+          if [ -n "$EXPO_PUBLIC_FIREBASE_API_KEY" ] && [ -n "$EXPO_PUBLIC_FIREBASE_PROJECT_ID" ] && [ -n "$EXPO_PUBLIC_FIREBASE_DATABASE_URL" ]; then
+            echo "Firebase cloud copy: ON (project $EXPO_PUBLIC_FIREBASE_PROJECT_ID)" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Firebase cloud copy: OFF (FIREBASE_* secrets not set)" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon

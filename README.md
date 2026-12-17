@@ -1,6 +1,6 @@
 # Profitsh (Fish Shop Ledger)
 
-Android app (Expo / React Native, TypeScript) for fish shop owners. Works offline; data stays on the phone.
+Android app (Expo / React Native, TypeScript) for fish shop owners. Works offline; data stays on the phone. Optionally, the books are also copied one way to your own Firebase Realtime Database when the phone is online (see [docs/FIREBASE-SETUP.md](docs/FIREBASE-SETUP.md)).
 
 ## What it does
 - **Sell** (opens first) – tap fish, tap a weight or enter "₹ worth", cleaning charge, Cash / UPI. Price check shows as a colour so customers can't read your cost (toggle "Show cost"). Stock is deducted oldest-expiry-first (FIFO). Undo supported.

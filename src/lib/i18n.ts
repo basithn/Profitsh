@@ -156,6 +156,17 @@ const en = {
   restoreBad: 'This file is not a Profitsh backup.',
   replace: 'Replace',
   shareUnavailable: 'Sharing is not available on this phone.',
+
+  // cloud copy (Firebase)
+  cloud: 'Cloud copy (Firebase)',
+  cloudHelp: 'When the phone has internet, your books are copied to Firebase. The app works the same without internet.',
+  cloudConnecting: 'Connecting…',
+  cloudOffline: 'No internet. Changes will go up when the phone is back online.',
+  cloudSending: 'Sending…',
+  cloudSynced: 'Up to date · {time}',
+  cloudError: 'Not sent: {error}',
+  cloudShopId: 'Shop ID in Firebase: {id}',
+  cloudResend: 'Send everything again',
 };
 
 export type TKey = keyof typeof en;
@@ -300,6 +311,15 @@ const ta: Partial<Record<TKey, string>> = {
   restoreBad: 'இது Profitsh பேக்கப் ஃபைல் அல்ல.',
   replace: 'மாற்று',
   shareUnavailable: 'இந்த ஃபோனில் பகிர முடியாது.',
+  cloud: 'கிளவுட் காப்பி (Firebase)',
+  cloudHelp: 'நெட் இருக்கும்போது உங்க கணக்கு Firebase-க்கு காப்பி ஆகும். நெட் இல்லைன்னாலும் ஆப் வழக்கம் போல வேலை செய்யும்.',
+  cloudConnecting: 'கனெக்ட் ஆகுது…',
+  cloudOffline: 'நெட் இல்ல. நெட் வந்ததும் அனுப்பிடும்.',
+  cloudSending: 'அனுப்புது…',
+  cloudSynced: 'எல்லாம் அனுப்பியாச்சு · {time}',
+  cloudError: 'அனுப்ப முடியல: {error}',
+  cloudShopId: 'Firebase-ல கடை ID: {id}',
+  cloudResend: 'எல்லாத்தையும் திரும்ப அனுப்பு',
   ofBought: '{qty}-ல் · வாங்கியது {date}',
   costUseBy: 'அடக்கம் {cur}{cost}/கிலோ · {date} வரை',
   soldBought: 'விற்றது {sold} கிலோ · வாங்கியது {bought} கிலோ ({value})',
