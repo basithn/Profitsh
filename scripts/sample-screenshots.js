@@ -10,6 +10,8 @@ const { chromium } = require('playwright');
   p.on('pageerror', (e) => errs.push(String(e)));
   p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   require('fs').mkdirSync(outDir, { recursive: true });
+  // Pin the clock to shop hours so 'today' has sales (the runner may run at night in India).
+  if (process.env.SHOT_NOW) await p.clock.setFixedTime(new Date(Number(process.env.SHOT_NOW)));
   await p.goto(url);
   await p.waitForTimeout(2500);
   // Plain run (no ?demo=1): open the sample shop the way an owner would, from Accounts.

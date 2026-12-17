@@ -28,7 +28,7 @@ jobs:
           mkdir -p out
           node scripts/sample-screenshots.js "http://localhost:5055/?demo=1" out
           node scripts/sample-screenshots.js "http://localhost:5055/" out/plain || true
-          node scripts/sample-screenshots.js "http://localhost:5055/?demo=1" out/ta ta
+          SHOT_NOW=1797408000000 node scripts/sample-screenshots.js "http://localhost:5055/?demo=1" out/ta ta
           ls -la out out/plain || true
       - name: Push screenshots
         run: |
