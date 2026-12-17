@@ -1,0 +1,65 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-17T00:48:55Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Fish Shop Ledger pitch for shop owners (Tamil, phone)",
+ "cover": "cover",
+ "order": [
+  "cover",
+  "problem",
+  "day",
+  "buy",
+  "stock",
+  "sell",
+  "price",
+  "close",
+  "days",
+  "compare",
+  "choices",
+  "safe",
+  "start"
+ ],
+ "sections": {
+  "s1": {
+   "description": "ஓனருக்கு இது ஏன் தேவை",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "ஹார்பர்ல இருந்து கடை மூடுற வரை, ஆப்ல ஒரு நாள்",
+   "start": "day"
+  },
+  "s3": {
+   "description": "நம்பர்ஸ் என்ன சொல்லுது: ஒரு கடையில ஒரு வாரம்",
+   "start": "days"
+  },
+  "s4": {
+   "description": "சேஃப், சிம்பிள், எப்படி ஆரம்பிக்கிறது",
+   "start": "safe"
+  }
+ },
+ "faces": {
+  "rubik": {
+   "family": "Rubik",
+   "href": "https://fonts.googleapis.com/css2?family=Rubik:wght@400..800&display=swap"
+  },
+  "nunito-sans": {
+   "family": "Nunito Sans",
+   "href": "https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap"
+  },
+  "noto-sans-tamil": {
+   "family": "Noto Sans Tamil",
+   "href": "https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400..800&display=swap"
+  }
+ },
+ "designSystems": [],
+ "size": "9:16"
+}
