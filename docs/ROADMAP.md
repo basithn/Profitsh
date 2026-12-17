@@ -32,6 +32,14 @@ The single source of truth for what to build next. Development is driven by this
 - [x] Tamil UI (draft, needs native check) + Tamil fish names; bigger touch targets
 - [x] Tests for all new logic (`__tests__/pilot.test.ts`)
 
+## Phase 2.6 — Google Play ready (v1.2) — see [`PLAY-STORE.md`](PLAY-STORE.md)
+- [x] Profitsh logo (fish with rising profit arrow), adaptive + themed launcher icons, app name "Profitsh"
+- [x] Play graphics: 512 icon, 1024×500 feature graphic (`store/`); logo source in `assets/brand/`
+- [x] Store listing text in English and Tamil; privacy policy (`docs/PRIVACY.md`); Data safety / content answers
+- [x] Upload-key signing plugin + `Play.yml` AAB workflow (checks signature and targetSdk ≥ 36); sideload APKs keep the debug key
+- [x] Removed unused permissions (draw over apps, legacy storage)
+- [ ] Owner: developer account, upload key + secrets, screenshots, closed test (12 testers × 14 days), submit
+
 ## Phase 3 — Candidate features (unprioritised; see `claude/fish-shop-features-brainstorm-kp2xuv` branch for ideas)
 - [x] Data export/backup (share sheet) — v1.1; CSV export still open
 - [ ] ~~Customer credit (udhaar) tracking~~ — dropped: not used in fish shops (Abdul, 16 Dec 2026)

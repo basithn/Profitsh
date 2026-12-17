@@ -1,0 +1,84 @@
+name: Build Play Store bundle (AAB)
+# Run by hand from the Actions tab. Needs the four PROFITSH_UPLOAD_* repository secrets
+# (see docs/PLAY-STORE.md). Without them it still builds, but with a throwaway test key,
+# so you can check the build works; that bundle must not be uploaded to Google Play.
+on:
+  workflow_dispatch:
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: temurin
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Run tests
+        run: npm test
+      - name: Generate native Android project
+        run: npx expo prebuild -p android --no-install
+      - name: Prepare upload key
+        env:
+          KS_B64: ${{ secrets.PROFITSH_UPLOAD_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.PROFITSH_UPLOAD_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PROFITSH_UPLOAD_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.PROFITSH_UPLOAD_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KS="$RUNNER_TEMP/upload.jks"
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$KS"
+            SIGNING=upload
+          else
+            echo "::warning::Upload key secrets are not set. This bundle is TEST-signed: do not upload it to Google Play."
+            KS_PASS=$(openssl rand -hex 16); KEY_PASS=$KS_PASS; KEY_ALIAS=test
+            echo "::add-mask::$KS_PASS"
+            keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias test -keyalg RSA -keysize 2048 \
+              -validity 1 -storepass "$KS_PASS" -keypass "$KEY_PASS" -dname "CN=Profitsh TEST key" >/dev/null
+            SIGNING=test
+          fi
+          {
+            echo "SIGNING=$SIGNING"
+            echo "ORG_GRADLE_PROJECT_PROFITSH_UPLOAD_STORE_FILE=$KS"
+            echo "ORG_GRADLE_PROJECT_PROFITSH_UPLOAD_STORE_PASSWORD=$KS_PASS"
+            echo "ORG_GRADLE_PROJECT_PROFITSH_UPLOAD_KEY_ALIAS=$KEY_ALIAS"
+            echo "ORG_GRADLE_PROJECT_PROFITSH_UPLOAD_KEY_PASSWORD=$KEY_PASS"
+          } >> "$GITHUB_ENV"
+      - name: Build AAB
+        working-directory: android
+        run: ./gradlew bundleRelease --no-daemon
+      - name: Check signature, version and target SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          ls -l "$AAB"
+          jarsigner -verify "$AAB" | tail -1
+          CERT=$(keytool -printcert -jarfile "$AAB")
+          echo "$CERT" | grep -E "Owner|SHA256:"
+          # Never ship the shared React Native debug key.
+          if echo "$CERT" | grep -q "FA:C6:17:45:DC:09:03:78"; then echo "::error::Bundle is signed with the debug key"; exit 1; fi
+          gh release download --repo google/bundletool --pattern 'bundletool-all-*.jar' --output "$RUNNER_TEMP/bundletool.jar"
+          BT="java -jar $RUNNER_TEMP/bundletool.jar dump manifest --bundle $AAB --xpath"
+          PKG=$($BT /manifest/@package); VC=$($BT /manifest/@android:versionCode); VN=$($BT /manifest/@android:versionName)
+          TS=$($BT /manifest/uses-sdk/@android:targetSdkVersion)
+          echo "package=$PKG versionCode=$VC versionName=$VN targetSdk=$TS signing=$SIGNING"
+          if [ "$TS" -lt 36 ]; then echo "::error::Google Play needs targetSdk 36 or higher, got $TS"; exit 1; fi
+          echo "### Profitsh $VN ($VC), $PKG, targetSdk $TS, signed with **$SIGNING** key" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload AAB
+        uses: actions/upload-artifact@v5
+        with:
+          name: profitsh-play-aab-${{ env.SIGNING }}-signed
+          path: android/app/build/outputs/bundle/release/app-release.aab

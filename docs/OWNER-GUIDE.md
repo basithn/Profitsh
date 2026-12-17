@@ -1,4 +1,4 @@
-# Fish Shop Ledger: owner's guide
+# Profitsh: owner's guide
 
 The app keeps your shop's books on your phone: what you bought, what's in the ice box, what you sold, and what you made. It works without internet.
 

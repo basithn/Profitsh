@@ -6,7 +6,7 @@ import { Lang } from './types';
  * To add a language, add a dictionary below and a Lang value in types.ts.
  */
 const en = {
-  appName: 'Fish Shop Ledger',
+  appName: 'Profitsh',
   appSub: 'Buy · sell · profit',
   tabStock: 'Stock',
   tabBuy: 'Buy',
@@ -161,8 +161,8 @@ const en = {
 export type TKey = keyof typeof en;
 
 const ta: Partial<Record<TKey, string>> = {
-  appName: 'மீன் கடை கணக்கு',
-  appSub: 'வாங்கல் · விற்பனை · லாபம்',
+  appName: 'Profitsh',
+  appSub: 'மீன் கடை கணக்கு',
   tabStock: 'ஸ்டாக்',
   tabBuy: 'வாங்கல்',
   tabSell: 'விற்பனை',

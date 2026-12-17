@@ -22,8 +22,11 @@ src/state/             App state, file persistence (store.tsx), backup/share (ba
 src/lib/               Pure business logic and types (logic, money, persist, i18n, fish) — no React imports
 __tests__/             Jest tests for src/lib
 docs/                  ROADMAP.md and other project docs
-assets/                Icons and splash images
-.github/workflows/     CI (APK build)
+assets/                Icons and splash images (generated; logo source in assets/brand/)
+scripts/               make_brand_assets.py renders the logo into all icons and store images
+plugins/               Expo config plugins (withPlaySigning: upload-key signing for Play)
+store/                 Google Play icon and feature graphic
+.github/workflows/     CI, sideload APK build (Build.yml), Play bundle build (Play.yml)
 ```
 
 Keep business rules in `src/lib` (pure, unit-tested); screens only render and call into it.

@@ -1,4 +1,4 @@
-# Fish Shop Ledger
+# Profitsh (Fish Shop Ledger)
 
 Android app (Expo / React Native, TypeScript) for fish shop owners. Works offline; data stays on the phone.
 
@@ -8,7 +8,7 @@ Android app (Expo / React Native, TypeScript) for fish shop owners. Works offlin
 - **Buy** – record a harbor trip: fish, kg, price per kg or lot total, shelf life. Trip costs (transport, ice, labour) are shared across the fish by value, giving a true *landed cost* per kg.
 - **Accounts** – Day or Week: net profit after fish cost, wastage and shop expenses; money in by Cash / UPI; cash that should be in the drawer; per-fish ledger. Backup / restore and settings (English / Tamil).
 
-Owner's guide: [`docs/OWNER-GUIDE.md`](docs/OWNER-GUIDE.md). Pilot scope and analysis: [`docs/PILOT-ANALYSIS.md`](docs/PILOT-ANALYSIS.md).
+Owner's guide: [`docs/OWNER-GUIDE.md`](docs/OWNER-GUIDE.md). Publishing on Google Play: [`docs/PLAY-STORE.md`](docs/PLAY-STORE.md) (Play bundle workflow, store listing, privacy policy in [`docs/PRIVACY.md`](docs/PRIVACY.md)). Pilot scope and analysis: [`docs/PILOT-ANALYSIS.md`](docs/PILOT-ANALYSIS.md).
 
 ## Run
 ```
