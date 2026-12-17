@@ -56,7 +56,7 @@ What this means: a phone can read and write only `shops/<its own id>`. Nobody ca
 
 ## 5. Get the config values
 
-The app uses Firebase's JavaScript SDK, so the values come from a **Web app** entry in the project (no `google-services.json` needed, and no change to the Android package or signing).
+The app uses Firebase's JavaScript SDK, so the values come from a **Web app** entry in the project. You don't need to register an Android app or download `google-services.json`, and nothing changes in the Android package or signing. (If you register an Android app in Firebase later for something else, the package name is `com.profitsh.fishledger`.)
 
 1. Console: gear icon → **Project settings** → **General** → **Your apps** → **Add app** → the web icon **`</>`**.
 2. Nickname: `Profitsh app`. Leave **Firebase Hosting** unticked. **Register app**.
@@ -78,6 +78,10 @@ These values end up inside the APK (that is normal for Firebase apps); the rules
 3. **Actions → Build Android APK → Run workflow**, pick the branch, **Run**.
 4. Open the finished run. Its summary says **Firebase cloud copy: ON (project …)**. If it says OFF, a secret is missing or misspelt.
 5. Download the `fish-shop-ledger-apk` artifact and install it over the old app (books on the phone are kept).
+
+### Play Store builds stay without the cloud copy
+
+Only the **Build Android APK** job reads these secrets. The signed Play Store job (`Play.yml`) doesn't, so the Play build keeps the cloud copy off and its listing stays true ("No data collected", see [`PLAY-STORE.md`](PLAY-STORE.md) and [`PRIVACY.md`](PRIVACY.md)). If you ever want the cloud copy in the Play build, update the privacy policy and the Play data safety answers first, because the app would then send shop data off the phone.
 
 ### Building on your own computer instead
 
