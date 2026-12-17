@@ -79,8 +79,8 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: C.line, paddingBottom: 6 },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 10, minHeight: 56 },
   tabTxt: { fontSize: 12, color: C.sub, marginTop: 2 },
-  demo: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFE8A3', paddingHorizontal: 12, paddingVertical: 8 },
-  demoTxt: { flex: 1, color: '#5A4300', fontWeight: '700', fontSize: 13 },
-  demoBtn: { backgroundColor: '#5A4300', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, marginLeft: 8 },
+  demo: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E3F1F5', paddingHorizontal: 12, paddingVertical: 8 },
+  demoTxt: { flex: 1, color: '#0B4F63', fontWeight: '800', fontSize: 16 },
+  demoBtn: { backgroundColor: '#0B4F63', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, marginLeft: 8 },
   demoBtnTxt: { color: '#fff', fontWeight: '800' },
 });

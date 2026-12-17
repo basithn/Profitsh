@@ -155,12 +155,12 @@ const en = {
   restoreDone: 'Restored.',
   restoreBad: 'This file is not a Profitsh backup.',
 
-  // sample shop (demo)
-  demoTitle: 'Sample shop',
-  demoHelp: 'See the app filled with 3 weeks of made-up sales, to show how the accounts read. Your own books are kept aside, and nothing you do in the sample is saved.',
-  demoStart: 'Show sample shop',
+  // demo shop (Selvam Fish Stall, invented; see src/lib/demo.ts)
+  demoTitle: 'Selvam Fish Stall',
+  demoHelp: 'Open Selvam Fish Stall to see the app with 3 weeks of buying and selling. Your own books stay as they are, and nothing you do there is saved.',
+  demoStart: 'Open Selvam Fish Stall',
   demoExit: 'Back to my books',
-  demoBanner: 'Sample shop: made-up numbers, not saved',
+  demoBanner: 'Selvam Fish Stall',
   replace: 'Replace',
   shareUnavailable: 'Sharing is not available on this phone.',
 };
@@ -305,11 +305,11 @@ const ta: Partial<Record<TKey, string>> = {
   restoreBody: 'ஃபைலில் {sales} விற்பனை, {batches} ஸ்டாக் உள்ளன. இப்போது உள்ளவை மாற்றப்படும்.',
   restoreDone: 'மீட்டெடுக்கப்பட்டது.',
   restoreBad: 'இது Profitsh பேக்கப் ஃபைல் அல்ல.',
-  demoTitle: 'சாம்பிள் கடை',
-  demoHelp: '3 வாரம் சும்மா போட்ட விற்பனையோட ஆப் எப்படி இருக்கும்னு பாருங்க. உங்க கணக்கு தனியா பத்திரமா இருக்கும்; சாம்பிள்ல பண்றது எதுவும் சேவ் ஆகாது.',
-  demoStart: 'சாம்பிள் கடையை காட்டு',
+  demoTitle: 'செல்வம் மீன் கடை',
+  demoHelp: 'செல்வம் மீன் கடையை திறந்து, 3 வாரம் வாங்கல் விற்பனையோட ஆப் எப்படி இருக்கும்னு பாருங்க. உங்க கணக்கு அப்படியே இருக்கும்; அங்க பண்றது எதுவும் சேவ் ஆகாது.',
+  demoStart: 'செல்வம் மீன் கடையை திற',
   demoExit: 'என் கணக்குக்கு போ',
-  demoBanner: 'சாம்பிள் கடை: சும்மா போட்ட நம்பர், சேவ் ஆகாது',
+  demoBanner: 'செல்வம் மீன் கடை',
   replace: 'மாற்று',
   shareUnavailable: 'இந்த ஃபோனில் பகிர முடியாது.',
   ofBought: '{qty}-ல் · வாங்கியது {date}',
