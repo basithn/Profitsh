@@ -28,7 +28,8 @@
     "web": "expo start --web",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "testcases": "node scripts/testcases.js"
   },
   "private": true
 }

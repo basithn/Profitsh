@@ -1,0 +1,478 @@
+﻿ID,Area,File,Title,Priority,Type,Automation,Trace,Build,Preconditions,Steps,Expected,Notes,Result,Executed by,Date,App version,Defect
+UI-ACC-001,UI-ACC,ui/accounts.md,Day view of TD-2,P1,Functional,Manual + Unit: __tests__/pilot.test.ts,"R25-ACCOUNTS, R1-REPORT",pilot,TD-2 entered today.,1. Open Accounts (Day is selected).,"- Date line shows today's date with subtitle ""Today""; next arrow disabled.
+- Net profit ₹260 in green.
+- Chips: Net margin 15.2%, Fish sales ₹1,680, Cleaning charges ₹30, Fish cost sold ₹1,250, Wastage loss ₹0, Shop expenses ₹200.
+- ""Sold 3 kg · bought 30 kg (₹12,500)"".
+- Money in: Cash ₹1,230, UPI ₹480; ""Cash in drawer (from this day)"" ₹1,030 with help ""Cash sales − expenses. Add your opening cash to compare with the drawer.""",,,,,,
+UI-ACC-002,UI-ACC,ui/accounts.md,Per-fish cards and stock movement,P1,Functional,Manual,R1-REPORT,pilot,TD-2.,1. Scroll to the fish cards on Accounts > Day.,"- Mackerel: pill ""Margin 19.18%""; ""Avg cost ₹193.97 → avg price ₹240 per kg · profit ₹92""; Opening 0, + Bought 20, − Sold 2, − Waste 0, = Left 18.
+- Seer: ""Margin 28.16%""; ""Avg cost ₹862.07 → avg price ₹1200 per kg · profit ₹338""; 0 / 10 / 1 / 0 / 9.
+- Cards in alphabetical order.",,,,,,
+UI-ACC-003,UI-ACC,ui/accounts.md,Fish with stock but no sales in the period,P3,UI,Manual,R1-REPORT,pilot,TD-1 only (no sales).,1. Open Accounts > Day.,"- Each fish card shows the pill ""No sales"".
+- Desired: the ""Avg cost ₹0 → avg price ₹0"" line is replaced by something meaningful or hidden.",Today it prints ₹0 for both. Observation O-06 (seen during pitch screenshots).,,,,,
+UI-ACC-004,UI-ACC,ui/accounts.md,Move between days,P2,Functional,Manual,R25-ACCOUNTS,pilot,"TD-2 today, one sale yesterday.","1. Tap the previous arrow once, then again, then next twice.","- One back: yesterday's date, subtitle ""Yesterday"", only yesterday's figures.
+- Two back: no subtitle; ""No activity in this period."" if nothing happened.
+- Next arrow disabled again on today.",,,,,,
+UI-ACC-005,UI-ACC,ui/accounts.md,Week view and week navigation,P1,Functional,Manual + Unit: __tests__/logic.test.ts,R1-REPORT,pilot,TD-2 plus sales on two other days this week (Monday to today).,"1. Tap Week.
+2. Tap previous twice.
+3. Tap Day, then Week again.","- Week label ""<Monday> – <Sunday>"" with subtitle ""This week""; totals add up all days Monday 00:00 to Sunday 23:59.
+- Previous: ""Last week"", then ""2 weeks ago"".
+- Switching between Day and Week always resets to the current period.
+- ""Cash in drawer (from this week)"".",,,,,,
+UI-ACC-006,UI-ACC,ui/accounts.md,Add an expense for today,P1,Functional,Manual + Unit: __tests__/pilot.test.ts,R25-ACCOUNTS,pilot,TD-1.,"1. Accounts > Day > Shop expenses: tap Wages, Amount 700, Note ""  Ravi  "".
+2. Tap Add expense.","- Categories: Ice, Covers, Wages, Rent, Power, Other.
+- Row ""Wages · Ravi"" ₹700 appears; fields clear; category stays Wages.
+- Shop expenses ₹700; net profit and cash in drawer drop by ₹700.",,,,,,
+UI-ACC-007,UI-ACC,ui/accounts.md,Expense needs an amount,P2,Negative,Manual + Unit: __tests__/pilot.test.ts,R25-ACCOUNTS,pilot,Accounts > Day.,1. Leave Amount empty; type 0; type -50.,"- Add expense disabled for empty, 0 and negative amounts.",,,,,,
+UI-ACC-008,UI-ACC,ui/accounts.md,Expense entered on a past day is dated to that day,P1,Functional,Manual,R25-ACCOUNTS,pilot,TD-1.,"1. Accounts > Day, go back to yesterday.
+2. Add Rent ₹500.
+3. Go to today.","- Rent ₹500 shows under yesterday and counts in yesterday's net profit.
+- Today shows no Rent row.",,,,,,
+UI-ACC-009,UI-ACC,ui/accounts.md,Remove an expense,P2,Functional,Manual,R25-ACCOUNTS,pilot,TD-2 (Ice ₹200).,"1. Tap ✕ on the Ice row; Cancel.
+2. Tap ✕ again; Remove.","- Cancel keeps it. Remove deletes it; Shop expenses ₹0; net profit ₹460; cash in drawer ₹1,230.",,,,,,
+UI-ACC-010,UI-ACC,ui/accounts.md,Week view lists expenses with dates and has no entry form,P3,UI,Manual,R25-ACCOUNTS,pilot,Expenses on two days this week.,1. Accounts > Week.,"- Expense rows start with their date (""18 Dec · Ice""), newest first.
+- No category chips, Amount field or Add expense button in Week view.",,,,,,
+UI-ACC-011,UI-ACC,ui/accounts.md,Net loss shows in red,P2,Functional,Manual,R1-REPORT,pilot,"TD-1. Write off all Mackerel (20 kg, ₹3,879).",1. Open Accounts > Day.,"- Net profit -₹3,879 in red; Net margin 0%; Wastage loss ₹3,879 in red.",,,,,,
+UI-ACC-012,UI-ACC,ui/accounts.md,Share summary text,P2,Functional,Manual,R25-ACCOUNTS,pilot,TD-2.,"1. Tap ""💬 Share summary"" and share to WhatsApp (message yourself).","- Message lines: date; Fish sales ₹1,680; Cleaning charges ₹30; Fish cost sold ₹1,250; Wastage loss ₹0; Shop expenses ₹200; Net profit ₹260 (15.2%); ""Cash ₹1,230 · UPI ₹480""; then one line per fish sold: ""Mackerel: 2 kg, 19.18%, ₹92"" and ""Seer: 1 kg, 28.16%, ₹338"".
+- In Tamil mode the labels are Tamil.",,,,,,
+UI-ACC-013,UI-ACC,ui/accounts.md,Backup card,P1,Functional,Manual,R25-BACKUP,pilot,"TD-2, never backed up.",1. Scroll to Backup. 2. Tap Back up now and save to Google Drive.,"- Help text ""Saves all your books to one file. Send it to yourself on WhatsApp or save it to Google Drive.""
+- ""Last backup: never"" changes to today's date after sharing.",,,,,,
+UI-ACC-014,UI-ACC,ui/accounts.md,Restore from a good backup,P1,Functional,Manual,R25-BACKUP,pilot,A backup made from TD-2. Then on the phone: record one extra sale (so the phone differs from the file).,"1. Accounts > Restore from file; pick the backup.
+2. Read the dialog; tap Replace.
+3. Close and reopen the app.","- Dialog ""Replace all data on this phone?"" / ""The file has 2 sales and 2 stock batches. Everything now on this phone will be replaced."" with Cancel and Replace.
+- After Replace: ""Restored.""; the extra sale is gone; Accounts matches TD-2.
+- After reopening, the restored books are still there.",,,,,,
+UI-ACC-015,UI-ACC,ui/accounts.md,Restore cancelled at picker or dialog changes nothing,P2,Negative,Manual,R25-BACKUP,pilot,TD-2.,"1. Restore from file, press Back in the file picker.
+2. Restore from file, pick a backup, tap Cancel in the dialog.",- No dialog after step 1. Books unchanged after both.,,,,,,
+UI-ACC-016,UI-ACC,ui/accounts.md,Restore a file that is not a backup,P1,Negative,Manual + Unit: __tests__/pilot.test.ts,R25-BACKUP,pilot,"TD-2. A photo, a PDF and a JSON file `{""hello"":1}` on the phone.",1. Restore from file and pick each file in turn.,"- Each time: alert ""This file is not a Profitsh backup."" Books unchanged.",,,,,,
+UI-ACC-017,UI-ACC,ui/accounts.md,Restore a damaged backup (TD-BAD),P1,Reliability,Manual,"R25-BACKUP, RV-F2",pilot,TD-2 saved. TD-BAD file on the phone.,"1. Restore from file, pick TD-BAD.
+2. If a Replace dialog appears, tap Replace.
+3. Reopen the app.","- The file is refused with ""This file is not a Profitsh backup."" (or a clear ""damaged"" message) and the books stay as TD-2.
+- The app never crashes.","Known issue RV-F2: today the dialog offers ""1 sales and 1 stock batches"", Replace saves it, and the app crashes on every launch after that. Recovery needs clearing app data.",,,,,
+UI-ACC-018,UI-ACC,ui/accounts.md,Restore while saved books can't be read,P1,Reliability,Manual,"R25-BACKUP, R25-STORAGE, RV-F1",pilot,A good backup of TD-2. Saved books damaged as in UI-NAV-005 (load-error banner showing).,"1. Accounts > Restore from file, pick the good backup, Replace.
+2. Check the screens.
+3. Close and reopen the app.","- After Replace the books show TD-2 and the load-error banner goes away.
+- After reopening, TD-2 is still there and no error banner shows.","Known issue RV-F1: today step 3 brings back the error banner and empty books, because writes stay blocked after the restore.",,,,,
+UI-ACC-019,UI-ACC,ui/accounts.md,Language switch,P1,Localisation,Manual,R25-TAMIL,pilot,"TD-2, English.","1. Settings > Language: tap தமிழ்.
+2. Visit all four tabs.
+3. Restart the app. 4. Switch back to English.","- All screens switch at once; tab labels become Tamil (Sell = விற்பனை); header subtitle ""மீன் கடை கணக்கு"".
+- Choice survives restart. English restores all labels.
+- Figures and fish data unchanged.",,,,,,
+UI-ACC-020,UI-ACC,ui/accounts.md,Currency symbol,P3,Boundary,Manual,R25-ACCOUNTS,pilot,TD-2.,"1. Change Currency symbol to ""Rs"".
+2. Try typing 5 characters.
+3. Clear the field.","- All amounts show ""Rs"" (for example Rs1,680) on every screen.
+- Field accepts at most 4 characters.
+- Empty: amounts show with no symbol. Desired: the app refuses an empty symbol or falls back to ₹ (observation O-07).",,,,,,
+UI-ACC-021,UI-ACC,ui/accounts.md,Target margin setting,P2,Boundary,Manual,R25-COST,pilot,Any data.,"1. Type 30. 2. Type 95. 3. Clear the field. 4. Type ""abc"" (if the keyboard allows).","- 30 saved; Sell shows ""Price for 30%"".
+- 95 becomes 90 (cap).
+- Empty becomes 0. Non-numbers become 0.
+- Value survives restart.",,,,,,
+UI-BUY-001,UI-BUY,ui/buy.md,Buy form opens on today with one empty fish line,P2,UI,Manual,R1-BUY,pilot,TD-0.,1. Open Buy.,"- ""Harbor purchase"" card with date ""Today · <date>"", next-day arrow disabled.
+- Field ""Harbor / supplier (optional)"" with hint ""e.g. Kasimedu"".
+- One card ""Fish #1"" with no Remove button.
+- Fish chips: the 14 common fish (Seer, Red snapper, Trevally, Pomfret, Anchovy, Sardine, Mackerel, Squid, Prawn, Crab, Sea bass, Silver whiting, Barracuda, Indian salmon).
+- ""Save to cold room"" disabled. Total spend ₹0.",,,,,,
+UI-BUY-002,UI-BUY,ui/buy.md,Record TD-1 and land on Stock,P1,Functional,Manual + Unit: __tests__/logic.test.ts,R1-BUY,pilot,TD-0.,"1. Harbor ""Kasimedu"". Fish #1: tap Seer chip, Quantity 10, Price 800.
+2. Tap ""+ Add another fish"". Fish #2: tap Mackerel, Quantity 20, Price 180.
+3. Trip costs 900.
+4. Tap ""Save to cold room"".","- Picking Seer fills ""Keeps for (days)"" with 2; Mackerel with 1.
+- Fish #1 chips: Landed cost / kg ₹862.07, Line total ₹8,000. Fish #2: ₹193.97, ₹3,600.
+- Total spend ₹12,500.
+- After saving the app switches to Stock showing both fish; the Buy form is reset when opened again (one empty line, today).",,,,,,
+UI-BUY-003,UI-BUY,ui/buy.md,Lot total price mode,P1,Functional,Manual,R25-BUY,pilot,TD-0.,"1. Fish #1: Prawn, tap ""Total for the lot"", Quantity 5, Lot total 1900.
+2. Save to cold room.","- Price field label changes to ""Lot total (₹)"".
+- Landed cost / kg ₹380 (no trip costs); Line total ₹1,900; Total spend ₹1,900.
+- Stock: Prawn 5 kg, cost ₹380/kg.",,,,,,
+UI-BUY-004,UI-BUY,ui/buy.md,Trip costs move landed cost and help text is shown,P2,Functional,Manual + Unit: __tests__/logic.test.ts,R1-BUY,pilot,TD-0. Fish #1 Seer 10 kg at 800.,"1. Leave trip costs empty, then type 500.","- Empty: landed ₹800. With 500: landed ₹850 (all trip cost on the only fish).
+- Help text: ""Shared across the fish above by their value, so profit shows the true cost.""",,,,,,
+UI-BUY-005,UI-BUY,ui/buy.md,Typed fish name is tidied and remembered,P2,Functional,Manual,R25-BUY,pilot,TD-0.,"1. Fish #1: type ""  kingfish   large "" in Fish name, Quantity 3, Price 500, Keeps for 3. Save.
+2. Open Buy again.","- Stock shows ""Kingfish large"" (trimmed, single spaces, first letter capital).
+- On Buy, ""Kingfish large"" is now the first chip (this shop's fish come before the common list); tapping it fills Keeps for 3.",,,,,,
+UI-BUY-006,UI-BUY,ui/buy.md,Case-different names make separate fish,P3,Boundary,Manual,R25-BUY,pilot,TD-1.,"1. Buy, type ""SEER"" (capitals) 2 kg at 800, save.
+2. Open Stock and Sell.",- Desired: the purchase joins the existing Seer stock.,"Today the app makes a second fish ""SEER"" (name tidy-up only capitalises the first letter). Observation O-04.",,,,,
+UI-BUY-007,UI-BUY,ui/buy.md,"Lines without name, weight or price are left out",P1,Negative,Manual,R1-BUY,pilot,TD-0.,"1. Fish #1: Seer 10 kg at 800.
+2. Add Fish #2: Mackerel, Quantity 20, no price.
+3. Save to cold room.","- Fish #2 shows no landed / line total chips. Total spend ₹8,000.
+- Only Seer is saved. No message says that Fish #2 was skipped.",Silent skip is current behaviour; consider a warning (observation O-05).,,,,,
+UI-BUY-008,UI-BUY,ui/buy.md,Save disabled with no complete line,P1,Negative,Manual,R1-BUY,pilot,TD-0.,1. Try: name only; name + quantity; quantity + price with no name; quantity 0.,"- ""Save to cold room"" stays disabled in every case.",,,,,,
+UI-BUY-009,UI-BUY,ui/buy.md,Remove a fish line,P2,Functional,Manual,R1-BUY,pilot,TD-0.,"1. Fill Fish #1 Seer and Fish #2 Mackerel.
+2. Tap Remove on Fish #1.","- Remove shows only when there are 2+ lines.
+- After removing, the remaining card is ""Fish #1"" with the Mackerel values; Total spend recalculates.",,,,,,
+UI-BUY-010,UI-BUY,ui/buy.md,Record a purchase for an earlier day,P1,Functional,Manual,R1-BUY,pilot,TD-0.,"1. Tap the previous-day arrow twice.
+2. Enter Mackerel 10 kg at 180, keeps 1 day. Save.
+3. Open Stock and Accounts > Day for that date.","- Title shows the date two days back (no ""Today""); next arrow is enabled and stops at today.
+- Stock: Mackerel ""bought <2 days ago>"", pill ""Expired 1d ago"" (use by = purchase day + 1).
+- Accounts on that past day: bought 10 kg.",,,,,,
+UI-BUY-011,UI-BUY,ui/buy.md,Shelf-life field boundaries,P3,Boundary,Manual + Unit: __tests__/logic.test.ts,R1-BUY,pilot,TD-0. Type a new fish name (no default shelf life).,"1. Save one line each with Keeps for: empty, 0, 0.4, 3.6, 30.",- Empty → 2 days. 0 → 2 days. 0.4 → 1 day. 3.6 → 4 days. 30 → 30 days.,0 becoming 2 (not 1) is current behaviour; minimum is 1 day.,,,,,
+UI-BUY-012,UI-BUY,ui/buy.md,Last used shelf life becomes the default,P2,Functional,Manual,R25-BUY,pilot,TD-0.,"1. Buy Seer with Keeps for 3 (instead of the default 2). Save.
+2. Open Buy, tap Seer.","- Keeps for is pre-filled with 3.
+- A value already typed is not overwritten when the chip is tapped.",,,,,,
+UI-BUY-013,UI-BUY,ui/buy.md,Buy screen in Tamil,P2,Localisation,Manual,R25-TAMIL,pilot,Language தமிழ்.,1. Open Buy and fill one line.,"- Labels and buttons in Tamil; fish chips ""வஞ்சிரம் · Seer"", ""நெத்திலி · Anchovy"" etc.
+- A typed fish not in the common list shows as typed.",,,,,,
+UI-CLD-001,UI-CLD,ui/cloud-card.md,No cloud card when Firebase isn't configured,P1,Functional,Manual + Unit: __tests__/cloud.test.ts,R3-CLOUD,firebase,APK built without the four `FIREBASE_*` secrets (build summary says cloud copy OFF).,1. Open Accounts.,"- No ""Cloud copy (Firebase)"" card. App works fully offline as before.",,,,,,
+UI-CLD-002,UI-CLD,ui/cloud-card.md,"Card shows connecting, then up to date",P1,Functional,Manual,R3-CLOUD,firebase,APK built with Firebase config. Internet on. TD-2.,1. Open Accounts and watch the cloud card.,"- Help text ""When the phone has internet, your books are copied to Firebase. The app works the same without internet.""
+- Status goes ""Connecting…"" → ""Sending…"" → ""Up to date · <date> HH:MM"" in green.
+- ""Shop ID in Firebase: <id>"" shown and selectable (long-press to copy); ""Send everything again"" button visible.",,,,,,
+UI-CLD-003,UI-CLD,ui/cloud-card.md,Offline status and catch-up,P1,Reliability,Manual,R3-CLOUD,firebase,"As UI-CLD-002, synced.","1. Turn on airplane mode. Record two sales.
+2. Open Accounts.
+3. Turn airplane mode off and wait.","- Offline: ""No internet. Changes will go up when the phone is back online."" Sales save on the phone as usual.
+- Back online: status returns to ""Up to date"" and both sales appear in the console.",,,,,,
+UI-CLD-004,UI-CLD,ui/cloud-card.md,Error status shows the reason,P2,Negative,Manual,R3-CLOUD,firebase,"Configured build. In the Firebase console, change the database rules to deny all writes.",1. Record a sale; open Accounts.,"- Red ""Not sent: <reason>"" (for example permission denied). The sale is still saved on the phone.
+- After restoring the rules, the app retries (within 1 to 10 minutes) and returns to ""Up to date"".",,,,,,
+UI-CLD-005,UI-CLD,ui/cloud-card.md,Send everything again,P2,Functional,Manual,R3-CLOUD,firebase,"Configured build, synced. In the console, delete `shops/<Shop ID>/sales`.","1. Tap ""Send everything again"".","- Status ""Sending…"" then ""Up to date""; deleted sales are back in the console.",,,,,,
+UI-CLD-006,UI-CLD,ui/cloud-card.md,Cloud card in Tamil,P3,Localisation,Manual,"R3-CLOUD, R25-TAMIL",firebase,"Configured build, language தமிழ்.",1. Open Accounts.,"- Title ""கிளவுட் காப்பி (Firebase)""; status lines in spoken Tamil (for example ""எல்லாம் அனுப்பியாச்சு · …"").",,,,,,
+UI-DEMO-001,UI-DEMO,ui/sample-shop.md,Open the sample shop from Accounts,P1,Functional,Manual + Unit: __tests__/demo.test.ts,R3-DEMO,demo,TD-2 (owner's own books).,"1. Accounts, scroll to the ""Selvam Fish Stall"" card; read the help text.
+2. Tap ""Open Selvam Fish Stall"".","- Help: ""Open Selvam Fish Stall to see the app with 3 weeks of buying and selling. Your own books stay as they are, and nothing you do there is saved.""
+- A blue strip under the header shows ""Selvam Fish Stall"" and a ""Back to my books"" button, on every tab.
+- Sell, Stock and Accounts show the sample shop's fish (Seer, Trevally, Mackerel, Prawn, Sardine, …) with 21 days of history ending now.
+- The card's button changes to ""Back to my books"".",,,,,,
+UI-DEMO-002,UI-DEMO,ui/sample-shop.md,Back to my books restores the owner's books exactly,P1,Data integrity,Manual,R3-DEMO,demo,"TD-2, sample shop open.","1. In the sample shop, record a sale and an expense.
+2. Tap ""Back to my books"" in the strip.","- Strip disappears; Accounts > Day matches TD-2 exactly (net profit ₹260).
+- The sale and expense made in the sample shop are nowhere in the owner's books.",,,,,,
+UI-DEMO-003,UI-DEMO,ui/sample-shop.md,Nothing done in the sample shop is saved,P1,Data integrity,Manual,R3-DEMO,demo,"TD-2, debuggable build. Note the size and time of files in `files/profitsh-data/` (`adb shell run-as com.profitsh.fishledger ls -l files/profitsh-data`).","1. Open the sample shop; buy, sell, write off, add an expense, change language.
+2. Force-stop the app (`adb shell am force-stop com.profitsh.fishledger`) without tapping Back to my books.
+3. Open the app.","- Files in `profitsh-data` unchanged (same sizes and times).
+- App opens on the owner's books (TD-2), no strip.",,,,,,
+UI-DEMO-004,UI-DEMO,ui/sample-shop.md,Backup and restore are hidden in the sample shop,P1,Security,Manual,"R3-DEMO, RV-F4",demo,Sample shop open.,1. Accounts: scroll through.,"- No Backup card (no Back up now, no Restore from file).",,,,,,
+UI-DEMO-005,UI-DEMO,ui/sample-shop.md,Stock backup reminder never exports the sample shop,P1,Security,Manual,"R3-DEMO, RV-F4",demo,Sample shop open (its last backup is set to 2 days ago).,"1. Keep the app open and move the phone date forward 6 days.
+2. Open Stock and wait up to one minute.","- No ""Back up now"" banner in the sample shop; nothing offers to share the sample books as a backup.","Known issue RV-F4: the Stock banner is not hidden in the sample shop, so ""Back up now"" shares Selvam Fish Stall's books as a normal backup file, and restoring that file would replace real books.",,,,,
+UI-DEMO-006,UI-DEMO,ui/sample-shop.md,Sample shop uses the owner's language and target margin 20%,P2,Functional,Manual + Unit: __tests__/demo.test.ts,R3-DEMO,demo,"Owner's books in தமிழ், target margin 25%.",1. Open the sample shop; look at the strip and Accounts > Settings.,"- Strip reads ""செல்வம் மீன் கடை"", button ""என் கணக்குக்கு போ"".
+- Target margin in the sample shop shows 20. After Back to my books it is 25 again.",,,,,,
+UI-DEMO-007,UI-DEMO,ui/sample-shop.md,Sample shop never reaches the cloud copy,P1,Security,Manual,"R3-DEMO, R3-CLOUD",demo,A build with both `claude/demo-sample-data` and `claude/firebase-sync` merged and Firebase configured. Owner's books synced.,"1. Open the sample shop and record a sale.
+2. Check the Firebase console under `shops/<Shop ID>/`.",- No sample shop records appear; last sync time does not change.,Holds by design (save is blocked in the sample shop and the cloud copy only follows saves). Run once the two branches are merged.,,,,,
+UI-DEMO-008,UI-DEMO,ui/sample-shop.md,Web preview opens the sample shop with ?demo=1,P3,Functional,Manual,R3-DEMO,demo,Web build served locally (`npx expo export --platform web`).,"1. Open the web build with `?demo=1` in the address.
+2. Open it without the parameter.","- With `?demo=1` the sample shop opens straight away; without it the empty books show.
+- On a phone the parameter has no meaning (Android only opens own books at start).",,,,,,
+UI-SELL-001,UI-SELL,ui/sell.md,Empty stock message,P2,UI,Manual,R25-SELL,pilot,TD-0.,1. Open Sell.,"- ""Nothing in stock to sell."" is shown in the Record a sale card. No fish chips, no Save button.
+- Today's sales card shows ""No sales yet today.""",,,,,,
+UI-SELL-002,UI-SELL,ui/sell.md,"Fish chips list only fish in stock, with kg left",P1,Functional,Manual,"R25-SELL, R1-STOCK",pilot,TD-1.,1. Open Sell.,"- Chips ""Mackerel · 20kg"" and ""Seer · 10kg"", in order of nearest expiry (Mackerel first, it keeps 1 day).
+- A fish written off or sold to 0 kg has no chip.",,,,,,
+UI-SELL-003,UI-SELL,ui/sell.md,Picking a fish fills the last selling price,P2,Functional,Manual + Unit: __tests__/logic.test.ts,R25-SELL,pilot,"TD-2 (Seer last sold at ₹1,200).","1. Tap the Seer chip.
+2. Tap the Mackerel chip.
+3. Buy a new fish (e.g. Prawn 5 kg at ₹380) and tap its chip on Sell.","- Seer: Price field shows 1200. Mackerel: 240.
+- Prawn (never sold): Price field is empty.
+- Any earlier ""✓ Saved…"" banner disappears when a chip is tapped.",,,,,,
+UI-SELL-004,UI-SELL,ui/sell.md,Weight chips set the weight,P1,Functional,Manual,R25-SELL,pilot,"TD-1. Seer selected, By weight mode.","1. Tap each weight chip in turn: ¼, ½, ¾, 1, 1½, 2, 3, 5 kg.
+2. Type 1.25 in Weight (kg).","- Each chip puts its value in Weight (kg): 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 5, and only that chip is highlighted.
+- After typing 1.25 no weight chip is highlighted.",,,,,,
+UI-SELL-005,UI-SELL,ui/sell.md,Sell by amount shows the kg it buys,P1,Functional,Manual + Unit: __tests__/pilot.test.ts,R25-SELL,pilot,TD-1. Seer selected.,"1. Tap ""By amount"".
+2. Type Amount 500 and Price 1000.
+3. Change Price to 333.","- Weight chips are hidden; Amount (₹) field replaces Weight (kg).
+- ""= 0.5 kg"" under the fields; To collect ₹500.
+- After price 333: ""= 1.502 kg""; To collect ₹500 (₹500.17 rounded to whole rupees).",,,,,,
+UI-SELL-006,UI-SELL,ui/sell.md,Comma as decimal separator is accepted,P3,Boundary,Manual,R25-SELL,pilot,TD-1. Phone keyboard that types a comma on the decimal pad.,"1. Pick Seer, type Weight ""1,5"" and Price ""1000"".","- To collect shows ₹1,500 (1,5 read as 1.5 kg).",,,,,,
+UI-SELL-007,UI-SELL,ui/sell.md,Cost hidden by default; colour price check only,P1,Functional,Manual,R25-COST,pilot,"Fresh install, then TD-1. Show cost never tapped. Target margin 25%.","1. Pick Seer, weight 1.
+2. Type price 800, then 1050, then 1200.","- Top right link reads ""👁 Show cost"". No Cost / kg, Break-even, margin or profit figures anywhere on the screen.
+- Price 800: red pill ""Below cost"". 1050: amber ""Low margin"" (17.9% < 25%). 1200: green ""Good price"" (28.16%).
+- No pill while the price is empty or 0.",,,,,,
+UI-SELL-008,UI-SELL,ui/sell.md,Show cost reveals cost chips and tapping a chip sets the price,P1,Functional,Manual,"R25-COST, R1-SELL",pilot,"TD-1. Target margin 25%. Seer selected, weight 1, price 1050.","1. Tap ""👁 Show cost"".
+2. Tap the ""Break-even"" chip.
+3. Tap the ""Price for 25%"" chip.","- Link changes to ""🙈 Hide cost"". Chips: Cost / kg ₹862.07, Break-even ₹862.07, Price for 25% ₹1149.43, and ""Tap a price to use it.""
+- With price 1050: Margin 17.9%, Profit ₹188.
+- After Break-even: Price field = 862.07, Profit ₹0, pill ""Low margin"".
+- After Price for 25%: Price = 1149.43, Margin 25%, pill ""Good price"".",,,,,,
+UI-SELL-009,UI-SELL,ui/sell.md,Show / hide cost choice is remembered after restart,P2,Functional,Manual,"R25-COST, R25-STORAGE",pilot,"TD-1, cost hidden.","1. Tap ""👁 Show cost"".
+2. Close and reopen the app.
+3. Tap ""🙈 Hide cost"", close and reopen.","- After step 2 the link reads ""🙈 Hide cost"" and cost chips show once a fish is picked.
+- After step 3 cost is hidden again.",,,,,,
+UI-SELL-010,UI-SELL,ui/sell.md,Cleaning charge chips and custom amount,P2,Functional,Manual,R25-SELL,pilot,"TD-1. Seer, weight 1, price 1000.","1. Tap the ₹30 cleaning chip.
+2. Type 45 in the field under the chips.
+3. Tap the ""—"" chip.","- Chips shown: —, ₹20, ₹30, ₹50, ₹100.
+- ₹30: To collect ₹1,030. Typed 45: ₹1,045, no chip highlighted. ""—"": field shows 0, ""—"" highlighted, To collect ₹1,000.",,,,,,
+UI-SELL-011,UI-SELL,ui/sell.md,"Payment is Cash or UPI only, Cash by default",P1,Functional,Manual + Unit: __tests__/pilot.test.ts,"R25-SELL, R25-NOCREDIT",pilot,TD-1.,"1. Pick Seer. Look at ""Paid by"".
+2. Tap UPI, weight 1, price 1000, Save sale.
+3. Look at ""Paid by"" again.","- Exactly two options: Cash and UPI. No Credit option anywhere on the screen.
+- Cash is selected at first.
+- Today's sales row ends with ""· UPI"".
+- After saving, Paid by is back to Cash.",,,,,,
+UI-SELL-012,UI-SELL,ui/sell.md,"Save a sale: banner, reset, stock and today's list update",P1,Functional,Manual,"R1-SELL, R25-SELL",pilot,TD-1.,"1. Pick Seer, tap 1 kg, price 1200, cleaning ₹30, Cash.
+2. Tap Save sale.
+3. Open Stock.","- Green banner: ""✓ Saved: Seer 1 kg · ₹1,230"".
+- Weight, amount and cleaning fields clear; Seer stays selected; price stays 1200; Paid by back to Cash.
+- Seer chip now reads ""Seer · 9kg"".
+- Today's sales top row: ""Seer · 1 kg @ ₹1200"" and ""₹1,230 (+₹30) · Cash"".
+- Stock shows Seer 9 kg.",,,,,,
+UI-SELL-013,UI-SELL,ui/sell.md,Save button disabled until the sale is complete,P1,Negative,Manual,R1-SELL,pilot,TD-1. Seer selected.,"1. Leave weight empty, price 1000.
+2. Weight 1, price empty.
+3. Weight 0, price 1000.
+4. Weight 1, price 0.","- Save sale is disabled (greyed, does nothing) in all four cases.
+- To collect is not shown when weight or price is 0 or empty.",,,,,,
+UI-SELL-014,UI-SELL,ui/sell.md,More than in stock: warning and Save disabled,P1,Negative,Manual + Unit: __tests__/logic.test.ts,R1-SELL,pilot,TD-1 (Seer 10 kg).,"1. Pick Seer, type weight 10.5, price 1000.
+2. Change weight to 10.","- Red text ""Only 10 kg in stock""; Save sale disabled; margin and profit chips hidden.
+- At 10 kg the warning goes away and Save is enabled; saving leaves Seer with no chip.",,,,,,
+UI-SELL-015,UI-SELL,ui/sell.md,"Today's sales: newest first, today only",P2,Functional,Manual,R25-SELL,pilot,"TD-2 recorded today; one sale recorded yesterday (set phone date back one day, sell, set it back to today).",1. Open Sell.,"- Today's sales lists only today's two sales, newest first (Mackerel above Seer).
+- Yesterday's sale is not listed.
+- With cost shown, each row adds ""· Profit ₹…"" (Seer ₹338, Mackerel ₹92).",,,,,,
+UI-SELL-016,UI-SELL,ui/sell.md,Undo a sale returns the fish to stock,P1,Functional,Manual,R1-SELL,pilot,TD-2.,"1. In Today's sales, tap Undo on the Mackerel row.
+2. In the dialog ""Undo this sale?"" / ""The fish goes back into stock."" tap Cancel.
+3. Tap Undo again and choose Undo.
+4. Open Stock and Accounts > Day.","- Cancel keeps the sale.
+- Undo removes the row; Mackerel chip shows 20kg again; Stock Mackerel 20 kg.
+- Accounts: UPI ₹0, fish sales ₹1,200.",,,,,,
+UI-SELL-017,UI-SELL,ui/sell.md,Price check follows the target margin setting,P2,Functional,Manual,R25-COST,pilot,"TD-1. Seer, weight 1, price 1050.","1. Accounts > Settings: Target margin % = 15. Back to Sell and repeat the entry.
+2. Set Target margin % = 25 and repeat.","- At 15%: pill ""Good price"" (17.9% ≥ 15%); Price for 15% chip ₹1014.2.
+- At 25%: pill ""Low margin"".",,,,,,
+UI-SELL-018,UI-SELL,ui/sell.md,Expired stock is still offered and sold first,P2,Functional,Manual,"R1-SELL, R1-STOCK",pilot,"Buy Mackerel 5 kg at ₹180 dated 3 days ago (keeps 1 day), and Mackerel 5 kg at ₹200 today.","1. Open Sell, pick Mackerel, show cost, weight 1.","- Chip ""Mackerel · 10kg"" (expired kg included).
+- Cost / kg ₹180: the expired batch is used first.",Matches FIFO as coded. Open question O-02: should expired fish be sellable without a warning? See known-issues.,,,,,
+UI-SELL-019,UI-SELL,ui/sell.md,Sell screen in Tamil,P2,Localisation,Manual,R25-TAMIL,pilot,TD-1. Accounts > Settings > Language = தமிழ்.,"1. Open Sell, pick Seer, record a 1 kg sale.","- All labels, pills, banner and buttons in Tamil (fallback to English only where the dictionary has no entry).
+- Fish chips read ""வஞ்சிரம் · Seer · 10கிலோ""-style: Tamil name, then the stored English name.
+- Text is not cut off in chips or buttons on a 360 dp wide phone.",,,,,,
+UI-NAV-001,UI-NAV,ui/shell-navigation.md,App opens on the Sell tab,P1,Functional,Manual,R25-SELL,pilot,App installed. Any data set.,"1. Close the app fully (swipe it away from recent apps).
+2. Open Profitsh from the launcher.","- Header shows ""Profitsh"" and ""Buy · sell · profit"".
+- Sell tab is selected (brand colour, bold label) and the ""Record a sale"" card is shown.
+- Bottom bar shows four tabs in this order: 🐟 Sell, 🧊 Stock, ⚓ Buy, 📈 Accounts.",,,,,,
+UI-NAV-002,UI-NAV,ui/shell-navigation.md,Each tab opens its screen,P1,Functional,Manual,"R1-STOCK, R1-BUY, R25-ACCOUNTS",pilot,TD-1.,"1. Tap Stock.
+2. Tap Buy.
+3. Tap Accounts.
+4. Tap Sell.","- Stock shows ""In cold room"" and ""Stock value (at cost)"" chips.
+- Buy shows the ""Harbor purchase"" card.
+- Accounts shows the Day / Week switch and the ""Net profit"" card.
+- Sell shows ""Record a sale"". Only the tapped tab is highlighted each time.",,,,,,
+UI-NAV-003,UI-NAV,ui/shell-navigation.md,Typed values on a screen are cleared when leaving the tab,P3,UI,Manual,R25-SELL,pilot,TD-1.,"1. On Sell, pick Seer and type weight 2 (do not save).
+2. Tap Stock, then tap Sell again.","- No fish is selected and the weight field is empty (screen state is not kept between tabs).
+- Stock still shows Seer 10 kg: nothing was sold.","Documents current behaviour so a future ""keep draft"" change is a conscious one.",,,,,
+UI-NAV-004,UI-NAV,ui/shell-navigation.md,Save failure shows a red banner,P2,Negative,Manual,R25-STORAGE,pilot,"TD-1. Phone storage nearly full (fill it until less than ~1 MB is free), or a debug build where writes can be made to fail.",1. Record a sale on Sell.,"- A red banner under the header says ""Could not save to the phone. Free up space and try again.""
+- The sale still shows in ""Today's sales"" for this session.
+- After freeing space and recording another sale, the banner goes away (next good save clears it).",,,,,,
+UI-NAV-005,UI-NAV,ui/shell-navigation.md,Unreadable saved books show the load-error banner and block changes,P1,Reliability,Manual,"R25-STORAGE, RV-F1",pilot,"TD-1 saved. Debuggable build. Corrupt `files/profitsh-data/core.json` with `adb shell run-as com.profitsh.fishledger` (write `{bad` into it), or delete `core.json` but leave a `log-YYYY-MM.json`.","1. Open the app.
+2. Go to Sell and try to record a sale.
+3. Close and reopen the app.","- Red banner: ""Saved books could not be read. Nothing will be changed. Restore from a backup in Accounts.""
+- Screens open with empty books. The damaged files on the phone are not changed (compare file size and content before and after with `run-as ... ls -l` / `cat`).
+- After reopening, the same banner shows again.",The banner text is fixed English and does not follow the Tamil setting (see known-issues O-01).,,,,,
+UI-NAV-006,UI-NAV,ui/shell-navigation.md,Load-error banner text in Tamil mode,P3,Localisation,Manual,R25-TAMIL,pilot,"Same as UI-NAV-005, with language set to தமிழ் before the files were damaged.",1. Open the app.,- Banner text is in Tamil like the rest of the app.,Fails today: the text is hard-coded English in `App.tsx` (known-issues O-01).,,,,,
+UI-NAV-007,UI-NAV,ui/shell-navigation.md,Tab bar and header fit the screen on gesture and button navigation phones,P2,Compatibility,Manual,RV-F6,pilot,"One phone with gesture navigation and one with 3-button navigation (Android 15/16 edge-to-edge), one with a notch or punch-hole camera.","1. Open each tab and scroll to the bottom.
+2. Open the keyboard on Buy (tap Fish name) and on Accounts (tap Amount).","- Header text is not under the status bar or camera cut-out.
+- Tab bar is fully tappable and not hidden behind the system navigation bar.
+- The focused field stays visible above the keyboard; the last button on the screen can be reached by scrolling.",,,,,,
+UI-STK-001,UI-STK,ui/stock.md,Empty cold room,P2,UI,Manual,R1-STOCK,pilot,TD-0.,1. Open Stock.,"- Chips: In cold room 0.0 kg, Stock value (at cost) ₹0.
+- Message ""No stock yet. Record your harbor purchase in the Buy tab.""
+- No Sell first card, no backup reminder (no data yet).",,,,,,
+UI-STK-002,UI-STK,ui/stock.md,"Totals, fish cards and batch lines after a purchase",P1,Functional,Manual,"R1-STOCK, R1-BUY",pilot,TD-1 entered today (18 Dec in these examples).,1. Open Stock.,"- In cold room 30.0 kg; Stock value (at cost) ₹12,500.
+- Cards in order of nearest expiry: Mackerel 20 kg, then Seer 10 kg.
+- Seer card: Avg cost / kg ₹862.07, Worth ₹8,621; batch line ""10 kg of 10 · bought 18 Dec"", ""Cost ₹862.07/kg · use by 20 Dec"", green pill ""2 days left"".
+- Mackerel: Avg cost / kg ₹193.97, Worth ₹3,879; ""use by 19 Dec""; amber pill ""1 day left"".",,,,,,
+UI-STK-003,UI-STK,ui/stock.md,Freshness pills change day by day,P1,Functional,Manual + Unit: __tests__/logic.test.ts,R1-STOCK,pilot,"TD-1 entered today. Ability to move the phone date forward (Settings > System > Date & time, automatic off).","1. Day 0: open Stock.
+2. Move date +1 day, return to the app (wait up to one minute or switch tabs).
+3. Move date +2 days. 4. Move date +3 days.","- Day 0: Seer ""2 days left"" (green), Mackerel ""1 day left"" (amber).
+- Day 1: Seer ""1 day left"" (amber), Mackerel ""Sell today"" (red).
+- Day 2: Seer ""Sell today"", Mackerel ""Expired 1d ago"" (red).
+- Day 3: Seer ""Expired 1d ago"", Mackerel ""Expired 2d ago"".
+- Write off button is red (danger) for ""Sell today"" and expired lines, plain otherwise.","The screen re-reads the clock every minute (`useNow`), so a day change while the app is open shows within a minute.",,,,,
+UI-STK-004,UI-STK,ui/stock.md,Sell first card lists urgent batches,P1,Functional,Manual,R1-STOCK,pilot,TD-1 entered today.,"1. Open Stock on day 0, then on day 1 (date moved +1).","- Day 0: amber card ""⚠ Sell first"" with one line ""Mackerel · 20 kg · 1 day left"". Seer (2 days) not listed.
+- Day 1: two lines, Seer ""1 day left"" and Mackerel ""Sell today"".
+- When every batch has 2+ days left the card is not shown.",,,,,,
+UI-STK-005,UI-STK,ui/stock.md,Write off part of a batch,P1,Functional,Manual,R25-WRITEOFF,pilot,"TD-1, day 0.","1. On the Seer batch tap Write off.
+2. Check the form, change Quantity (kg) to 1.5, tap reason ""Given free"".
+3. Tap ""Write off 1.5 kg"".
+4. Open Accounts > Day.","- Form opens with Quantity = 10 (all that's left), reason ""Spoiled"" selected, button ""Write off 10 kg""; the Write off button now reads Cancel.
+- After confirming: form closes; Seer shows 8.5 kg; In cold room 28.5 kg.
+- Accounts: Wastage loss ₹1,293 (1.5 × ₹862.07), red; Seer card ""− Waste 1.5"".",,,,,,
+UI-STK-006,UI-STK,ui/stock.md,"Write-off defaults to ""Expired"" for an expired batch",P2,Functional,Manual,R25-WRITEOFF,pilot,"TD-1, date moved +2 days (Mackerel expired).",1. Tap Write off on the Mackerel batch.,"- Reason ""Expired"" is pre-selected. Quantity = 20.
+- Reasons available: Spoiled, Expired, Unsold / thrown, Given free, Other.",,,,,,
+UI-STK-007,UI-STK,ui/stock.md,Write-off quantity is capped at what is left,P1,Boundary,Manual + Unit: __tests__/logic.test.ts,R25-WRITEOFF,pilot,TD-1.,"1. Write off on Seer; type Quantity 25.
+2. Confirm.","- Button reads ""Write off 10 kg"" while 25 is typed.
+- Confirm writes off 10 kg only. Seer card disappears; wastage ₹8,621.",,,,,,
+UI-STK-008,UI-STK,ui/stock.md,Write-off with zero or empty quantity is blocked,P2,Negative,Manual,R25-WRITEOFF,pilot,TD-1.,"1. Write off on Seer, clear Quantity.
+2. Type 0.
+3. Tap Cancel.","- Confirm button is disabled for empty and 0.
+- Cancel closes the form with no change. Only one batch form is open at a time (opening another batch closes the first).",,,,,,
+UI-STK-009,UI-STK,ui/stock.md,Weekly backup reminder and Back up now,P1,Functional,Manual + Unit: __tests__/pilot.test.ts,R25-BACKUP,pilot,"TD-1, never backed up (Accounts shows ""Last backup: never"").","1. Open Stock.
+2. Tap ""Back up now"" on the banner and share to WhatsApp ""Message yourself"" or Google Drive.
+3. Return to Stock.","- Amber banner ""No backup in the last 7 days. If this phone is lost, the books are lost too."" with action ""Back up now"".
+- Share sheet opens with a file named ""Profitsh-backup-YYYY-MM-DD.json"" (today's date).
+- After sharing the banner is gone; Accounts shows ""Last backup: <today>"".
+- Move phone date forward 8 days: banner comes back.",,,,,,
+UI-STK-010,UI-STK,ui/stock.md,Back up now when the share sheet is closed without sharing,P2,Negative,Manual,R25-BACKUP,pilot,"TD-1, never backed up.","1. Tap ""Back up now"", then press Back to close the share sheet without choosing an app.
+2. Look at the banner and at Accounts > Backup.","- Banner stays and Last backup stays ""never"", because no file left the phone.","Likely fails today: Android resolves the share call when the sheet closes, so the app records a backup that never happened. Observation O-03.",,,,,
+UI-STK-011,UI-STK,ui/stock.md,Stock screen in Tamil,P2,Localisation,Manual,R25-TAMIL,pilot,"TD-1, language தமிழ்.","1. Open Stock, open a write-off form.","- Chips, pills (""…நாள்…""), batch lines, reasons and buttons in Tamil; fish names ""வஞ்சிரம் · Seer"", ""அயிலை · Mackerel"".
+- Nothing is cut off.",,,,,,
+FN-MONEY-001,FN-MONEY,functional/expenses-money.md,Add an expense,P1,Functional,Unit: __tests__/pilot.test.ts,R25-ACCOUNTS,pilot,TD-0.,"1. `addExpense` {category 'ice', amount 199.999, note ""  morning ice ""}.
+2. `addExpense` {category 'rent', amount 500, note ""   ""}.","- First: amount 200 (2 decimals), note ""morning ice"". Second: no note field.
+- Categories available: ice, covers, wages, rent, power, other.",,,,,,
+FN-MONEY-002,FN-MONEY,functional/expenses-money.md,Expense amount must be above zero,P1,Negative,Unit: __tests__/pilot.test.ts,R25-ACCOUNTS,pilot,TD-0.,"1. `addExpense` with amount 0, -5, NaN.","- Error ""Enter the amount""; state unchanged.",,,,,,
+FN-MONEY-003,FN-MONEY,functional/expenses-money.md,Delete an expense,P2,Functional,Manual,R25-ACCOUNTS,pilot,Two expenses.,1. `deleteExpense` with the first id; then with an unknown id.,"- First removed, second kept. Unknown id: list unchanged.",,,,,,
+FN-MONEY-004,FN-MONEY,functional/expenses-money.md,"Indian digit grouping, whole rupees",P1,Functional,Unit: __tests__/pilot.test.ts,R25-ACCOUNTS,pilot,None.,"1. `fmtMoney` of 0, 999, 1000, 12500.1, 100000, 1234567, 259.5, -1500.5; and 1680 with currency ""Rs"".","- ₹0, ₹999, ₹1,000, ₹12,500, ₹1,00,000, ₹12,34,567, ₹260, -₹1,501; Rs1,680.
+- Same output on any phone language (does not use the phone's number format).",,,,,,
+FN-I18N-001,FN-I18N,functional/language.md,Tamil has every English key,P1,Localisation,Unit: __tests__/pilot.test.ts,R25-TAMIL,pilot,None.,1. `missingKeys('ta')`.,- Empty list. Any new English text added without Tamil fails the unit test.,,,,,,
+FN-I18N-002,FN-I18N,functional/language.md,Placeholders are filled; unknown ones are left as written,P2,Functional,Unit: __tests__/pilot.test.ts,R25-TAMIL,pilot,None.,"1. `translate('en', 'onlyInStock', {qty: 9})`; `translate('ta', 'onlyInStock', {qty: 9})`; `translate('en', 'onlyInStock', {})`.","- ""Only 9 kg in stock""; Tamil text with 9; ""Only {qty} kg in stock"" when the value is missing.",,,,,,
+FN-I18N-003,FN-I18N,functional/language.md,Fish labels in Tamil mode,P2,Localisation,Manual,R25-TAMIL,pilot,None.,"1. `fishLabel('Seer','ta')`, `('seer','ta')`, `('Kingfish','ta')`, `('Seer','en')`.","- ""வஞ்சிரம் · Seer""; ""வஞ்சிரம் · seer""; ""Kingfish""; ""Seer"".",,,,,,
+FN-I18N-004,FN-I18N,functional/language.md,Tamil wording is everyday spoken Tamil,P2,Localisation,Manual,R25-TAMIL,pilot,Tamil mode. Reviewer: native Tamil speaker from the pilot market.,"1. Walk every screen, dialog and banner (Sell, Stock, Buy, Accounts, write-off, restore dialog, backup reminder).
+2. Note any word that reads formal or bookish (for example கழித்துவிடு, திரும்பப் பெறு, கல்லாவில் இருக்க வேண்டியது).","- Text reads like spoken shop Tamil, consistent with the sample-shop strings (சாம்பிள் கடை style) and the pitch deck fixes (அடக்கம் for cost).",Open item from 17 Dec: the main dictionary is still the formal first draft.,,,,,
+FN-I18N-005,FN-I18N,functional/language.md,Dates follow the phone's language,P3,Localisation,Manual,R25-TAMIL,pilot,"App in Tamil. Phone language English, then Tamil.",1. Look at dates on Stock and Accounts in each phone language.,- Desired: month names match the app language.,"`fmtDate` uses the phone's locale, so with the phone in English the Tamil app shows ""18 Dec"" (observation O-08).",,,,,
+FN-BUY-001,FN-BUY,functional/purchase-landed-cost.md,Trip costs are shared by purchase value,P1,Functional,Unit: __tests__/logic.test.ts,R1-BUY,pilot,Lines Seer 10 kg × ₹800 and Mackerel 20 kg × ₹180; trip costs ₹900.,"1. Call `landedCosts(lines, 900)`.","- Seer gets ₹900 × 8000 / 11600 = ₹620.69 → ₹862.07/kg; Mackerel ₹279.31 → ₹193.97/kg.
+- Landed value adds back to purchase value + trip costs (₹12,500, within rounding of 0.1).",,,,,,
+FN-BUY-002,FN-BUY,functional/purchase-landed-cost.md,No prices: trip costs shared by weight,P3,Boundary,Manual,R1-BUY,pilot,Lines A 10 kg × ₹0 and B 30 kg × ₹0; trip costs ₹400.,1. Call `landedCosts`.,"- A ₹10/kg, B ₹10/kg (₹100 and ₹300 by weight).","The Buy screen never sends a ₹0 line (it is not a valid line), so this guards the function only.",,,,,
+FN-BUY-003,FN-BUY,functional/purchase-landed-cost.md,A zero-kg line keeps its raw price,P3,Boundary,Manual,R1-BUY,pilot,"Lines A 0 kg × ₹500, B 10 kg × ₹100, trip costs ₹200.",1. Call `landedCosts`.,- A stays ₹500 (no divide by zero); B ₹120.,,,,,,
+FN-BUY-004,FN-BUY,functional/purchase-landed-cost.md,addPurchase creates one trip and one batch per line,P1,Functional,Unit: __tests__/logic.test.ts,R1-BUY,pilot,TD-0 state; purchase dated today 06:00 with TD-1 lines.,1. Call `addPurchase`.,"- One trip {harbor ""Kasimedu"", extraCost 900}; two batches sharing its tripId with unique ids.
+- Each batch: qty, rawCostPerKg as entered; costPerKg = landed; purchasedAt = given date.
+- expiresAt = local midnight of the purchase day + shelf-life days (Seer 20 Dec 00:00, Mackerel 19 Dec 00:00 for an 18 Dec buy).
+- Input state is not changed (new object returned).",,,,,,
+FN-BUY-005,FN-BUY,functional/purchase-landed-cost.md,Shelf life defaults are remembered per fish,P2,Functional,Manual,R25-BUY,pilot,Settings with no default shelf life.,1. `addPurchase` with Seer keeps 3 days.,- `settings.defaultShelfLife.Seer` = 3. A later purchase with 2 days overwrites it with 2.,,,,,,
+FN-BUY-006,FN-BUY,functional/purchase-landed-cost.md,Fish name tidy-up,P2,Boundary,Manual,R25-BUY,pilot,None.,"1. `normName(""  red   snapper "")`, `normName(""seer"")`, `normName(""SEER"")`, `normName(""இறால்"")`.","- ""Red snapper"", ""Seer"", ""SEER"", ""இறால்"" (non-Latin text unchanged).","""SEER"" ≠ ""Seer"" makes two fish (observation O-04).",,,,,
+FN-BUY-007,FN-BUY,functional/purchase-landed-cost.md,"Fish choice list: shop's own fish first, then the common list",P2,Functional,Manual,R25-BUY,pilot,"State with batches of ""Kingfish"" and ""Seer"".",1. Open Buy (uses `knownVarieties` + `SEED_FISH`).,"- Chips start with Kingfish, Seer (sorted), then the other 13 common fish; Seer is not listed twice, even if typed ""seer"".",,,,,,
+FN-BUY-008,FN-BUY,functional/purchase-landed-cost.md,Common fish shelf-life seeds,P3,Functional,Manual,R25-BUY,pilot,None.,"1. `seedShelfLife` for each `SEED_FISH` entry and for ""seer"" (lower case) and ""Kingfish"".","- 2 days: Seer, Red snapper, Trevally, Pomfret, Squid, Sea bass, Barracuda, Indian salmon. 1 day: Anchovy, Sardine, Mackerel, Prawn, Crab, Silver whiting.
+- ""seer"" → 2 (case-insensitive); ""Kingfish"" → undefined.",,,,,,
+FN-RPT-001,FN-RPT,functional/reports.md,Net profit formula,P1,Functional,Unit: __tests__/pilot.test.ts,"R1-REPORT, R25-ACCOUNTS",pilot,TD-2.,"1. `periodReport(state, dayRange(now).start, dayRange(now).end)`.","- revenue 1680, cleaningIncome 30, cogs 1250.01, grossProfit 429.99, wasteCost 0, expenses 200.
+- netProfit = revenue + cleaning − cogs − waste − expenses = 259.99.
+- marginPct = netProfit / (revenue + cleaning) = 15.2.",,,,,,
+FN-RPT-002,FN-RPT,functional/reports.md,Trip costs are not counted twice,P1,Functional,Manual,"R1-REPORT, R1-BUY",pilot,TD-2 (trip costs ₹900 inside landed cost).,1. Run the day report.,- tripCosts = 900 is reported as a memo only; netProfit stays 259.99 (trip costs reach profit only through the cost of fish sold or written off).,,,,,,
+FN-RPT-003,FN-RPT,functional/reports.md,Money in by mode and cash in drawer,P1,Functional,Unit: __tests__/pilot.test.ts,R25-ACCOUNTS,pilot,TD-2.,1. Run the day report.,"- cashSales 1230 (includes the ₹30 cleaning on the cash sale), upiSales 480.
+- cashInHand = cashSales − all expenses = 1030.",,,,,,
+FN-RPT-004,FN-RPT,functional/reports.md,"Stock movement per fish (opening, bought, sold, waste, closing)",P1,Functional,Unit: __tests__/logic.test.ts,R1-REPORT,pilot,"Week 1: buy Seer 10 kg, sell 6 kg, write off 1 kg. Week 2: buy 5 kg, sell 4 kg.",1. Report week 2.,"- Seer: opening 3, purchased 5, sold 4, wasted 0, closing 4. opening + purchased − sold − wasted = closing.",,,,,,
+FN-RPT-005,FN-RPT,functional/reports.md,Week runs Monday 00:00 to next Monday 00:00,P1,Boundary,Unit: __tests__/logic.test.ts,R1-REPORT,pilot,Sales on Sunday 23:59 and on the following Monday 00:00.,"1. `weekRange(now, 0)` for a Wednesday; `weekRange` with offset -1.
+2. Report the week containing the Sunday.","- Start is the Monday before at 00:00 local; end is 7 days later.
+- Sunday 23:59 sale is in the week; Monday 00:00 sale is in the next week.
+- On a Sunday, the current week is the one that started the Monday before (not tomorrow).",,,,,,
+FN-RPT-006,FN-RPT,functional/reports.md,Day range is local midnight to midnight,P2,Boundary,Manual,R25-ACCOUNTS,pilot,Sales at 23:59 yesterday and 00:00 today.,"1. `dayRange(now, 0)` and `dayRange(now, -1)`.","- Today's report has only the 00:00 sale; yesterday's only the 23:59 sale.
+- On a daylight-saving change day the range is 23 or 25 hours and still ends at the next local midnight.",,,,,,
+FN-RPT-007,FN-RPT,functional/reports.md,"Per-fish margin, averages and fish shown",P2,Functional,Manual,R1-REPORT,pilot,TD-2; plus a fish bought and fully sold last week with no activity this week.,1. Run today's report.,"- Seer avgPrice 1200, avgCost 862.07, profit 337.93, marginPct 28.16 (gross, before expenses).
+- A fish with no opening, purchase, sale, waste or closing in the period is not listed.
+- Profit per fish subtracts its wastage cost.",,,,,,
+FN-RPT-008,FN-RPT,functional/reports.md,Wastage counts in the period it was written off,P2,Functional,Manual,"R1-REPORT, R25-WRITEOFF",pilot,Buy Mackerel on Monday; write off 5 kg on Wednesday.,1. Report Monday and Wednesday.,- Wastage ₹(5 × landed cost) only on Wednesday; Monday shows none.,,,,,,
+FN-RPT-009,FN-RPT,functional/reports.md,Empty period,P3,Boundary,Manual,R1-REPORT,pilot,TD-0.,1. Run day and week reports.,"- All figures 0, marginPct 0 (no divide by zero), varieties empty.",,,,,,
+FN-SALE-001,FN-SALE,functional/sale-fifo-pricing.md,"Oldest expiry is sold first, across batches",P1,Functional,Unit: __tests__/logic.test.ts,R1-SELL,pilot,Mackerel batch A 5 kg at ₹180 expiring tomorrow; batch B 10 kg at ₹200 expiring in 2 days.,1. `addSale` Mackerel 7 kg at ₹250.,"- Allocations: A 5 kg @ ₹180, B 2 kg @ ₹200. Cost of sale ₹1,300.
+- Remaining A 0 kg, B 8 kg.",,,,,,
+FN-SALE-002,FN-SALE,functional/sale-fifo-pricing.md,Same expiry: earlier purchase first,P2,Functional,Manual,R1-SELL,pilot,"Two Seer batches with the same expiresAt, bought at 06:00 (₹800) and 09:00 (₹850).",1. Sell 1 kg.,- Allocation from the 06:00 batch (₹800).,,,,,,
+FN-SALE-003,FN-SALE,functional/sale-fifo-pricing.md,Not enough stock is refused with a message,P1,Negative,Unit: __tests__/logic.test.ts,R1-SELL,pilot,TD-2 (Seer 9 kg left).,"1. `addSale` Seer 20 kg at ₹1,000.","- Error ""Only 9 kg of Seer in stock""; state returned unchanged; no sale added.",,,,,,
+FN-SALE-004,FN-SALE,functional/sale-fifo-pricing.md,Weight and price must be above zero,P1,Negative,Unit: __tests__/pilot.test.ts,R1-SELL,pilot,TD-1.,1. `addSale` with qty 0; qty -1; qty NaN; then price 0.,"- ""Enter the weight sold"" for the qty cases; ""Enter the price"" for price 0. No sale added.",,,,,,
+FN-SALE-005,FN-SALE,functional/sale-fifo-pricing.md,Only Cash or UPI is stored; anything else becomes Cash,P1,Functional,Unit: __tests__/pilot.test.ts,R25-NOCREDIT,pilot,TD-1.,"1. `addSale` with payment 'upi', with no payment, and with payment 'credit' (forced through the type).","- 'upi' stays UPI; missing and 'credit' are stored as 'cash'.
+- `payModeOf` returns 'cash' for an old sale with no payment field.",,,,,,
+FN-SALE-006,FN-SALE,functional/sale-fifo-pricing.md,Cleaning charge is stored only when above zero,P2,Functional,Unit: __tests__/pilot.test.ts,R25-SELL,pilot,TD-1.,1. Sell with cleaning 30.456; with cleaning 0; with cleaning -10.,"- 30.456 stored as 30.46; 0 and -10 leave no cleaning field.
+- `saleTotal` = qty × price + cleaning (Seer 1 kg × ₹1,200 + ₹30 = ₹1,230).",,,,,,
+FN-SALE-007,FN-SALE,functional/sale-fifo-pricing.md,Kg for an amount,P2,Boundary,Unit: __tests__/pilot.test.ts,R25-SELL,pilot,None.,"1. `kgForAmount(500, 1000)`, `(500, 333)`, `(0, 1000)`, `(500, 0)`, `(-100, 200)`.",- 0.5; 1.502 (3 decimals); 0; 0; 0.,,,,,,
+FN-SALE-008,FN-SALE,functional/sale-fifo-pricing.md,Margin and price for target margin,P1,Functional,Unit: __tests__/logic.test.ts,"R1-SELL, R25-COST",pilot,Cost ₹862.07/kg.,"1. `marginPct(1050, 862.07)`, `marginPct(1200, 862.07)`, `marginPct(0, 862.07)`.
+2. `priceForMargin(862.07, 25)`, `(862.07, 0)`, `(862.07, 100)`.","- 17.9; 28.16; 0 (no divide by zero).
+- 1149.43; 862.07; 0 (100% or more has no price).",,,,,,
+FN-SALE-009,FN-SALE,functional/sale-fifo-pricing.md,Undo a sale puts stock back,P1,Functional,Unit: __tests__/logic.test.ts,R1-SELL,pilot,TD-2.,1. `deleteSale` on the Mackerel sale.,- Sale removed; `remaining` of the Mackerel batch is 20 kg again; other sales unchanged.,,,,,,
+FN-SALE-010,FN-SALE,functional/sale-fifo-pricing.md,Last selling price is the latest sale by date,P2,Functional,Manual,R25-SELL,pilot,"Seer sold at ₹1,100 yesterday and ₹1,200 today; a restored backup adds a ₹1,000 sale dated last week at the end of the list.","1. `lastSellingPrice(state, 'Seer')`; and for a fish never sold.","- 1200 (latest date, not list order); null for a fish never sold.",,,,,,
+FN-SALE-011,FN-SALE,functional/sale-fifo-pricing.md,Floating-point weights don't leave stray stock,P2,Boundary,Manual,R1-SELL,pilot,Seer batch 1 kg.,1. Sell 0.1 kg ten times (or 0.25 + 0.25 + 0.5).,"- Every sale is accepted; `remaining` ends at exactly 0 and Seer leaves the stock list (no 0.000001 kg left, no ""Only 0 kg"" refusal on the last sale).",,,,,,
+FN-STK-001,FN-STK,functional/stock-freshness-writeoff.md,"Remaining = bought − sold − written off, never below 0",P1,Functional,Unit: __tests__/logic.test.ts,R1-STOCK,pilot,Seer batch 10 kg; sales allocating 3 kg and 1.5 kg from it; a write-off of 2 kg.,"1. `remaining(batch, state)`.
+2. Add a bad record allocating 10 kg more (as a restored file could) and call again.","- 3.5 kg. With the bad record: 0, not negative.",,,,,,
+FN-STK-002,FN-STK,functional/stock-freshness-writeoff.md,Stock rows group batches by fish and sort by nearest expiry,P1,Functional,Manual + Unit: __tests__/logic.test.ts,R1-STOCK,pilot,TD-2 plus a second Seer batch 5 kg at ₹900 bought today keeping 3 days.,1. `stockRows(state)`.,"- Mackerel row first (expires tomorrow): 18 kg, value ₹3,491.46, avg ₹193.97.
+- Seer row: 14 kg, value 9 × 862.07 + 5 × 900 = ₹12,258.63, avg ₹875.62; batches sorted by expiry (₹862.07 batch first).
+- Batches with 0 kg left are left out; a fish with nothing left has no row.",,,,,,
+FN-STK-003,FN-STK,functional/stock-freshness-writeoff.md,Days left and freshness bands,P1,Functional,Unit: __tests__/logic.test.ts,R1-STOCK,pilot,Batch expiring at 20 Dec 00:00.,"1. `daysLeft` / `freshness` at 17 Dec 23:59, 18 Dec 10:00, 19 Dec 00:01, 20 Dec 18:00, 21 Dec 08:00.","- 3 'ok'; 2 'ok'; 1 'soon'; 0 'today'; -1 'expired'.
+- Only calendar days count, not hours.",,,,,,
+FN-STK-004,FN-STK,functional/stock-freshness-writeoff.md,Freshness across a clock change,P3,Boundary,Manual,R1-STOCK,pilot,"Phone time zone set to one with daylight saving (for example Europe/London); batch bought the day before the clock change, keeps 2 days.",1. Check days left on each day across the change.,"- Counts down 2, 1, 0 with no skipped or repeated day.",India has no daylight saving; this protects shops abroad and phones set to another zone.,,,,,
+FN-STK-005,FN-STK,functional/stock-freshness-writeoff.md,Write-off is capped at remaining and keeps the batch cost,P1,Functional,Unit: __tests__/logic.test.ts,R25-WRITEOFF,pilot,TD-2 (Seer batch 9 kg left at ₹862.07).,"1. `addWaste` 12 kg, reason 'spoiled'.","- One waste record: qty 9, costPerKg 862.07, variety Seer, reason 'spoiled'. Remaining 0.",,,,,,
+FN-STK-006,FN-STK,functional/stock-freshness-writeoff.md,"Write-off refused for 0 kg, unknown batch or empty batch",P2,Negative,Manual,R25-WRITEOFF,pilot,"TD-1, plus a batch already at 0 kg.",1. `addWaste` qty 0; qty -1; batchId 'nope'; the empty batch with qty 1.,"- Each returns the same state object (no change, no record).",,,,,,
+FN-STK-007,FN-STK,functional/stock-freshness-writeoff.md,Write-off reasons stored as keys,P3,Functional,Manual,R25-WRITEOFF,pilot,Stock screen.,1. Write off with each reason.,"- Stored reason is one of 'spoiled', 'expired', 'unsold', 'free', 'other' (language-independent), so reports and the cloud copy read the same in English and Tamil.",,,,,,
+DATA-BKP-001,DATA-BKP,data/backup-restore.md,Backup file name and content,P1,Functional,Manual + Unit: __tests__/pilot.test.ts,R25-BACKUP,pilot,"TD-2. Back up now, save to Drive; open the file on a computer.",1. Read the file name and JSON.,"- Name `Profitsh-backup-2026-12-18.json` (the phone's local date).
+- JSON `{""app"":""profitsh"",""version"":2,""exportedAt"":<ms>,""state"":{…}}` with all trips, batches, sales, wastes, expenses and settings.
+- Valid UTF-8; Tamil text (if any notes) readable.",,,,,,
+DATA-BKP-002,DATA-BKP,data/backup-restore.md,Backup then restore on another phone gives identical books,P1,Data integrity,Manual,R25-BACKUP,pilot,Phone A with 2+ weeks of books. Phone B with the app freshly installed.,"1. A: Back up now, send to WhatsApp.
+2. B: download the file, Accounts > Restore from file, Replace.
+3. Compare Stock, Accounts Day and Week for 3 dates on both phones.","- Every figure matches, including settings (language, currency, target margin, show cost).",,,,,,
+DATA-BKP-003,DATA-BKP,data/backup-restore.md,Parse accepts a v2 backup and a bare v1 state,P1,Functional,Unit: __tests__/pilot.test.ts,R25-BACKUP,pilot,None.,"1. `parseBackup(makeBackup(state, t))`.
+2. `parseBackup('{""batches"":[],""sales"":[]}')`.","- 1: state equal to the original; summary {exportedAt t, sales, batches counts}.
+- 2: accepted, exportedAt 0, counts 0.",,,,,,
+DATA-BKP-004,DATA-BKP,data/backup-restore.md,Parse rejects junk,P1,Negative,Unit: __tests__/pilot.test.ts,R25-BACKUP,pilot,None.,"1. `parseBackup` of: ""not json"", ""null"", ""[]"", '{""hello"":1}', '{""app"":""profitsh"",""state"":{""sales"":[]}}' (no batches).",- Each: `{error: 'This file is not a Profitsh backup.'}`.,,,,,,
+DATA-BKP-005,DATA-BKP,data/backup-restore.md,Parse rejects a structurally damaged backup,P1,Negative,Manual,"R25-BACKUP, RV-F2",pilot,"TD-BAD; also variants with a batch missing `qty`, a sale with `allocations: ""x""`, a sale with qty as a string.","1. `parseBackup` of each, then `stockRows` and `weekReport` on any state it returns.","- Each file is rejected with an error, or repaired so `stockRows` and `weekReport` don't throw.","Known issue RV-F2: TD-BAD is accepted and `stockRows` throws ""sale.allocations is not iterable"". Add a unit test here when fixed.",,,,,
+DATA-BKP-006,DATA-BKP,data/backup-restore.md,Backup reminder timing,P2,Boundary,Unit: __tests__/pilot.test.ts,R25-BACKUP,pilot,None.,"1. `backupDue` for: empty shop, never backed up; shop with data never backed up; last backup 6 days 23 h ago; exactly 7 days ago; 7 days + 1 ms ago.",- false; true; false; false; true.,,,,,,
+DATA-BKP-007,DATA-BKP,data/backup-restore.md,"Restore replaces, never merges",P1,Data integrity,Manual,R25-BACKUP,pilot,Phone with TD-2. Backup file from a different shop with other fish.,"1. Restore the other shop's file, Replace.","- Only the file's books remain; nothing from TD-2 is left (no mixed stock). Dialog warned ""Everything now on this phone will be replaced.""",,,,,,
+DATA-BKP-008,DATA-BKP,data/backup-restore.md,Restore an old credit-era backup,P2,Regression,Manual,"R25-BACKUP, R25-NOCREDIT",pilot,Backup made on the v1.1 credit test build with credit sales.,1. Restore it.,- Accepted; credit sales appear as Cash; no credit screens or figures anywhere.,,,,,,
+DATA-BKP-009,DATA-BKP,data/backup-restore.md,Sharing not available,P3,Negative,Manual,R25-BACKUP,pilot,Device or emulator with no app that can receive files (or web build).,1. Tap Back up now.,"- Alert ""Sharing is not available on this phone.""; Last backup unchanged.",,,,,,
+DATA-BKP-010,DATA-BKP,data/backup-restore.md,Large backup,P2,Performance,Manual,"R25-BACKUP, RV-F3",pilot,"12 months of busy books (generate with the sample-shop generator for 365 days, or a prepared file of about 5 MB).",1. Restore it on a low-end phone (2–3 GB RAM). Then Back up now.,"- Restore completes without a crash or ""app not responding""; backup file shares within a few seconds.",,,,,,
+DATA-STO-001,DATA-STO,data/storage.md,Books survive closing the app and restarting the phone,P1,Data integrity,Manual,R25-STORAGE,pilot,TD-2.,"1. Swipe the app away. Open it.
+2. Restart the phone. Open the app.","- Accounts > Day matches TD-2 both times; settings (language, show cost, target margin) kept.",,,,,,
+DATA-STO-002,DATA-STO,data/storage.md,Files are split by month,P1,Functional,Manual + Unit: __tests__/pilot.test.ts,R25-STORAGE,pilot,Sales in November and December (move phone date back to record the November ones).,1. List `files/profitsh-data/`.,"- `core.json`, `log-2026-11.json`, `log-2026-12.json`. No other files left behind (no `.tmp`).
+- Each log holds only that month's sales, wastes and expenses; `core.json` has `""v"":2`.",,,,,,
+DATA-STO-003,DATA-STO,data/storage.md,A new sale rewrites only this month's log,P2,Performance,Manual,R25-STORAGE,pilot,As DATA-STO-002. Note modified times.,"1. Record one sale today.
+2. List the folder again.","- Only `log-2026-12.json` has a new time. `core.json` and `log-2026-11.json` unchanged.
+- Buying fish changes `core.json`.",,,,,,
+DATA-STO-004,DATA-STO,data/storage.md,Round trip: split and join give back the same books,P1,Data integrity,Unit: __tests__/pilot.test.ts,R25-STORAGE,pilot,"State with records across 3 months, given out of date order.",1. `fromChunks(toChunks(state))`.,"- Same trips, batches, settings; sales, wastes and expenses equal and sorted by date.
+- Unknown file names in the input are ignored; no `core.json` gives null.",,,,,,
+DATA-STO-005,DATA-STO,data/storage.md,Undo the only sale of a month removes that month's file,P3,Functional,Manual,R25-STORAGE,pilot,"A month with exactly one record (one sale), recorded today in a new month.","1. Undo the sale.
+2. List the folder.",- That month's `log-YYYY-MM.json` is deleted (not left with old data).,,,,,,
+DATA-STO-006,DATA-STO,data/storage.md,Writes don't interleave on fast taps,P2,Reliability,Manual,R25-STORAGE,pilot,TD-1.,"1. Record 10 sales as fast as possible (1 kg chip + Save repeatedly), then immediately swipe the app away.
+2. Reopen.","- All 10 sales are there (or all that showed a ""Saved"" banner before the swipe); no load-error banner; files parse.",,,,,,
+DATA-STO-007,DATA-STO,data/storage.md,A crash mid-write leaves the old file whole,P2,Reliability,Manual,R25-STORAGE,pilot,"TD-1, debuggable build.","1. Record a sale and kill the process right after tapping Save (`adb shell am kill com.profitsh.fishledger` or force-stop) several times.
+2. Reopen each time.",- App always opens without the load-error banner; each file is either the old or the new version (write goes to `<name>.tmp` then is moved into place).,,,,,,
+DATA-STO-008,DATA-STO,data/storage.md,v1.0 books (single AsyncStorage value) are brought over once,P1,Data integrity,Manual + Unit: __tests__/pilot.test.ts,R25-STORAGE,pilot,Phone with the v1.0 APK (Fish Shop Ledger) and some purchases and sales.,"1. Install the current APK over it (same signing key; see REL-APK-002).
+2. Open the app; check Stock and Accounts.
+3. Restart the app.","- All v1.0 purchases and sales are shown; old sales count as Cash.
+- `profitsh-data/` now has `core.json` and log files.
+- On restart books load from the files (the old `profitsh:v1` value is never written again).",,,,,,
+DATA-STO-009,DATA-STO,data/storage.md,Missing fields from older versions are filled in,P2,Data integrity,Unit: __tests__/pilot.test.ts,R25-STORAGE,pilot,Raw object with only `batches` and `sales`; and `null`.,1. `normalizeState(raw)`; `normalizeState(null)`.,"- trips, wastes, expenses become empty lists; settings filled from defaults (₹, 25%, English, cost hidden, last backup 0) and any saved settings kept.
+- `null` gives an empty shop.",,,,,,
+DATA-STO-010,DATA-STO,data/storage.md,Old credit sales load as cash; credit data dropped,P1,Regression,Unit: __tests__/pilot.test.ts,R25-NOCREDIT,pilot,"Books from the v1.1 test build with credit: sales with `payment: 'credit'` and `customerId`, plus `customers` and `payments` lists.","1. Load them (install over, or `normalizeState`).","- Credit sales kept with payment 'cash' and no customerId; UPI sales stay UPI.
+- `customers` and `payments` are gone. Stock and profit totals unchanged.",,,,,,
+DATA-STO-011,DATA-STO,data/storage.md,Unreadable files block all writes,P1,Data integrity,Manual,R25-STORAGE,pilot,Damage `core.json` as in UI-NAV-005. Copy the folder off the phone first.,"1. Open the app; buy, sell, change a setting.
+2. Copy the folder off again and compare.",- Files byte-for-byte the same as before. Load-error banner shown.,,,,,,
+DATA-STO-012,DATA-STO,data/storage.md,A damaged month file is not silently skipped,P2,Data integrity,Manual,R25-STORAGE,pilot,TD-2. Damage only `log-2026-12.json` (write `{bad`).,1. Open the app.,- Load-error banner; nothing is written over. The app does not open with December missing as if it never happened.,,,,,,
+DATA-STO-013,DATA-STO,data/storage.md,Restored books are saved even after a load error,P1,Data integrity,Manual,"R25-STORAGE, R25-BACKUP, RV-F1",pilot,Load error showing (DATA-STO-011). A good backup.,"1. Restore from file, Replace.
+2. List `profitsh-data/`; restart the app.",- Files now hold the restored books; after restart no banner and the restored books show.,"Known issue RV-F1 (see UI-ACC-018): writes stay blocked after the restore, so files are unchanged and the books are lost on restart.",,,,,
+SYNC-FB-001,SYNC-FB,sync/firebase.md,Off unless all four config values are set,P1,Functional,Unit: __tests__/cloud.test.ts,R3-CLOUD,firebase,None.,1. `readCloudConfig` with all four `EXPO_PUBLIC_FIREBASE_*` values; with one missing; with one blank.,"- Config only when all four are present and non-blank; otherwise null (cloud copy off, no network calls).",,,,,,
+SYNC-FB-002,SYNC-FB,sync/firebase.md,First sync uploads the whole book,P1,Functional,Manual,R3-CLOUD,firebase,"Configured build, test Firebase project, TD-2 on the phone, empty database.","1. Open the app with internet; wait for ""Up to date"".
+2. Open the console at `shops/<Shop ID>/`.","- Nodes: `meta`, `settings`, `stockNow`, `days/<today>`, `trips/<today>/<id>`, `batches/<today>/<id>` ×2, `sales/<today>/<id>` ×2, `expenses/<today>/<id>`.
+- `days/<today>` matches Accounts > Day: sales 1710 (fish + cleaning), netProfit 259.99, cash and UPI split, cashInDrawer 1030.
+- `stockNow` matches the Stock screen (Mackerel 18 kg, Seer 9 kg).",,,,,,
+SYNC-FB-003,SYNC-FB,sync/firebase.md,Each change sends only what changed,P1,Performance,Manual + Unit: __tests__/cloud.test.ts,R3-CLOUD,firebase,"Synced as SYNC-FB-002. Firebase console Usage tab, or the Realtime Database profiler.",1. Record one sale.,"- One update writes the new `sales/<day>/<id>`, `days/<day>`, `stockNow` and `meta` paths only, not the whole book.",,,,,,
+SYNC-FB-004,SYNC-FB,sync/firebase.md,Undo and delete remove the record in the cloud,P1,Data integrity,Manual + Unit: __tests__/cloud.test.ts,R3-CLOUD,firebase,Synced.,1. Undo a sale. Remove an expense.,- Their nodes disappear from the console; `days/<day>` totals update.,,,,,,
+SYNC-FB-005,SYNC-FB,sync/firebase.md,Only saved changes go up,P1,Data integrity,Manual,"R3-CLOUD, R25-STORAGE",firebase,Configured build. Phone storage full so saves fail (UI-NAV-004).,"1. Record a sale (red ""Could not save"" banner shows).",- The sale does not appear in the cloud. It goes up only after a save succeeds.,,,,,,
+SYNC-FB-006,SYNC-FB,sync/firebase.md,Load error: nothing is sent,P2,Data integrity,Manual,"R3-CLOUD, R25-STORAGE",firebase,"Configured build, synced. Then damage `core.json` (UI-NAV-005).",1. Open the app with internet.,"- Cloud data stays as it was (no empty book uploaded over it, no deletes).",,,,,,
+SYNC-FB-007,SYNC-FB,sync/firebase.md,Restore sends the restored book and removes what's gone,P2,Data integrity,Manual,"R3-CLOUD, R25-BACKUP",firebase,Synced with TD-2; a backup of a different shop.,1. Restore the other backup.,- Cloud under the same Shop ID now matches the restored book; TD-2-only records are removed.,,,,,,
+SYNC-FB-008,SYNC-FB,sync/firebase.md,Offline work catches up; retry backs off,P1,Reliability,Manual,R3-CLOUD,firebase,Configured build.,"1. Airplane mode; record 20 sales over an hour.
+2. Internet back.
+3. Separately: block writes with rules and watch retries in logcat.","- All 20 sales arrive once each (no duplicates).
+- On errors the app retries after about 1 minute, growing to at most 10 minutes; the shop's work is never blocked.",,,,,,
+SYNC-FB-009,SYNC-FB,sync/firebase.md,What was sent survives a restart,P2,Performance,Manual,R3-CLOUD,firebase,Synced. `files/profitsh-data/cloud-sent.json` present.,1. Restart the app with internet.,"- No full re-upload (only `meta` may change); status reaches ""Up to date"" quickly.
+- Deleting `cloud-sent.json` and restarting sends everything again with no duplicates.",,,,,,
+SYNC-FB-010,SYNC-FB,sync/firebase.md,Large first upload is sent in batches,P2,Performance,Manual + Unit: __tests__/cloud.test.ts,"R3-CLOUD, RV-F3",firebase,"6–12 months of books (restore a large backup), empty database.",1. Turn on the cloud copy and watch the status and the UI.,"- Upload happens in batches of at most 300 paths / about 500 KB; the app stays usable while sending; ends ""Up to date"".",,,,,,
+SYNC-FB-011,SYNC-FB,sync/firebase.md,Security rules: each phone sees only its own shop,P1,Security,Manual,R3-CLOUD,firebase,`database.rules.json` deployed. Two phones (two anonymous users). Firebase emulator or REST with each phone's ID token.,"1. As phone A, read and write `shops/<B's uid>/…`.
+2. As anyone, read `shops/`.
+3. Unauthenticated read of `shops/<A's uid>`.",- All three are refused. Each phone can read and write only `shops/<own uid>/`.,,,,,,
+SYNC-FB-012,SYNC-FB,sync/firebase.md,Fish names with special characters,P2,Boundary,Manual + Unit: __tests__/cloud.test.ts,R3-CLOUD,firebase,"Buy fish named ""Seer.big"", ""Prawn/tiger"", ""Crab #1"", ""நண்டு [L]"".",1. Let it sync.,"- No sync error. Names appear unchanged in values; settings shelf-life list is sent as a list, not as keys.",,,,,,
+SYNC-FB-013,SYNC-FB,sync/firebase.md,Reinstall gets a new Shop ID,P3,Functional,Manual,R3-CLOUD,firebase,Synced; note the Shop ID.,"1. Uninstall, reinstall, restore the backup, let it sync.","- A new Shop ID; the restored book is under it; the old Shop ID's data stays in Firebase (owner deletes it by hand if wanted, per setup doc).",,,,,,
+E2E-FLOW-001,E2E-FLOW,e2e/shop-flows.md,First day: install to day close,P1,Functional,Manual,"R1-BUY, R1-SELL, R1-STOCK, R25-ACCOUNTS",pilot,"Fresh install, English.","1. Open the app (Sell shows ""Nothing in stock to sell."").
+2. Buy: enter TD-1, save (lands on Stock).
+3. Sell: Seer 1 kg ₹1,200 + ₹30 cleaning Cash; Mackerel 2 kg ₹240 UPI.
+4. Accounts > Day: add Ice ₹200.
+5. Share summary to yourself.","- Every screen agrees with TD-2: Stock Seer 9 kg and Mackerel 18 kg; Accounts net profit ₹260, cash in drawer ₹1,030; shared text matches.",,,,,,
+E2E-FLOW-002,E2E-FLOW,e2e/shop-flows.md,"Next morning: sell first, write off, buy again",P1,Functional,Manual,"R1-STOCK, R25-WRITEOFF, R1-SELL",pilot,E2E-FLOW-001 done; phone date +1 day.,"1. Stock: Sell first lists Mackerel ""Sell today"" and Seer ""1 day left"".
+2. Sell all 18 kg Mackerel at ₹240 Cash.
+3. Next day (+1): write off remaining Seer as Expired.
+4. Buy Seer 8 kg ₹820, trip costs ₹400, save. Sell 2 kg.","- New Seer sale costs ₹870/kg (landed), not the written-off batch.
+- Accounts > Week shows both days; wastage on day 3 only; per-fish movement adds up.",,,,,,
+E2E-FLOW-003,E2E-FLOW,e2e/shop-flows.md,A full week close,P1,Functional,Manual,"R1-REPORT, R25-ACCOUNTS",pilot,"Seven days of buying and selling Monday to Sunday (use the phone date), with daily expenses.","1. On Sunday evening open Accounts > Week (This week).
+2. Add up the seven Day views by hand.
+3. On Monday, open Week: it shows the new week; previous arrow shows ""Last week"".","- Week totals equal the sum of the seven days for sales, cost, wastage, expenses, net profit, cash and UPI.
+- Opening stock of the week = closing of the week before.",,,,,,
+E2E-FLOW-004,E2E-FLOW,e2e/shop-flows.md,"Lost phone: back up, restore on a new phone, keep selling",P1,Data integrity,Manual,R25-BACKUP,pilot,Phone A with a week of books.,"1. A: Back up now to Google Drive.
+2. Phone B: install, Restore from file, Replace.
+3. B: record a sale of a fish in stock.",- B matches A. The new sale takes the oldest stock (FIFO continues from restored batches).,,,,,,
+E2E-FLOW-005,E2E-FLOW,e2e/shop-flows.md,Tamil-speaking owner runs a day,P1,Usability,Manual,R25-TAMIL,pilot,Fresh install; a pilot shop owner (or native speaker) with no help.,"1. Switch to தமிழ் in Accounts > Settings.
+2. Owner records a harbor purchase, three sales (one by amount, one with cleaning, one UPI), one write-off and one expense.","- Owner completes each task without asking what a word means; note any word they stumble on.
+- Figures match what the owner expects at day close.",,,,,,
+E2E-FLOW-006,E2E-FLOW,e2e/shop-flows.md,Busy counter speed,P2,Usability,Manual,R25-SELL,pilot,TD-1 with last prices set (one earlier sale per fish).,"1. Time recording 10 sales in a row: tap fish, tap weight chip, (Cash default) Save.",- Each sale takes 3 taps and under about 5 seconds; no keyboard needed when the last price is right.,,,,,,
+E2E-FLOW-007,E2E-FLOW,e2e/shop-flows.md,Upgrade keeps the books,P1,Data integrity,Manual,R25-STORAGE,pilot,Phone with the previous pilot APK (v1.1.1) and a week of books.,"1. Install the new APK over it (do not uninstall).
+2. Open the app.","- All books, settings and language kept; app name and icon now Profitsh.",,,,,,
+E2E-FLOW-008,E2E-FLOW,e2e/shop-flows.md,Sample shop tour and back (demo build),P1,Data integrity,Manual,R3-DEMO,demo,TD-2 on a demo build.,"1. Open Selvam Fish Stall; visit all tabs; record a sale.
+2. Back to my books.
+3. Back up now; restore that file on another phone.","- Owner's books unchanged at every step; the backup holds TD-2, never the sample shop.",,,,,,
+NFR-PERF-001,NFR-PERF,nonfunctional/performance-reliability.md,Screens stay quick with a month of busy books,P1,Performance,Manual,RV-F3,pilot,Low-end Android phone (2–3 GB RAM). Restore a backup with 30 days of busy trading (about 150 sales a day).,1. Switch between all four tabs; type a weight on Sell; save a sale.,- Tab switch and typing respond within about 0.5 s; saving a sale shows the banner within 1 s.,,,,,,
+NFR-PERF-002,NFR-PERF,nonfunctional/performance-reliability.md,Screens stay usable with 6 and 12 months of books,P1,Performance,Manual,RV-F3,pilot,"As NFR-PERF-001 with 6 months, then 12 months of books.",1. Repeat NFR-PERF-001. Measure time to open the app.,- Same targets as NFR-PERF-001; app opens within 3 s.,"Known issue RV-F3: stock is recomputed from all history (`remaining` loops over every sale for every batch). Review timings on a desktop: 8 ms (1 month), 807 ms (6 months), 4.2 s (12 months); a phone is slower. Expected to fail at 6+ months until fixed.",,,,,
+NFR-PERF-003,NFR-PERF,nonfunctional/performance-reliability.md,App start time,P2,Performance,Manual,R25-STORAGE,pilot,TD-2 and a 3-month book.,1. Cold start (force-stop first) 5 times; measure with `adb shell am start -W com.profitsh.fishledger/.MainActivity`.,- Sell is usable within 2 s on a mid-range phone.,,,,,,
+NFR-REL-001,NFR-REL,nonfunctional/performance-reliability.md,No crash on any screen with odd but valid data,P1,Reliability,Manual,RV-F2,pilot,"Books with: a fish name of 60 characters, Tamil-only fish name, a sale of 0.001 kg, a price of ₹99,999, an expense note of 200 characters.",1. Visit every screen and share the summary.,- No crash; long text wraps or truncates without overlapping buttons.,,,,,,
+NFR-REL-002,NFR-REL,nonfunctional/performance-reliability.md,App recovers from an error on a screen,P2,Reliability,Manual,RV-F2,pilot,TD-BAD restored (or any data that makes a screen throw).,1. Open the app.,- An error screen with a way out (for example Restore from file) instead of a crash loop.,No error boundary today; part of RV-F2.,,,,,
+NFR-REL-003,NFR-REL,nonfunctional/performance-reliability.md,Works fully offline,P1,Reliability,Manual,R25-STORAGE,pilot,Airplane mode on for a whole day.,1. Run E2E-FLOW-001 offline.,- Everything works; only sharing a backup needs a receiving app (WhatsApp sends when online).,,,,,,
+NFR-REL-004,NFR-REL,nonfunctional/performance-reliability.md,App sent to background mid-entry,P2,Reliability,Manual,R25-SELL,pilot,TD-1.,"1. On Sell, pick fish, type weight; press Home; open another heavy app (camera); come back.","- Saved data intact; a half-typed sale may be lost (not saved), but nothing is saved twice and no crash.",,,,,,
+NFR-REL-005,NFR-REL,nonfunctional/performance-reliability.md,Phone date or time changed by the owner,P3,Reliability,Manual,R1-REPORT,pilot,TD-2.,"1. Set phone date one day back, record a sale; set it right.",- Sale appears under yesterday in Accounts; today's figures unaffected; no crash.,,,,,,
+NFR-A11Y-001,NFR-A11Y,nonfunctional/performance-reliability.md,Touch targets and text size,P2,Usability,Manual,R25-TAMIL,pilot,Phone font size set to largest and display size to large.,1. Visit every screen in English and Tamil; tap every chip and button.,- Buttons and chips at least 44–48 dp tall and easy to hit with a wet finger; text doesn't overlap or get cut so a label can't be read; To collect amount stays readable.,,,,,,
+NFR-A11Y-002,NFR-A11Y,nonfunctional/performance-reliability.md,Colour is not the only signal,P3,Usability,Manual,R25-COST,pilot,"Android colour-correction (deuteranomaly) on, or grayscale.",1. Look at price pills on Sell and freshness pills on Stock.,"- Each pill has words (Good price / Low margin / Below cost; days left), so meaning is clear without colour.",,,,,,
+NFR-A11Y-003,NFR-A11Y,nonfunctional/performance-reliability.md,Readable in bright sunlight,P3,Usability,Manual,R25-SELL,pilot,"Outdoor counter, midday, phone brightness auto.",1. Record a sale and read To collect.,- Amount and buttons readable; note any low-contrast text.,,,,,,
+REL-CI-001,REL-CI,release/build-install.md,"Lint, typecheck and tests pass",P1,Regression,Unit: __tests__/logic.test.ts,R2-CI,pilot,"Clean checkout, `npm ci`.","1. `npm run lint`, `npm run typecheck`, `npm test`.",- All pass with no warnings treated as errors. `npm test` includes `__tests__/testcases.test.ts` (this folder's format check).,,,,,,
+REL-CI-002,REL-CI,release/build-install.md,Test case folder is valid and exports are current,P1,Regression,Unit: __tests__/testcases.test.ts,R2-CI,pilot,Any change under `testcases/`.,1. `npm run testcases -- --check`.,- No errors; `testcases.csv` and `COVERAGE.md` match the Markdown files.,,,,,,
+REL-APK-001,REL-APK,release/build-install.md,Sideload APK installs and opens,P1,Compatibility,Manual,"R2-CI, R26-BRAND",pilot,"APK artifact from the Build Android APK workflow. Phones on Android 10, 13 and 16.","1. Install the APK (allow install from this source).
+2. Open from the launcher.","- Installs; launcher shows the Profitsh icon and name ""Profitsh""; adaptive and themed (monochrome) icon look right on Android 13+.
+- App opens on Sell.",,,,,,
+REL-APK-002,REL-APK,release/build-install.md,A new sideload APK installs over the old one and keeps data,P1,Data integrity,Manual,R25-STORAGE,pilot,Previous pilot APK with books (see E2E-FLOW-007).,1. Install the new APK over it.,"- ""Update"" (not a signature conflict); books kept. Both are signed with the same debug key.",,,,,,
+REL-APK-003,REL-APK,release/build-install.md,Version and package,P2,Functional,Manual,R26-PLAY,pilot,Installed APK.,1. Android Settings > Apps > Profitsh > App info (or `adb shell dumpsys package com.profitsh.fishledger | grep version`).,"- Package `com.profitsh.fishledger`, versionName 1.2.0, versionCode 4 (raise both for every release).",,,,,,
+REL-APK-004,REL-APK,release/build-install.md,Only needed permissions,P1,Security,Manual,R26-PLAY,pilot,Installed APK.,1. `adb shell dumpsys package com.profitsh.fishledger | grep permission`; App info > Permissions.,"- No SYSTEM_ALERT_WINDOW, no READ/WRITE_EXTERNAL_STORAGE. No runtime permission prompt at any point (file picker and share sheet need none).
+- The firebase build asks for no extra permission either.",,,,,,
+REL-PLAY-001,REL-PLAY,release/build-install.md,Play bundle is upload-signed and targets API 36,P1,Functional,Unit: __tests__/play-signing.test.ts,R26-PLAY,pilot,Upload key secrets set in GitHub (owner step). Run the Play workflow.,1. Check the workflow's signature and targetSdk steps; download the AAB.,"- AAB signed with the upload key (not the debug key); targetSdk 36; versionCode matches app.json.
+- Without secrets the job builds a test-signed bundle and says so.",,,,,,
+REL-PLAY-002,REL-PLAY,release/build-install.md,Play install replaces a sideloaded app only after uninstall,P1,Data integrity,Manual,"R26-PLAY, R25-BACKUP",pilot,Pilot phone with a sideloaded APK and books. App available in a Play closed test.,1. Back up now. 2. Uninstall the sideloaded app. 3. Install from Play. 4. Restore the backup.,"- Play refuses to update over the sideloaded app (different key) until uninstalled.
+- After restore all books are back. The owner guide describes these steps.",,,,,,
+REL-PLAY-003,REL-PLAY,release/build-install.md,Store listing and privacy policy match the app,P2,Functional,Manual,R26-PLAY,pilot,"`docs/PLAY-STORE.md`, `docs/PRIVACY.md`, store graphics in `store/`.","1. Compare listing text (EN and TA), Data safety answers and privacy policy with what the build does.","- No feature claimed that the app lacks (no credit, no cloud unless the firebase build is the one published).
+- Data safety says no data collected for the offline build; if Firebase ships, it lists the cloud copy.
+- Icon 512 × 512 and feature graphic 1024 × 500 present.",,,,,,

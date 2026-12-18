@@ -40,6 +40,16 @@ Docs: https://docs.expo.dev/eas/index.md
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 
+## Test cases
+
+The manual test suite lives in `testcases/` (see `testcases/README.md`). Keep it current in the same commit as the change:
+
+- Changing a screen, a rule in `src/lib`, a file format or a workflow: update the matching cases (screen file in `testcases/ui/`, rule file in `testcases/functional/`, storage in `testcases/data/`).
+- New feature: add cases with new IDs (never reuse or renumber an ID) and a trace key in the README if needed.
+- Fixing a known issue: update its row in `testcases/known-issues.md` and the case Notes.
+- Merging a branch's feature into the pilot build: change its cases' Build from `demo` or `firebase` to `pilot`.
+- Then run `npm run testcases` to check the cases and rebuild `testcases.csv` and `COVERAGE.md`. `npm test` fails if they are stale.
+
 ## Branch sync
 
 This repo has two long-lived branches that must always stay identical:

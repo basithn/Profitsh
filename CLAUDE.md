@@ -23,7 +23,9 @@ src/lib/               Pure business logic and types (logic, money, persist, i18
 __tests__/             Jest tests for src/lib
 docs/                  ROADMAP.md and other project docs
 assets/                Icons and splash images (generated; logo source in assets/brand/)
-scripts/               make_brand_assets.py renders the logo into all icons and store images
+scripts/               make_brand_assets.py renders the logo into all icons and store images;
+                       testcases.js checks testcases/ and rebuilds its CSV and coverage
+testcases/             Manual test cases by screen (ui/) and function (functional/, data/, ...)
 plugins/               Expo config plugins (withPlaySigning: upload-key signing for Play)
 store/                 Google Play icon and feature graphic
 .github/workflows/     CI, sideload APK build (Build.yml), Play bundle build (Play.yml)

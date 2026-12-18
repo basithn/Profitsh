@@ -1,0 +1,127 @@
+# UI — App shell and navigation
+
+Source: `App.tsx`, `src/state/store.tsx` (load and save errors).
+
+### UI-NAV-001 · App opens on the Sell tab
+
+| Priority | Type | Automation | Trace | Build |
+|---|---|---|---|---|
+| P1 | Functional | Manual | R25-SELL | pilot |
+
+**Preconditions:** App installed. Any data set.
+
+**Steps:**
+1. Close the app fully (swipe it away from recent apps).
+2. Open Profitsh from the launcher.
+
+**Expected:**
+- Header shows "Profitsh" and "Buy · sell · profit".
+- Sell tab is selected (brand colour, bold label) and the "Record a sale" card is shown.
+- Bottom bar shows four tabs in this order: 🐟 Sell, 🧊 Stock, ⚓ Buy, 📈 Accounts.
+
+### UI-NAV-002 · Each tab opens its screen
+
+| Priority | Type | Automation | Trace | Build |
+|---|---|---|---|---|
+| P1 | Functional | Manual | R1-STOCK, R1-BUY, R25-ACCOUNTS | pilot |
+
+**Preconditions:** TD-1.
+
+**Steps:**
+1. Tap Stock.
+2. Tap Buy.
+3. Tap Accounts.
+4. Tap Sell.
+
+**Expected:**
+- Stock shows "In cold room" and "Stock value (at cost)" chips.
+- Buy shows the "Harbor purchase" card.
+- Accounts shows the Day / Week switch and the "Net profit" card.
+- Sell shows "Record a sale". Only the tapped tab is highlighted each time.
+
+### UI-NAV-003 · Typed values on a screen are cleared when leaving the tab
+
+| Priority | Type | Automation | Trace | Build |
+|---|---|---|---|---|
+| P3 | UI | Manual | R25-SELL | pilot |
+
+**Preconditions:** TD-1.
+
+**Steps:**
+1. On Sell, pick Seer and type weight 2 (do not save).
+2. Tap Stock, then tap Sell again.
+
+**Expected:**
+- No fish is selected and the weight field is empty (screen state is not kept between tabs).
+- Stock still shows Seer 10 kg: nothing was sold.
+
+**Notes:** Documents current behaviour so a future "keep draft" change is a conscious one.
+
+### UI-NAV-004 · Save failure shows a red banner
+
+| Priority | Type | Automation | Trace | Build |
+|---|---|---|---|---|
+| P2 | Negative | Manual | R25-STORAGE | pilot |
+
+**Preconditions:** TD-1. Phone storage nearly full (fill it until less than ~1 MB is free), or a debug build where writes can be made to fail.
+
+**Steps:**
+1. Record a sale on Sell.
+
+**Expected:**
+- A red banner under the header says "Could not save to the phone. Free up space and try again."
+- The sale still shows in "Today's sales" for this session.
+- After freeing space and recording another sale, the banner goes away (next good save clears it).
+
+### UI-NAV-005 · Unreadable saved books show the load-error banner and block changes
+
+| Priority | Type | Automation | Trace | Build |
+|---|---|---|---|---|
+| P1 | Reliability | Manual | R25-STORAGE, RV-F1 | pilot |
+
+**Preconditions:** TD-1 saved. Debuggable build. Corrupt `files/profitsh-data/core.json` with `adb shell run-as com.profitsh.fishledger` (write `{bad` into it), or delete `core.json` but leave a `log-YYYY-MM.json`.
+
+**Steps:**
+1. Open the app.
+2. Go to Sell and try to record a sale.
+3. Close and reopen the app.
+
+**Expected:**
+- Red banner: "Saved books could not be read. Nothing will be changed. Restore from a backup in Accounts."
+- Screens open with empty books. The damaged files on the phone are not changed (compare file size and content before and after with `run-as ... ls -l` / `cat`).
+- After reopening, the same banner shows again.
+
+**Notes:** The banner text is fixed English and does not follow the Tamil setting (see known-issues O-01).
+
+### UI-NAV-006 · Load-error banner text in Tamil mode
+
+| Priority | Type | Automation | Trace | Build |
+|---|---|---|---|---|
+| P3 | Localisation | Manual | R25-TAMIL | pilot |
+
+**Preconditions:** Same as UI-NAV-005, with language set to தமிழ் before the files were damaged.
+
+**Steps:**
+1. Open the app.
+
+**Expected:**
+- Banner text is in Tamil like the rest of the app.
+
+**Notes:** Fails today: the text is hard-coded English in `App.tsx` (known-issues O-01).
+
+### UI-NAV-007 · Tab bar and header fit the screen on gesture and button navigation phones
+
+| Priority | Type | Automation | Trace | Build |
+|---|---|---|---|---|
+| P2 | Compatibility | Manual | RV-F6 | pilot |
+
+**Preconditions:** One phone with gesture navigation and one with 3-button navigation (Android 15/16 edge-to-edge), one with a notch or punch-hole camera.
+
+**Steps:**
+1. Open each tab and scroll to the bottom.
+2. Open the keyboard on Buy (tap Fish name) and on Accounts (tap Amount).
+
+**Expected:**
+- Header text is not under the status bar or camera cut-out.
+- Tab bar is fully tappable and not hidden behind the system navigation bar.
+- The focused field stays visible above the keyboard; the last button on the screen can be reached by scrolling.
