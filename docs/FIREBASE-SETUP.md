@@ -25,7 +25,7 @@ Each phone signs in on its own, with no login screen, and can only write to its 
 ## 3. Create the Realtime Database
 
 1. Console menu: **Databases & Storage → Realtime Database** (older consoles: **Build → Realtime Database**) → **Create database**.
-2. Location: **Singapore (asia-southeast1)** is the closest to India.
+2. Location: **Singapore (asia-southeast1)** is the closest to India. The privacy policy ([`PRIVACY.md`](PRIVACY.md)) says Singapore; if you pick another location, change that line too.
 3. Security rules: choose **Start in locked mode**. (Do not use test mode: it lets anyone read and change the data.)
 4. Copy the database URL shown at the top of the **Data** tab. It looks like
    `https://YOUR-PROJECT-default-rtdb.asia-southeast1.firebasedatabase.app`
@@ -33,26 +33,16 @@ Each phone signs in on its own, with no login screen, and can only write to its 
 ## 4. Set the security rules
 
 1. Realtime Database → **Rules** tab.
-2. Replace everything with the contents of [`database.rules.json`](../database.rules.json) in this repo:
+2. Delete everything there and paste the whole of [`database.rules.json`](../database.rules.json) from this repo. (It's long; copy it from GitHub with the **Copy raw file** button.)
+3. Click **Publish**. Do this again whenever `database.rules.json` changes.
 
-   ```json
-   {
-     "rules": {
-       ".read": false,
-       ".write": false,
-       "shops": {
-         "$uid": {
-           ".read": "auth != null && auth.uid === $uid",
-           ".write": "auth != null && auth.uid === $uid"
-         }
-       }
-     }
-   }
-   ```
+What the rules do:
 
-3. Click **Publish**.
+- **Each phone sees only its own folder.** A phone can read and write `shops/<its own Shop ID>` and nothing else. It can't list other shops or read them. Nothing outside `shops/` can be read or written from the app. You, signed in to the console, still see everything (the console isn't limited by these rules).
+- **Only the app's own records fit.** Every write is checked against the layout the app sends (see "What you'll see in the console" below): only the known folders (`meta`, `settings`, `stockNow`, `days`, `sales`, `batches`, `trips`, `wastes`, `expenses`), day folders named like `2026-12-17`, record IDs up to 40 characters, numbers where the app sends numbers, and text up to 200 characters for fish names and 1,000 for other text such as expense notes. Anything else, such as a big file or a made-up folder, is refused.
+- **The server time can't be faked.** `meta/lastSyncAt` must be the server's own clock.
 
-What this means: a phone can read and write only `shops/<its own id>`. Nobody can read or write anything else from the app. You, signed in to the console, can still see everything (the console isn't limited by these rules).
+These rules were checked on the Firebase emulator on 18 Dec 2026: the whole sample shop (about 2,500 records) went up, undo and settings changes went through, and another phone's reads and writes, unknown folders, nested data, 2,000-character text, bad day names and a faked server time were all refused.
 
 ## 5. Get the config values
 
@@ -81,11 +71,26 @@ These values end up inside the APK (that is normal for Firebase apps); the rules
 
 ### Play Store builds stay without the cloud copy
 
-Only the **Build Android APK** job reads these secrets. The signed Play Store job (`Play.yml`) doesn't, so the Play build keeps the cloud copy off and its listing stays true ("No data collected", see [`PLAY-STORE.md`](PLAY-STORE.md) and [`PRIVACY.md`](PRIVACY.md)). If you ever want the cloud copy in the Play build, update the privacy policy and the Play data safety answers first, because the app would then send shop data off the phone.
+Only the **Build Android APK** job reads these secrets. The signed Play Store job (`Play.yml`) doesn't, so the Play build keeps the cloud copy off and its listing stays true ("No data collected", see [`PLAY-STORE.md`](PLAY-STORE.md) and [`PRIVACY.md`](PRIVACY.md)). If you ever want the cloud copy in the Play build, it first needs an in-app opt-in, App Check, and new Play data safety answers and privacy policy wording (today's policy says the Play app sends nothing), because the app would then send shop data off the phone.
 
 ### Building on your own computer instead
 
 Copy `.env.example` to `.env.local`, fill in the four values, then build as usual. `.env.local` is git-ignored.
+
+## Before you give a cloud build to a shop
+
+The cloud copy sends the shop's whole books off the phone, so the owner has to know before it is installed. The app itself doesn't ask yet.
+
+1. Tell the owner, in person, what goes up (purchases, sales with cash or UPI, expenses and notes, stock, daily totals, settings, phone model), that you can see it in the console, and that it isn't encrypted on the phone before it's sent. The **Cloud copy** card in **Accounts** says the same in English and Tamil.
+2. Give them the privacy policy link ([`PRIVACY.md`](PRIVACY.md)) and your email, **abdulbasithn2@gmail.com**, for questions and deletion.
+3. Write down which shop has which **Shop ID**, so you can delete the right folder when asked.
+4. **When an owner asks for deletion:** Realtime Database → **Data** → `shops` → their Shop ID → the ⋮ menu → **Delete**. Reply to confirm. If the phone still has a cloud build, its next change sends everything again, so ask them to install a build without the cloud copy first.
+
+## What these rules don't stop yet
+
+- **Someone copying the app's key.** The config values are inside the APK. Anyone who takes them out can sign in anonymously and write their own folder (within the size and shape limits above). **App Check** would block that, but it needs native Firebase modules (React Native Firebase with Play Integrity), not the JavaScript SDK the app uses now; that's a larger change for before a public release.
+- **Running up storage.** Many fake folders can still add up. On the free **Spark** plan nothing is ever charged: Firebase just stops accepting writes at 1 GB stored or 100 phones connected at once. If you move to the paid **Blaze** plan, set a budget alert first (Google Cloud console → **Billing → Budgets & alerts**), and check **Usage** in Realtime Database now and then.
+- **Reading your own data on the phone.** A phone could read back its own folder. The app never does; it only writes.
 
 ## 7. Check it works
 

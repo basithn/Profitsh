@@ -159,7 +159,7 @@ const en = {
 
   // cloud copy (Firebase)
   cloud: 'Cloud copy (Firebase)',
-  cloudHelp: 'When the phone has internet, your books are copied to Firebase. The app works the same without internet.',
+  cloudHelp: 'When the phone has internet, your books (purchases, sales, expenses, stock, settings) and the phone model are copied to the Profitsh developer\'s Firebase. Ask abdulbasithn2@gmail.com to delete them. The app works the same without internet.',
   cloudConnecting: 'Connecting…',
   cloudOffline: 'No internet. Changes will go up when the phone is back online.',
   cloudSending: 'Sending…',
@@ -312,7 +312,7 @@ const ta: Partial<Record<TKey, string>> = {
   replace: 'மாற்று',
   shareUnavailable: 'இந்த ஃபோனில் பகிர முடியாது.',
   cloud: 'கிளவுட் காப்பி (Firebase)',
-  cloudHelp: 'நெட் இருக்கும்போது உங்க கணக்கு Firebase-க்கு காப்பி ஆகும். நெட் இல்லைன்னாலும் ஆப் வழக்கம் போல வேலை செய்யும்.',
+  cloudHelp: 'நெட் இருக்கும்போது உங்க கணக்கு (வாங்கினது, விற்பனை, செலவு, ஸ்டாக், செட்டிங்ஸ்), போன் மாடல் எல்லாம் Profitsh டெவலப்பரோட Firebase-க்கு காப்பி ஆகும். அழிக்கணும்னா abdulbasithn2@gmail.com-க்கு சொல்லுங்க. நெட் இல்லைன்னாலும் ஆப் வழக்கம் போல வேலை செய்யும்.',
   cloudConnecting: 'கனெக்ட் ஆகுது…',
   cloudOffline: 'நெட் இல்ல. நெட் வந்ததும் அனுப்பிடும்.',
   cloudSending: 'அனுப்புது…',

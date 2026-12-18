@@ -134,7 +134,7 @@ Profitsh-ல துறைமுகத்துல வாங்கினதுல
 - Phone screenshots: at least 2, best 4 to 8, taken on your phone with some real-looking data: **Sell** (fish chosen, weight and price filled), **Stock**, **Buy**, **Accounts** (Day view). Add a Tamil set under the Tamil translation if you like.
 
 **Category:** Business. **Tags:** pick the closest to "Business" / "Productivity".
-**Contact email:** your developer email (Play shows it publicly).
+**Contact email:** abdulbasithn2@gmail.com (Play shows it publicly; the privacy policy gives the same address).
 
 ## Step 5. App content answers
 

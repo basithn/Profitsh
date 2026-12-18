@@ -1,4 +1,6 @@
 import { expect, test } from '@jest/globals';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import {
   applySent,
   batchChanges,
@@ -117,4 +119,41 @@ test('batches stay under size limits', () => {
   expect(b.map((x) => x.length)).toEqual([300, 300, 300, 100]);
   const big = batchChanges([{ path: 'a', value: 'x'.repeat(400), print: '1' }, { path: 'b', value: 'y'.repeat(400), print: '2' }], 300, 500);
   expect(big.length).toBe(2);
+});
+
+type Rule = { [k: string]: Rule | string | boolean };
+
+/** Where a key lands in the rules tree: its named child, else the $wildcard child. */
+const child = (node: Rule, key: string): Rule | null => {
+  if (node[key] && typeof node[key] === 'object') return node[key] as Rule;
+  const wild = Object.keys(node).find((k) => k.startsWith('$'));
+  return wild ? (node[wild] as Rule) : null;
+};
+
+/** Every key the app writes must land on a rules node that doesn't refuse it outright. */
+const unknownKeys = (rules: Rule, path: string, value: unknown): string[] => {
+  let node: Rule | null = rules;
+  for (const seg of path.split('/')) {
+    node = node && child(node, seg);
+    if (!node || node['.validate'] === false) return [path];
+  }
+  if (value && typeof value === 'object') {
+    return Object.entries(value as Record<string, unknown>).flatMap(([k, v]) =>
+      node && Object.keys(node).some((r) => !r.startsWith('.')) ? unknownKeys(node, k, v).map((x) => `${path}/${x}`) : [],
+    );
+  }
+  return [];
+};
+
+test('database rules: every path the app sends fits the layout in database.rules.json', () => {
+  const rules = JSON.parse(readFileSync(join(__dirname, '..', 'database.rules.json'), 'utf8'));
+  const shop = rules.rules.shops.$uid as Rule;
+  const body: Record<string, unknown> = {
+    'meta/appVersion': '1.2.0', 'meta/platform': 'android', 'meta/model': 'x', 'meta/lastSyncAt': 1, 'meta/lastSyncAtPhone': 1,
+    ...json(cloudPaths(day())),
+  };
+  expect(Object.entries(body).flatMap(([p, v]) => unknownKeys(shop, p, v))).toEqual([]);
+  // And a made-up folder is refused.
+  expect(unknownKeys(shop, 'junk', 1)).toEqual(['junk']);
+  expect(unknownKeys(shop, 'meta/extra', 1)).toEqual(['meta/extra']);
 });
