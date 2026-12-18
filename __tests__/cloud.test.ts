@@ -1,6 +1,4 @@
 import { expect, test } from '@jest/globals';
-import { readFileSync } from 'fs';
-import { join } from 'path';
 import {
   applySent,
   batchChanges,
@@ -14,6 +12,7 @@ import {
 import { addPurchase, addSale, addWaste, dayRange, deleteSale, periodReport, startOfDay } from '../src/lib/logic';
 import { addExpense } from '../src/lib/money';
 import { emptyState, State } from '../src/lib/types';
+import rulesFile from '../database.rules.json';
 
 const mon = startOfDay(new Date(2026, 10, 16).getTime()); // Mon 16 Nov 2026
 const noon = mon + 12 * 3600e3;
@@ -146,8 +145,7 @@ const unknownKeys = (rules: Rule, path: string, value: unknown): string[] => {
 };
 
 test('database rules: every path the app sends fits the layout in database.rules.json', () => {
-  const rules = JSON.parse(readFileSync(join(__dirname, '..', 'database.rules.json'), 'utf8'));
-  const shop = rules.rules.shops.$uid as Rule;
+  const shop = rulesFile.rules.shops.$uid as unknown as Rule;
   const body: Record<string, unknown> = {
     'meta/appVersion': '1.2.0', 'meta/platform': 'android', 'meta/model': 'x', 'meta/lastSyncAt': 1, 'meta/lastSyncAtPhone': 1,
     ...json(cloudPaths(day())),
