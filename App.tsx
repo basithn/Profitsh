@@ -18,7 +18,7 @@ const TABS: { key: Tab; label: TKey; icon: string }[] = [
 type Tab = 'sell' | 'stock' | 'buy' | 'accounts';
 
 function Shell() {
-  const { loaded, saveError, loadError, t } = useStore();
+  const { loaded, saveError, loadError, t, demo, endDemo } = useStore();
   // Open on Sell: at a busy counter the first thing needed is recording a sale.
   const [tab, setTab] = useState<Tab>('sell');
   return (
@@ -28,7 +28,15 @@ function Shell() {
         <Text style={styles.title}>{t('appName')}</Text>
         <Text style={styles.sub}>{t('appSub')}</Text>
       </View>
-      {(saveError || loadError) && (
+      {demo && (
+        <View style={styles.demo}>
+          <Text style={styles.demoTxt}>{t('demoBanner')}</Text>
+          <Pressable onPress={endDemo} hitSlop={8} style={styles.demoBtn}>
+            <Text style={styles.demoBtnTxt}>{t('demoExit')}</Text>
+          </Pressable>
+        </View>
+      )}
+      {!demo && (saveError || loadError) && (
         <View style={{ paddingHorizontal: 12, paddingTop: 10 }}>
           <Banner tone="bad" text={loadError ? 'Saved books could not be read. Nothing will be changed. Restore from a backup in Accounts.' : t('notSaved')} />
         </View>
@@ -71,4 +79,8 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: C.line, paddingBottom: 6 },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 10, minHeight: 56 },
   tabTxt: { fontSize: 12, color: C.sub, marginTop: 2 },
+  demo: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E3F1F5', paddingHorizontal: 12, paddingVertical: 8 },
+  demoTxt: { flex: 1, color: '#0B4F63', fontWeight: '800', fontSize: 16 },
+  demoBtn: { backgroundColor: '#0B4F63', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, marginLeft: 8 },
+  demoBtnTxt: { color: '#fff', fontWeight: '800' },
 });

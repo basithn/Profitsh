@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
+import { demoState } from '../lib/demo';
 import { translate, TKey } from '../lib/i18n';
 import { fromChunks, isChunkName, normalizeState, toChunks } from '../lib/persist';
 import { emptyState, State } from '../lib/types';
@@ -20,6 +22,10 @@ type Ctx = {
   /** Saved books exist but could not be read; writing is blocked so nothing gets overwritten. */
   loadError: boolean;
   t: (key: TKey, vars?: Record<string, string | number>) => string;
+  /** Showing the sample shop. Its books live in memory only; nothing is written to the phone. */
+  demo: boolean;
+  startDemo: () => void;
+  endDemo: () => void;
 };
 const StoreCtx = createContext<Ctx>({
   state: emptyState(),
@@ -29,6 +35,9 @@ const StoreCtx = createContext<Ctx>({
   saveError: false,
   loadError: false,
   t: (k, v) => translate('en', k, v),
+  demo: false,
+  startDemo: () => {},
+  endDemo: () => {},
 });
 
 const dataDir = () => new Directory(Paths.document, DIR);
@@ -62,11 +71,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [loadError, setLoadError] = useState(false);
   const ref = useRef(state);
   const blocked = useRef(false);
+  const [demo, setDemo] = useState(false);
+  const demoRef = useRef(false);
+  /** The owner's own books, kept aside while the sample shop is showing. */
+  const realRef = useRef(state);
   const written = useRef<Record<string, string>>({});
   const queue = useRef<Promise<void>>(Promise.resolve());
 
   const persist = useCallback((next: State) => {
-    if (blocked.current) return;
+    // Sample-shop changes are never saved, so they can't reach the owner's files.
+    if (blocked.current || demoRef.current) return;
     // One write at a time, so two quick saves can't interleave.
     queue.current = queue.current.then(async () => {
       try {
@@ -116,9 +130,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
       if (next) {
         ref.current = next;
+        realRef.current = next;
         setState(next);
       }
       setLoaded(true);
+      // Web preview only (screenshots, demos): open the sample shop with ?demo=1.
+      if (Platform.OS === 'web' && typeof window !== 'undefined' && /[?&]demo=1\b/.test(window.location.search))
+        startDemoRef.current();
     })();
   }, [persist]);
 
@@ -127,6 +145,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const next = fn(ref.current);
       if (next === ref.current) return;
       ref.current = next;
+      if (!demoRef.current) realRef.current = next;
       setState(next);
       persist(next);
     },
@@ -135,11 +154,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const replace = useCallback((s: State) => update(() => s), [update]);
 
+  const startDemo = useCallback(() => {
+    if (demoRef.current) return;
+    demoRef.current = true;
+    // Same language and price settings as the owner's own books.
+    const d = demoState(Date.now(), { settings: realRef.current.settings });
+    ref.current = d;
+    setState(d);
+    setDemo(true);
+  }, []);
+  const startDemoRef = useRef(startDemo);
+
+  const endDemo = useCallback(() => {
+    if (!demoRef.current) return;
+    ref.current = realRef.current;
+    setState(realRef.current);
+    demoRef.current = false;
+    setDemo(false);
+  }, []);
+
   const lang = state.settings.language;
   const t = useCallback((key: TKey, vars?: Record<string, string | number>) => translate(lang, key, vars), [lang]);
 
   return (
-    <StoreCtx.Provider value={{ state, update, replace, loaded, saveError, loadError, t }}>{children}</StoreCtx.Provider>
+    <StoreCtx.Provider value={{ state, update, replace, loaded, saveError, loadError, t, demo, startDemo, endDemo }}>{children}</StoreCtx.Provider>
   );
 }
 

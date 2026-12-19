@@ -15,7 +15,7 @@ const EXP_LABEL: Record<ExpenseCategory, TKey> = {
 };
 
 export default function Accounts() {
-  const { state, update, replace, t } = useStore();
+  const { state, update, replace, t, demo, startDemo, endDemo } = useStore();
   const now = useNow();
   const cur = state.settings.currency;
   const lang = state.settings.language;
@@ -161,14 +161,14 @@ export default function Accounts() {
 
       <Btn kind="ghost" title={`💬 ${t('share')}`} onPress={share} style={{ marginBottom: 14 }} />
 
-      <Card>
+      {!demo && <Card>
         <H sub={t('backupHelp')}>{t('backup')}</H>
         <Text style={{ color: C.sub, marginBottom: 10 }}>
           {t('lastBackup', { date: state.settings.lastBackupAt ? fmtDate(state.settings.lastBackupAt) : t('never') })}
         </Text>
         <Btn title={t('backupNow')} onPress={backup} />
         <Btn kind="ghost" title={t('restore')} onPress={restore} style={{ marginTop: 10 }} />
-      </Card>
+      </Card>}
 
       <Card>
         <H>{t('settings')}</H>
@@ -180,6 +180,13 @@ export default function Accounts() {
           <Field label={t('targetMargin')} value={String(state.settings.targetMarginPct)} keyboardType="number-pad"
             onChangeText={(x) => update((s) => ({ ...s, settings: { ...s.settings, targetMarginPct: Math.min(90, Num(x)) } }))} />
         </Row>
+      </Card>
+
+      <Card>
+        <H sub={t('demoHelp')}>{t('demoTitle')}</H>
+        {demo
+          ? <Btn title={t('demoExit')} onPress={endDemo} />
+          : <Btn kind="ghost" title={t('demoStart')} onPress={startDemo} />}
       </Card>
     </Screen>
   );
