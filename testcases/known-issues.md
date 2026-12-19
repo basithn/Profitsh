@@ -7,10 +7,10 @@ When a fix lands, re-run the listed cases, move the row to **Fixed** with the co
 
 | ID | Problem | Cases that catch it | Branch | Status |
 |---|---|---|---|---|
-| RV-F1 | Restoring a backup while saved books can't be read shows the books but never saves them; they are gone after a restart | UI-ACC-018, DATA-STO-013, UI-NAV-005 | pilot | Open |
-| RV-F2 | A backup that parses but has broken records (TD-BAD) is accepted; the app then crashes on every launch, with no error screen | UI-ACC-017, DATA-BKP-005, NFR-REL-001, NFR-REL-002 | pilot | Open |
+| RV-F1 | Restoring a backup while saved books can't be read shows the books but never saves them; they are gone after a restart | UI-ACC-018, DATA-STO-013, UI-NAV-005 | pilot | Fixed on `claude/pilot-data-fixes` |
+| RV-F2 | A backup that parses but has broken records (TD-BAD) is accepted; the app then crashes on every launch, with no error screen | UI-ACC-017, DATA-BKP-005, NFR-REL-001, NFR-REL-002 | pilot | Fixed on `claude/pilot-data-fixes` |
 | RV-F3 | Stock math reruns over all history; screens slow down after about 6 months of busy books | NFR-PERF-002, DATA-BKP-010, SYNC-FB-010 | pilot | Open |
-| RV-F4 | In the sample shop, the Stock tab's "Back up now" banner exports Selvam Fish Stall as a normal backup | UI-DEMO-005 | demo | Open |
+| RV-F4 | In the sample shop, the Stock tab's "Back up now" banner exports Selvam Fish Stall as a normal backup | UI-DEMO-005 | demo | Fixed on `claude/pilot-data-fixes` |
 | RV-F5 | No undo for a purchase, a write-off or a sale from an earlier day | (gap, no case yet: add when undo is designed) | pilot | Open |
 | RV-F6 | Safe area and edge-to-edge layout not checked on a real phone | UI-NAV-007 | pilot | Not tested |
 
@@ -31,4 +31,6 @@ When a fix lands, re-run the listed cases, move the row to **Fixed** with the co
 
 | ID | Fixed in | Re-tested cases |
 |---|---|---|
-| | | |
+| RV-F1 | `claude/pilot-data-fixes`: restore moves the unreadable files aside and saves the restored books | UI-ACC-018, DATA-STO-013 (unit: `__tests__/datasafety.test.ts`); manual re-run on a phone still to do |
+| RV-F2 | `claude/pilot-data-fixes`: backups and saved books with broken records are refused; each tab has an error screen | UI-ACC-017, DATA-BKP-005, NFR-REL-002 (unit: `__tests__/datasafety.test.ts`); manual re-run on a phone still to do |
+| RV-F4 | `claude/pilot-data-fixes`: Stock backup reminder hidden in the sample shop | UI-DEMO-005 (unit: `__tests__/datasafety.test.ts`); manual re-run on a phone still to do |

@@ -274,7 +274,7 @@ Source: `src/screens/Accounts.tsx`. Rules behind it: `functional/reports.md`, `f
 - The file is refused with "This file is not a Profitsh backup." (or a clear "damaged" message) and the books stay as TD-2.
 - The app never crashes.
 
-**Notes:** Known issue RV-F2: today the dialog offers "1 sales and 1 stock batches", Replace saves it, and the app crashes on every launch after that. Recovery needs clearing app data.
+**Notes:** RV-F2 fixed on `claude/pilot-data-fixes`: the file is refused with "This backup file is damaged, so it was not used. Your books are unchanged." and no Replace dialog appears. Before the fix the dialog offered "1 sales and 1 stock batches", Replace saved it, and the app crashed on every launch after that. Rule covered by `__tests__/datasafety.test.ts`.
 
 ### UI-ACC-018 · Restore while saved books can't be read
 
@@ -293,7 +293,7 @@ Source: `src/screens/Accounts.tsx`. Rules behind it: `functional/reports.md`, `f
 - After Replace the books show TD-2 and the load-error banner goes away.
 - After reopening, TD-2 is still there and no error banner shows.
 
-**Notes:** Known issue RV-F1: today step 3 brings back the error banner and empty books, because writes stay blocked after the restore.
+**Notes:** RV-F1 fixed on `claude/pilot-data-fixes`: Replace moves the unreadable files into `profitsh-data-unreadable-<time>/` (kept, not deleted) and saves the restored books, so they survive a restart. Before the fix step 3 brought back the error banner and empty books. Storage rule covered by `__tests__/datasafety.test.ts`.
 
 ### UI-ACC-019 · Language switch
 

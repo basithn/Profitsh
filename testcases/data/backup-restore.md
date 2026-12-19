@@ -69,7 +69,7 @@ Screen flows are in `ui/accounts.md` (UI-ACC-013 to 018) and `ui/stock.md` (UI-S
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Negative | Manual | R25-BACKUP, RV-F2 | pilot |
+| P1 | Negative | Unit: __tests__/datasafety.test.ts | R25-BACKUP, RV-F2 | pilot |
 
 **Preconditions:** TD-BAD; also variants with a batch missing `qty`, a sale with `allocations: "x"`, a sale with qty as a string.
 
@@ -77,9 +77,10 @@ Screen flows are in `ui/accounts.md` (UI-ACC-013 to 018) and `ui/stock.md` (UI-S
 1. `parseBackup` of each, then `stockRows` and `weekReport` on any state it returns.
 
 **Expected:**
-- Each file is rejected with an error, or repaired so `stockRows` and `weekReport` don't throw.
+- Each file is rejected as damaged (`parseBackup` returns `damaged: true`); sound backups still parse and `stockRows` and `weekReport` don't throw on them.
+- Settings of the wrong type (language, currency, margin, shelf life) fall back to the defaults instead of being refused.
 
-**Notes:** Known issue RV-F2: TD-BAD is accepted and `stockRows` throws "sale.allocations is not iterable". Add a unit test here when fixed.
+**Notes:** RV-F2 fixed on `claude/pilot-data-fixes`: `findProblem` in `src/lib/persist.ts` checks every record's fields and types. Before the fix TD-BAD was accepted and `stockRows` threw "sale.allocations is not iterable".
 
 ### DATA-BKP-006 · Backup reminder timing
 

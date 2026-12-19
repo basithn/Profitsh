@@ -191,7 +191,7 @@ For on-phone checks use a debuggable build and `adb shell run-as com.profitsh.fi
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Data integrity | Manual | R25-STORAGE, R25-BACKUP, RV-F1 | pilot |
+| P1 | Data integrity | Manual + Unit: __tests__/datasafety.test.ts | R25-STORAGE, R25-BACKUP, RV-F1 | pilot |
 
 **Preconditions:** Load error showing (DATA-STO-011). A good backup.
 
@@ -200,6 +200,7 @@ For on-phone checks use a debuggable build and `adb shell run-as com.profitsh.fi
 2. List `profitsh-data/`; restart the app.
 
 **Expected:**
-- Files now hold the restored books; after restart no banner and the restored books show.
+- `profitsh-data/` now holds only the restored books; the unreadable files are in `profitsh-data-unreadable-<time>/`, unchanged.
+- After restart no banner and the restored books show.
 
-**Notes:** Known issue RV-F1 (see UI-ACC-018): writes stay blocked after the restore, so files are unchanged and the books are lost on restart.
+**Notes:** RV-F1 fixed on `claude/pilot-data-fixes` (see UI-ACC-018). Before the fix writes stayed blocked after the restore, so files were unchanged and the books were lost on restart.

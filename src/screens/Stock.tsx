@@ -4,7 +4,7 @@ import { fishLabel } from '../lib/fish';
 import { TKey } from '../lib/i18n';
 import { addWaste, daysLeft, fmtDate, freshness, round3, stockRows } from '../lib/logic';
 import { fmtMoney } from '../lib/money';
-import { backupDue } from '../lib/persist';
+import { backupReminder } from '../lib/persist';
 import { Batch, WasteReason } from '../lib/types';
 import { shareBackup } from '../state/backup';
 import { useStore } from '../state/store';
@@ -21,7 +21,7 @@ const REASONS: { key: WasteReason; label: TKey }[] = [
 ];
 
 export default function Stock() {
-  const { state, update, t } = useStore();
+  const { state, update, t, demo } = useStore();
   const now = useNow();
   const cur = state.settings.currency;
   const lang = state.settings.language;
@@ -55,6 +55,8 @@ export default function Stock() {
   };
 
   const backup = async () => {
+    // The sample shop's books must never leave the phone looking like a real backup.
+    if (demo) return;
     const ok = await shareBackup(state, now).catch(() => false);
     if (ok) update((s) => ({ ...s, settings: { ...s.settings, lastBackupAt: now } }));
     else Alert.alert(t('shareUnavailable'));
@@ -62,7 +64,7 @@ export default function Stock() {
 
   return (
     <Screen>
-      {backupDue(state, now) && <Banner tone="warn" text={t('backupDue')} action={t('backupNow')} onAction={backup} />}
+      {backupReminder(state, now, demo) && <Banner tone="warn" text={t('backupDue')} action={t('backupNow')} onAction={backup} />}
 
       <ChipRow style={{ marginBottom: 12 }}>
         <InfoChip label={t('inColdRoom')} value={`${totalKg.toFixed(1)} ${t('kg')}`} tone="brand" />

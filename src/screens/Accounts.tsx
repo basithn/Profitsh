@@ -5,7 +5,8 @@ import { LANGS, TKey } from '../lib/i18n';
 import { dayRange, DAY, fmtDate, periodReport, weekRange } from '../lib/logic';
 import { addExpense, deleteExpense, EXPENSE_CATEGORIES, fmtMoney } from '../lib/money';
 import { ExpenseCategory } from '../lib/types';
-import { pickBackup, shareBackup } from '../state/backup';
+import { shareBackup } from '../state/backup';
+import { useRestore } from '../state/useRestore';
 import { cloud, useCloudStatus } from '../state/cloud';
 import { useStore } from '../state/store';
 import { useNow } from '../state/useNow';
@@ -16,7 +17,7 @@ const EXP_LABEL: Record<ExpenseCategory, TKey> = {
 };
 
 export default function Accounts() {
-  const { state, update, replace, t, demo, startDemo, endDemo } = useStore();
+  const { state, update, t, demo, startDemo, endDemo } = useStore();
   const now = useNow();
   const cur = state.settings.currency;
   const lang = state.settings.language;
@@ -57,20 +58,13 @@ export default function Accounts() {
   };
 
   const backup = async () => {
+    if (demo) return;
     const ok = await shareBackup(state, now).catch(() => false);
     if (ok) update((s) => ({ ...s, settings: { ...s.settings, lastBackupAt: now } }));
     else Alert.alert(t('shareUnavailable'));
   };
 
-  const restore = async () => {
-    const res = await pickBackup().catch(() => ({ error: 'bad' as const }));
-    if (!res) return;
-    if ('error' in res) return Alert.alert(t('restoreBad'));
-    Alert.alert(t('restoreTitle'), t('restoreBody', res.summary), [
-      { text: t('cancel'), style: 'cancel' },
-      { text: t('replace'), style: 'destructive', onPress: () => { replace(res.state); Alert.alert(t('restoreDone')); } },
-    ]);
-  };
+  const restore = useRestore();
 
   return (
     <Screen>

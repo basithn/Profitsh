@@ -71,8 +71,10 @@
 
 **Expected:**
 - An error screen with a way out (for example Restore from file) instead of a crash loop.
+- Damaged books already on the phone open with the load-error banner (as UI-NAV-005), not a crash.
+- If a screen still fails to draw: "Something went wrong on this screen. Your saved books are safe." with Try again and Restore from file; other tabs still open.
 
-**Notes:** No error boundary today; part of RV-F2.
+**Notes:** Fixed on `claude/pilot-data-fixes` as part of RV-F2: books with broken records count as unreadable, and each tab has an error screen. To see the error screen on purpose you need a debug build that throws in a screen.
 
 ### NFR-REL-003 · Works fully offline
 

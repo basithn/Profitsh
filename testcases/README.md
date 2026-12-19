@@ -125,7 +125,7 @@ Cash ₹1,230, UPI ₹480, cash in drawer ₹1,030, "Sold 3 kg · bought 30 kg (
 
 **TD-3 — sample shop.** On `demo` builds: Accounts > Selvam Fish Stall > Open Selvam Fish Stall (21 days of made-up trading).
 
-**TD-BAD — damaged backup.** A file that parses but has a sale with no `allocations`:
+**TD-BAD — damaged backup.** A file that parses but has a sale with no `allocations` (refused as damaged since the RV-F2 fix):
 
 ```json
 {"app":"profitsh","version":2,"exportedAt":1,"state":{"batches":[{"id":"b1","variety":"Seer","qty":5,"costPerKg":800,"purchasedAt":1797000000000,"expiresAt":1797100000000}],"sales":[{"id":"s1","variety":"Seer","qty":1,"pricePerKg":900,"date":1797050000000}]}}

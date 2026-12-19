@@ -1,13 +1,41 @@
 import { StatusBar } from 'expo-status-bar';
-import React, { useState } from 'react';
+import React, { Component, ReactNode, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import Accounts from './src/screens/Accounts';
 import Buy from './src/screens/Buy';
 import Sell from './src/screens/Sell';
 import Stock from './src/screens/Stock';
 import { StoreProvider, useStore } from './src/state/store';
-import { Banner, C } from './src/components/ui';
+import { Banner, Btn, C } from './src/components/ui';
+import { useRestore } from './src/state/useRestore';
 import { TKey } from './src/lib/i18n';
+
+/**
+ * Catches a crash while drawing a screen (for example from damaged books) and shows a way out,
+ * instead of closing the app on every launch.
+ */
+class ScreenGuard extends Component<{ children: ReactNode; fallback: (retry: () => void) => ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  retry = () => this.setState({ failed: false });
+  render() {
+    return this.state.failed ? this.props.fallback(this.retry) : this.props.children;
+  }
+}
+
+function ScreenError({ retry }: { retry: () => void }) {
+  const { t, demo } = useStore();
+  const restore = useRestore(retry);
+  return (
+    <View style={{ padding: 16 }}>
+      <Banner tone="bad" text={t('screenError')} />
+      <Btn title={t('screenRetry')} onPress={retry} style={{ marginTop: 12 }} />
+      {!demo && <Btn kind="ghost" title={t('restore')} onPress={restore} style={{ marginTop: 10 }} />}
+    </View>
+  );
+}
 
 const TABS: { key: Tab; label: TKey; icon: string }[] = [
   { key: 'sell', label: 'tabSell', icon: '🐟' },
@@ -44,10 +72,13 @@ function Shell() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {loaded && (
           <View style={{ flex: 1 }}>
-            {tab === 'sell' && <Sell />}
-            {tab === 'stock' && <Stock />}
-            {tab === 'buy' && <Buy onSaved={() => setTab('stock')} />}
-            {tab === 'accounts' && <Accounts />}
+            {/* Keyed by tab, so moving to another tab also clears an error. */}
+            <ScreenGuard key={tab} fallback={(retry) => <ScreenError retry={retry} />}>
+              {tab === 'sell' && <Sell />}
+              {tab === 'stock' && <Stock />}
+              {tab === 'buy' && <Buy onSaved={() => setTab('stock')} />}
+              {tab === 'accounts' && <Accounts />}
+            </ScreenGuard>
           </View>
         )}
       </KeyboardAvoidingView>

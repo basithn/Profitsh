@@ -72,7 +72,7 @@ The shop name and figures are made up. Its books live in memory only and must ne
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Security | Manual | R3-DEMO, RV-F4 | demo |
+| P1 | Security | Manual + Unit: __tests__/datasafety.test.ts | R3-DEMO, RV-F4 | demo |
 
 **Preconditions:** Sample shop open (its last backup is set to 2 days ago).
 
@@ -83,7 +83,7 @@ The shop name and figures are made up. Its books live in memory only and must ne
 **Expected:**
 - No "Back up now" banner in the sample shop; nothing offers to share the sample books as a backup.
 
-**Notes:** Known issue RV-F4: the Stock banner is not hidden in the sample shop, so "Back up now" shares Selvam Fish Stall's books as a normal backup file, and restoring that file would replace real books.
+**Notes:** RV-F4 fixed on `claude/pilot-data-fixes`: the Stock reminder is hidden in the sample shop and Back up now does nothing there (rule `backupReminder` covered by `__tests__/datasafety.test.ts`). Before the fix the Stock banner was not hidden, so "Back up now" shared Selvam Fish Stall's books as a normal backup file, and restoring that file would replace real books.
 
 ### UI-DEMO-006 · Sample shop uses the owner's language and target margin 20%
 

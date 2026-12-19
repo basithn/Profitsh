@@ -154,6 +154,10 @@ const en = {
   restoreBody: 'The file has {sales} sales and {batches} stock batches. Everything now on this phone will be replaced.',
   restoreDone: 'Restored.',
   restoreBad: 'This file is not a Profitsh backup.',
+  restoreDamaged: 'This backup file is damaged, so it was not used. Your books are unchanged.',
+  restoreFailed: 'Could not restore. Nothing was changed. Try again.',
+  screenError: 'Something went wrong on this screen. Your saved books are safe.',
+  screenRetry: 'Try again',
 
   // demo shop (Selvam Fish Stall, invented; see src/lib/demo.ts)
   demoTitle: 'Selvam Fish Stall',
@@ -316,6 +320,10 @@ const ta: Partial<Record<TKey, string>> = {
   restoreBody: 'ஃபைலில் {sales} விற்பனை, {batches} ஸ்டாக் உள்ளன. இப்போது உள்ளவை மாற்றப்படும்.',
   restoreDone: 'மீட்டெடுக்கப்பட்டது.',
   restoreBad: 'இது Profitsh பேக்கப் ஃபைல் அல்ல.',
+  restoreDamaged: 'இந்த பேக்கப் ஃபைல் சேதமாயிருக்கு, அதனால பயன்படுத்தல. உங்க கணக்கு அப்படியே இருக்கு.',
+  restoreFailed: 'மீட்டெடுக்க முடியல. எதுவும் மாறல. மறுபடியும் முயற்சி பண்ணுங்க.',
+  screenError: 'இந்த ஸ்கிரீன்ல ஏதோ பிரச்சனை. உங்க சேவ் பண்ண கணக்கு பத்திரமா இருக்கு.',
+  screenRetry: 'மறுபடியும் முயற்சி',
   demoTitle: 'செல்வம் மீன் கடை',
   demoHelp: 'செல்வம் மீன் கடையை திறந்து, 3 வாரம் வாங்கல் விற்பனையோட ஆப் எப்படி இருக்கும்னு பாருங்க. உங்க கணக்கு அப்படியே இருக்கும்; அங்க பண்றது எதுவும் சேவ் ஆகாது.',
   demoStart: 'செல்வம் மீன் கடையை திற',
