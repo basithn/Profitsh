@@ -6,6 +6,7 @@ import { demoState } from '../lib/demo';
 import { translate, TKey } from '../lib/i18n';
 import { fromChunks, isChunkName, normalizeState, toChunks } from '../lib/persist';
 import { emptyState, State } from '../lib/types';
+import { cloud } from './cloud';
 
 /** v1.0 kept everything under one AsyncStorage key. Read once to migrate, never written again. */
 const LEGACY_KEY = 'profitsh:v1';
@@ -96,6 +97,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             delete written.current[name];
           }
         setSaveError(false);
+        // Only what is safely on the phone goes to the cloud copy.
+        cloud.notify(next);
       } catch {
         setSaveError(true);
       }
@@ -127,7 +130,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           next = null;
         }
         if (next) persist(next);
-      }
+      } else if (next) cloud.notify(next);
       if (next) {
         ref.current = next;
         realRef.current = next;

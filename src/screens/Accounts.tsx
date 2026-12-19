@@ -6,6 +6,7 @@ import { dayRange, DAY, fmtDate, periodReport, weekRange } from '../lib/logic';
 import { addExpense, deleteExpense, EXPENSE_CATEGORIES, fmtMoney } from '../lib/money';
 import { ExpenseCategory } from '../lib/types';
 import { pickBackup, shareBackup } from '../state/backup';
+import { cloud, useCloudStatus } from '../state/cloud';
 import { useStore } from '../state/store';
 import { useNow } from '../state/useNow';
 import { Btn, C, Card, Chip, ChipRow, DateNav, Empty, Field, H, InfoChip, Num, Pill, Row, Screen, Seg, toneForMargin } from '../components/ui';
@@ -170,6 +171,8 @@ export default function Accounts() {
         <Btn kind="ghost" title={t('restore')} onPress={restore} style={{ marginTop: 10 }} />
       </Card>}
 
+      {cloud.enabled && <CloudCard />}
+
       <Card>
         <H>{t('settings')}</H>
         <Text style={{ color: C.sub, fontWeight: '600', marginBottom: 6, fontSize: 12 }}>{t('language')}</Text>
@@ -189,5 +192,32 @@ export default function Accounts() {
           : <Btn kind="ghost" title={t('demoStart')} onPress={startDemo} />}
       </Card>
     </Screen>
+  );
+}
+
+/** Shown only in builds that have Firebase config. */
+function CloudCard() {
+  const { t } = useStore();
+  const st = useCloudStatus();
+  const time = (ms: number) => {
+    const d = new Date(ms);
+    return `${fmtDate(ms)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
+  const line =
+    st.phase === 'synced' ? t('cloudSynced', { time: st.lastSyncedAt ? time(st.lastSyncedAt) : '' })
+    : st.phase === 'sending' ? t('cloudSending')
+    : st.phase === 'offline' ? t('cloudOffline')
+    : st.phase === 'error' ? t('cloudError', { error: st.error ?? '' })
+    : t('cloudConnecting');
+  const tone = st.phase === 'synced' ? C.good : st.phase === 'error' ? C.bad : C.sub;
+  return (
+    <Card>
+      <H sub={t('cloudHelp')}>{t('cloud')}</H>
+      <Text style={{ color: tone, fontWeight: '700', marginBottom: 6 }}>{line}</Text>
+      {st.uid && (
+        <Text selectable style={{ color: C.sub, fontSize: 12, marginBottom: 10 }}>{t('cloudShopId', { id: st.uid })}</Text>
+      )}
+      {st.uid && <Btn kind="ghost" title={t('cloudResend')} onPress={() => cloud.resendAll()} />}
+    </Card>
   );
 }

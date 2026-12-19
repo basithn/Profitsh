@@ -134,7 +134,7 @@ Profitsh-ல துறைமுகத்துல வாங்கினதுல
 - Phone screenshots: at least 2, best 4 to 8, taken on your phone with some real-looking data: **Sell** (fish chosen, weight and price filled), **Stock**, **Buy**, **Accounts** (Day view). Add a Tamil set under the Tamil translation if you like.
 
 **Category:** Business. **Tags:** pick the closest to "Business" / "Productivity".
-**Contact email:** your developer email (Play shows it publicly).
+**Contact email:** abdulbasithn2@gmail.com (Play shows it publicly; the privacy policy gives the same address).
 
 ## Step 5. App content answers
 
@@ -145,7 +145,7 @@ Profitsh-ல துறைமுகத்துல வாங்கினதுல
 | App access | All functionality is available without special access (no login) |
 | Content rating | Questionnaire: utility / business app, no violence, no user chat, no gambling, no location sharing. Expected result: Everyone / 3+ |
 | Target audience | 18 and over |
-| Data safety | **No data collected, no data shared.** The app sends nothing off the phone. A backup only leaves the phone when the owner shares the file themselves. Answer "No" to data collection |
+| Data safety | **No data collected, no data shared.** The app sends nothing off the phone. A backup only leaves the phone when the owner shares the file themselves. Answer "No" to data collection. This holds because the Play build has the optional Firebase cloud copy off ([`FIREBASE-SETUP.md`](FIREBASE-SETUP.md)); turning it on there would need new answers here and in the privacy policy |
 | Government app | No |
 | Financial features | Profitsh is a bookkeeping tool: no loans, payments, banking or investing. Pick the option for an app with no financial services, if the list shows one; otherwise choose the closest and describe it as "shop bookkeeping only" |
 | Health | No |

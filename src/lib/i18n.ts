@@ -163,6 +163,17 @@ const en = {
   demoBanner: 'Selvam Fish Stall',
   replace: 'Replace',
   shareUnavailable: 'Sharing is not available on this phone.',
+
+  // cloud copy (Firebase)
+  cloud: 'Cloud copy (Firebase)',
+  cloudHelp: 'When the phone has internet, your books (purchases, sales, expenses, stock, settings) and the phone model are copied to the Profitsh developer\'s Firebase. Ask abdulbasithn2@gmail.com to delete them. The app works the same without internet.',
+  cloudConnecting: 'Connecting…',
+  cloudOffline: 'No internet. Changes will go up when the phone is back online.',
+  cloudSending: 'Sending…',
+  cloudSynced: 'Up to date · {time}',
+  cloudError: 'Not sent: {error}',
+  cloudShopId: 'Shop ID in Firebase: {id}',
+  cloudResend: 'Send everything again',
 };
 
 export type TKey = keyof typeof en;
@@ -312,6 +323,15 @@ const ta: Partial<Record<TKey, string>> = {
   demoBanner: 'செல்வம் மீன் கடை',
   replace: 'மாற்று',
   shareUnavailable: 'இந்த ஃபோனில் பகிர முடியாது.',
+  cloud: 'கிளவுட் காப்பி (Firebase)',
+  cloudHelp: 'நெட் இருக்கும்போது உங்க கணக்கு (வாங்கினது, விற்பனை, செலவு, ஸ்டாக், செட்டிங்ஸ்), போன் மாடல் எல்லாம் Profitsh டெவலப்பரோட Firebase-க்கு காப்பி ஆகும். அழிக்கணும்னா abdulbasithn2@gmail.com-க்கு சொல்லுங்க. நெட் இல்லைன்னாலும் ஆப் வழக்கம் போல வேலை செய்யும்.',
+  cloudConnecting: 'கனெக்ட் ஆகுது…',
+  cloudOffline: 'நெட் இல்ல. நெட் வந்ததும் அனுப்பிடும்.',
+  cloudSending: 'அனுப்புது…',
+  cloudSynced: 'எல்லாம் அனுப்பியாச்சு · {time}',
+  cloudError: 'அனுப்ப முடியல: {error}',
+  cloudShopId: 'Firebase-ல கடை ID: {id}',
+  cloudResend: 'எல்லாத்தையும் திரும்ப அனுப்பு',
   ofBought: '{qty}-ல் · வாங்கியது {date}',
   costUseBy: 'அடக்கம் {cur}{cost}/கிலோ · {date} வரை',
   soldBought: 'விற்றது {sold} கிலோ · வாங்கியது {bought} கிலோ ({value})',
