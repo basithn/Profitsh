@@ -76,12 +76,20 @@ alive() { adb shell pidof "$PKG" >/dev/null 2>&1; }
 crashed() { adb logcat -d 2>/dev/null | grep -q -E "FATAL EXCEPTION|AndroidRuntime: FATAL|ReactNativeJS: .*(TypeError|Unhandled JS Exception)"; }
 launch() { adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6; }
 stop() { adb shell am force-stop "$PKG"; sleep 1; }
-# tab NAME: tap a tab in the bottom bar
+focused() { adb shell dumpsys window | grep -m1 mCurrentFocus | grep -q "$PKG"; }
+# tab NAME: tap a tab in the bottom bar. Taps the tab's icon, just above its label, so the tap stays
+# clear of the system's gesture area at the very bottom of the screen.
 tab() {
-  local xy
+  local b
   nokeyboard
+  focused || { echo "   (app was not in front; bringing it back)"; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 3; }
   for _ in $(seq 10); do
-    dump; xy=$(node "$HERE/ui.js" /tmp/u.xml "^$1\$" "$H" any) && { adb shell input tap $xy; sleep 2; return 0; }
+    dump; b=$(node "$HERE/ui.js" /tmp/u.xml "^$1\$" "$H" any --bounds) && {
+      set -- "$1" $b
+      adb shell input tap $(( ($2 + $4) / 2 )) $(( $3 - 25 )); sleep 2
+      focused || echo "   (after tapping the $1 tab the app was no longer in front)"
+      return 0
+    }
     sleep 1
   done
   echo "   (could not find the $1 tab)"; explain "tab $1"; return 1
@@ -121,6 +129,11 @@ pick() {
 launch
 if alive && hastab Sell && hastab Accounts && ! crashed; then record "Smoke (fresh install)" PASS "App opens on Sell with empty books"; else record "Smoke (fresh install)" FAIL "App did not open cleanly"; fi
 shot 00-fresh
+# Where the tab bar sits relative to the system navigation area (for UI-NAV-007, safe area).
+dump
+TABB=$(node "$HERE/ui.js" /tmp/u.xml '^Accounts$' "$H" any --bounds)
+NAVB=$(adb shell dumpsys window windows 2>/dev/null | grep -A3 -m1 'NavigationBar' | grep -o -m1 'frame=\[[0-9,]*\]\[[0-9,]*\]')
+record "UI-NAV-007 (observation)" "INFO" "Accounts tab label bounds (x1 y1 x2 y2): $TABB; screen ${W}x${H}; navigation bar $NAVB"
 
 # ---------- NFR-REL-002 (part): broken records on the phone open with the banner, not a crash ----------
 stop; clear_books

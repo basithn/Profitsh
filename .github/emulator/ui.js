@@ -5,6 +5,7 @@
 // Prints "x y" (centre of the first match that is on screen) and exits 0, or exits 1 if none.
 const fs = require('fs');
 const [file, pattern, h, where] = process.argv.slice(2);
+const wantBounds = process.argv.includes('--bounds');
 const height = Number(h) || 1e9;
 const xml = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
 const re = new RegExp(pattern, 'i');
@@ -32,7 +33,7 @@ for (const m of xml.matchAll(/<node [^>]*>/g)) {
   const y = Math.round((y1 + y2) / 2);
   if (y2 <= y1 || y <= 0 || y >= height) continue; // off screen
   if (where !== 'any' && y >= height * 0.9) continue; // under the tab bar
-  console.log(`${x} ${y}`);
+  console.log(wantBounds ? `${x1} ${y1} ${x2} ${y2}` : `${x} ${y}`);
   process.exit(0);
 }
 process.exit(1);
