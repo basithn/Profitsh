@@ -65,7 +65,10 @@ explain() {
   echo "   --- screen at this point ($1) ---"
   adb shell dumpsys window | grep -m1 -E "mCurrentFocus" | sed 's/^/   /'
   adb shell dumpsys input_method | grep -m1 -o "mInputShown=[a-z]*" | sed 's/^/   /'
-  dump; node "$HERE/ui.js" /tmp/u.xml --list | head -60
+  echo "   app running: $(alive && echo yes || echo no)"
+  dump; node "$HERE/ui.js" /tmp/u.xml --list | head -40
+  echo "   --- log ---"
+  adb logcat -d 2>/dev/null | grep -E "AndroidRuntime|FATAL|ReactNativeJS|ReactNative|profitsh|ActivityManager: (Process|Killing)|DocumentsUI" | tail -40 | sed 's/^/   /'
 }
 # The on-screen keyboard hides the tab bar; close it if it is open.
 nokeyboard() { adb shell dumpsys input_method | grep -q "mInputShown=true" && { adb shell input keyevent 4; sleep 1; }; return 0; }
@@ -151,8 +154,11 @@ fi
 
 # ---------- UI-ACC-018 + DATA-STO-013: restore while books can't be read ----------
 tab Accounts
+sleep 2
 STEP=ok
-scrolltap '^Restore from file$' || STEP="no Restore button"
+if ! alive || crashed; then STEP="app closed after opening Accounts"; explain "after Accounts tab"; fi
+shot 02b-accounts
+[ "$STEP" = ok ] && { scrolltap '^Restore from file$' || STEP="no Restore button"; }
 [ "$STEP" = ok ] && { pick good-backup.json || STEP="file picker"; }
 [ "$STEP" = ok ] && { waitfor 'Replace all data on this phone' 10 || STEP="no Replace dialog"; }
 DIALOG=no; has '1 sales and 1 stock batches' && DIALOG=yes
