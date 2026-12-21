@@ -77,16 +77,16 @@ crashed() { adb logcat -d 2>/dev/null | grep -q -E "FATAL EXCEPTION|AndroidRunti
 launch() { adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6; }
 stop() { adb shell am force-stop "$PKG"; sleep 1; }
 focused() { adb shell dumpsys window | grep -m1 mCurrentFocus | grep -q "$PKG"; }
-# tab NAME: tap a tab in the bottom bar. Taps the tab's icon, just above its label, so the tap stays
-# clear of the system's gesture area at the very bottom of the screen.
+# tab NAME: tap a tab in the bottom bar. Taps the top strip of the tab button: on this emulator the
+# rest of the tab bar lies behind the system navigation bar, where taps go to the system instead.
 tab() {
   local b
   nokeyboard
   focused || { echo "   (app was not in front; bringing it back)"; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 3; }
   for _ in $(seq 10); do
-    dump; b=$(node "$HERE/ui.js" /tmp/u.xml "^$1\$" "$H" any --bounds) && {
+    dump; b=$(node "$HERE/ui.js" /tmp/u.xml ", $1\$" "$H" any --bounds) && {
       set -- "$1" $b
-      adb shell input tap $(( ($2 + $4) / 2 )) $(( $3 - 25 )); sleep 2
+      adb shell input tap $(( ($2 + $4) / 2 )) $(( $3 + 20 )); sleep 2
       focused || echo "   (after tapping the $1 tab the app was no longer in front)"
       return 0
     }
@@ -129,11 +129,22 @@ pick() {
 launch
 if alive && hastab Sell && hastab Accounts && ! crashed; then record "Smoke (fresh install)" PASS "App opens on Sell with empty books"; else record "Smoke (fresh install)" FAIL "App did not open cleanly"; fi
 shot 00-fresh
-# Where the tab bar sits relative to the system navigation area (for UI-NAV-007, safe area).
+# UI-NAV-007 (safe area): is the tab bar drawn behind the system navigation bar?
 dump
-TABB=$(node "$HERE/ui.js" /tmp/u.xml '^Accounts$' "$H" any --bounds)
-NAVB=$(adb shell dumpsys window windows 2>/dev/null | grep -A3 -m1 'NavigationBar' | grep -o -m1 'frame=\[[0-9,]*\]\[[0-9,]*\]')
-record "UI-NAV-007 (observation)" "INFO" "Accounts tab label bounds (x1 y1 x2 y2): $TABB; screen ${W}x${H}; navigation bar $NAVB"
+TABB=$(node "$HERE/ui.js" /tmp/u.xml ', Accounts$' "$H" any --bounds)
+NAVMODE=$(adb shell settings get secure navigation_mode | tr -d '\r')
+NAVF=$(adb shell dumpsys window | grep -o -m1 'navigationBars frame=\[[0-9,]*\]\[[0-9,]*\]')
+NAVTOP=$(echo "$NAVF" | sed -n 's/.*frame=\[[0-9]*,\([0-9]*\)\].*/\1/p')
+TABBOTTOM=$(echo "$TABB" | awk '{print $4}')
+if [ -n "$NAVTOP" ] && [ -n "$TABBOTTOM" ]; then
+  if [ "$TABBOTTOM" -gt "$NAVTOP" ]; then
+    record "UI-NAV-007" FAIL "Tab bar ends at y=$TABBOTTOM but the system navigation bar starts at y=$NAVTOP (navigation_mode=$NAVMODE, $NAVF): the tab labels sit behind it, and a tap on the Accounts label hits the system's Recents button"
+  else
+    record "UI-NAV-007" PASS "Tab bar ends at y=$TABBOTTOM, above the navigation bar at y=$NAVTOP (navigation_mode=$NAVMODE)"
+  fi
+else
+  record "UI-NAV-007" "NOT RUN" "Could not read positions (tab: '$TABB', navigation bar: '$NAVF')"
+fi
 
 # ---------- NFR-REL-002 (part): broken records on the phone open with the banner, not a crash ----------
 stop; clear_books
