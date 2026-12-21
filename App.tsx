@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { Component, ReactNode, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Accounts from './src/screens/Accounts';
 import Buy from './src/screens/Buy';
 import Sell from './src/screens/Sell';
@@ -49,10 +50,13 @@ function Shell() {
   const { loaded, saveError, loadError, t, demo, endDemo } = useStore();
   // Open on Sell: at a busy counter the first thing needed is recording a sale.
   const [tab, setTab] = useState<Tab>('sell');
+  // The app draws edge to edge (behind the status bar and the system navigation bar), so keep the
+  // header below the status bar / camera cut-out and the tab bar above the navigation buttons.
+  const insets = useSafeAreaInsets();
   return (
-    <SafeAreaView style={styles.root}>
+    <View style={[styles.root, { paddingLeft: insets.left, paddingRight: insets.right }]}>
       <StatusBar style="light" />
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Text style={styles.title}>{t('appName')}</Text>
         <Text style={styles.sub}>{t('appSub')}</Text>
       </View>
@@ -82,7 +86,7 @@ function Shell() {
           </View>
         )}
       </KeyboardAvoidingView>
-      <View style={styles.bar}>
+      <View style={[styles.bar, { paddingBottom: insets.bottom + 6 }]}>
         {TABS.map((x) => (
           <Pressable key={x.key} style={styles.tab} onPress={() => setTab(x.key)}>
             <Text style={{ fontSize: 22 }}>{x.icon}</Text>
@@ -90,21 +94,23 @@ function Shell() {
           </Pressable>
         ))}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
 export default function App() {
   return (
-    <StoreProvider>
-      <Shell />
-    </StoreProvider>
+    <SafeAreaProvider>
+      <StoreProvider>
+        <Shell />
+      </StoreProvider>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
-  header: { backgroundColor: C.brandDark, paddingHorizontal: 16, paddingTop: 34, paddingBottom: 12 },
+  header: { backgroundColor: C.brandDark, paddingHorizontal: 16, paddingBottom: 12 },
   title: { color: '#fff', fontSize: 20, fontWeight: '800' },
   sub: { color: '#A9D3E0', fontSize: 12 },
   bar: { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: C.line, paddingBottom: 6 },

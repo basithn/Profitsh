@@ -77,16 +77,14 @@ crashed() { adb logcat -d 2>/dev/null | grep -q -E "FATAL EXCEPTION|AndroidRunti
 launch() { adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6; }
 stop() { adb shell am force-stop "$PKG"; sleep 1; }
 focused() { adb shell dumpsys window | grep -m1 mCurrentFocus | grep -q "$PKG"; }
-# tab NAME: tap a tab in the bottom bar. Taps the top strip of the tab button: on this emulator the
-# rest of the tab bar lies behind the system navigation bar, where taps go to the system instead.
+# tab NAME: tap a tab's label in the bottom bar, the way an owner would.
 tab() {
-  local b
+  local xy
   nokeyboard
   focused || { echo "   (app was not in front; bringing it back)"; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 3; }
   for _ in $(seq 10); do
-    dump; b=$(node "$HERE/ui.js" /tmp/u.xml ", $1\$" "$H" any --bounds) && {
-      set -- "$1" $b
-      adb shell input tap $(( ($2 + $4) / 2 )) $(( $3 + 20 )); sleep 2
+    dump; xy=$(node "$HERE/ui.js" /tmp/u.xml "^$1\$" "$H" any) && {
+      adb shell input tap $xy; sleep 2
       focused || echo "   (after tapping the $1 tab the app was no longer in front)"
       return 0
     }
@@ -129,22 +127,30 @@ pick() {
 launch
 if alive && hastab Sell && hastab Accounts && ! crashed; then record "Smoke (fresh install)" PASS "App opens on Sell with empty books"; else record "Smoke (fresh install)" FAIL "App did not open cleanly"; fi
 shot 00-fresh
-# UI-NAV-007 (safe area): is the tab bar drawn behind the system navigation bar?
+# UI-NAV-007 (safe area): header below the status bar, tab bar above the navigation bar, tabs work.
 dump
 TABB=$(node "$HERE/ui.js" /tmp/u.xml ', Accounts$' "$H" any --bounds)
+TITLEB=$(node "$HERE/ui.js" /tmp/u.xml '^Profitsh$' "$H" any --bounds)
 NAVMODE=$(adb shell settings get secure navigation_mode | tr -d '\r')
 NAVF=$(adb shell dumpsys window | grep -o -m1 'navigationBars frame=\[[0-9,]*\]\[[0-9,]*\]')
+STATF=$(adb shell dumpsys window | grep -o -m1 'statusBars frame=\[[0-9,]*\]\[[0-9,]*\]')
 NAVTOP=$(echo "$NAVF" | sed -n 's/.*frame=\[[0-9]*,\([0-9]*\)\].*/\1/p')
+STATBOTTOM=$(echo "$STATF" | sed -n 's/.*\]\[[0-9]*,\([0-9]*\)\]$/\1/p')
 TABBOTTOM=$(echo "$TABB" | awk '{print $4}')
-if [ -n "$NAVTOP" ] && [ -n "$TABBOTTOM" ]; then
-  if [ "$TABBOTTOM" -gt "$NAVTOP" ]; then
-    record "UI-NAV-007" FAIL "Tab bar ends at y=$TABBOTTOM but the system navigation bar starts at y=$NAVTOP (navigation_mode=$NAVMODE, $NAVF): the tab labels sit behind it, and a tap on the Accounts label hits the system's Recents button"
+TITLETOP=$(echo "$TITLEB" | awk '{print $2}')
+TABS_WORK=yes
+for T in Accounts Stock Buy Sell; do tab "$T" >/dev/null; focused || TABS_WORK=no; done
+shot 00b-tabs
+if [ -n "$NAVTOP" ] && [ -n "$TABBOTTOM" ] && [ -n "$STATBOTTOM" ] && [ -n "$TITLETOP" ]; then
+  if [ "$TABBOTTOM" -le "$NAVTOP" ] && [ "$TITLETOP" -ge "$STATBOTTOM" ] && [ "$TABS_WORK" = yes ]; then
+    record "UI-NAV-007" PASS "3-button navigation (mode $NAVMODE): tab bar ends at y=$TABBOTTOM, above the navigation bar at y=$NAVTOP; title starts at y=$TITLETOP, below the status bar ending at y=$STATBOTTOM; tapping each tab label stayed in the app"
   else
-    record "UI-NAV-007" PASS "Tab bar ends at y=$TABBOTTOM, above the navigation bar at y=$NAVTOP (navigation_mode=$NAVMODE)"
+    record "UI-NAV-007" FAIL "navigation mode $NAVMODE: tab bar ends y=$TABBOTTOM (navigation bar starts y=$NAVTOP); title starts y=$TITLETOP (status bar ends y=$STATBOTTOM); tab taps stayed in the app=$TABS_WORK"
   fi
 else
-  record "UI-NAV-007" "NOT RUN" "Could not read positions (tab: '$TABB', navigation bar: '$NAVF')"
+  record "UI-NAV-007" "NOT RUN" "Could not read positions (tab '$TABB', title '$TITLEB', $NAVF, $STATF)"
 fi
+record "UI-NAV-007 (keyboard, gesture navigation, notch)" "NOT RUN" "Not covered by this emulator check; needs a real phone"
 
 # ---------- NFR-REL-002 (part): broken records on the phone open with the banner, not a crash ----------
 stop; clear_books
