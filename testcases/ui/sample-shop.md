@@ -83,7 +83,7 @@ The shop name and figures are made up. Its books live in memory only and must ne
 **Expected:**
 - No "Back up now" banner in the sample shop; nothing offers to share the sample books as a backup.
 
-**Notes:** RV-F4 fixed on `claude/pilot-data-fixes`: the Stock reminder is hidden in the sample shop and Back up now does nothing there (rule `backupReminder` covered by `__tests__/datasafety.test.ts`). Before the fix the Stock banner was not hidden, so "Back up now" shared Selvam Fish Stall's books as a normal backup file, and restoring that file would replace real books.
+**Notes:** RV-F4 fixed on `claude/pilot-data-fixes`: the Stock reminder is hidden in the sample shop and Back up now does nothing there (rule `backupReminder` covered by `__tests__/datasafety.test.ts`). Before the fix the Stock banner was not hidden, so "Back up now" shared Selvam Fish Stall's books as a normal backup file, and restoring that file would replace real books. Passed on the emulator run 50770158337 (21 Dec 2026, Android 14 emulator, `Emulator.yml`).
 
 ### UI-DEMO-006 · Sample shop uses the owner's language and target margin 20%
 

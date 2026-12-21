@@ -20,7 +20,7 @@ The single source of truth for what to build next. Development is driven by this
 - [x] Lint setup (`npm run lint`, eslint-config-expo flat config) and added to CI
 - [x] Lint + typecheck + tests run in CI (`CI.yml`) and before the APK build (`Build.yml`)
 - [x] Manual test cases in `testcases/` by screen and by function, with traceability, known issues, Excel sheet and a checker (`npm run testcases`)
-- [~] Emulator run of the readiness-review fix cases (Abdul, 21 Dec 2026): `Emulator.yml` (run by hand) builds the APK, installs it on an Android emulator and checks UI-NAV-005, UI-ACC-017/018, DATA-STO-013, UI-DEMO-004/005 and part of NFR-REL-002 (`.github/emulator/`)
+- [x] Emulator run of the readiness-review fix cases (Abdul, 21 Dec 2026): `Emulator.yml` (run by hand) builds the APK, installs it on an Android emulator and checks UI-NAV-005, UI-ACC-017/018, DATA-STO-013, UI-DEMO-004/005 and part of NFR-REL-002, plus the UI-NAV-007 tab bar position (`.github/emulator/`). All fix cases passed on 21 Dec 2026; UI-NAV-007 fails (tab bar behind the navigation bar, RV-F6)
 
 ## Phase 2.5 — Pilot-ready (v1.1) ✅ — see [`PILOT-ANALYSIS.md`](PILOT-ANALYSIS.md) and [`OWNER-GUIDE.md`](OWNER-GUIDE.md)
 - [x] Safe storage: monthly JSON files via expo-file-system (no AsyncStorage 6 MB / 2 MB-row limit), atomic writes, save-error banner, v1.0 data migrated

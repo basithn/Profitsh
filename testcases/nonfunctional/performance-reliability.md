@@ -74,7 +74,7 @@
 - Damaged books already on the phone open with the load-error banner (as UI-NAV-005), not a crash.
 - If a screen still fails to draw: "Something went wrong on this screen. Your saved books are safe." with Try again and Restore from file; other tabs still open.
 
-**Notes:** Fixed on `claude/pilot-data-fixes` as part of RV-F2: books with broken records count as unreadable, and each tab has an error screen. To see the error screen on purpose you need a debug build that throws in a screen.
+**Notes:** Fixed on `claude/pilot-data-fixes` as part of RV-F2: books with broken records count as unreadable, and each tab has an error screen. To see the error screen on purpose you need a debug build that throws in a screen. Damaged books on the phone opened with the banner, no crash, on the emulator run 50770158337 (21 Dec 2026, Android 14 emulator, `Emulator.yml`); the error screen itself was not triggered.
 
 ### NFR-REL-003 · Works fully offline
 

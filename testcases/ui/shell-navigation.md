@@ -91,7 +91,7 @@ Source: `App.tsx`, `src/state/store.tsx` (load and save errors).
 - Screens open with empty books. The damaged files on the phone are not changed (compare file size and content before and after with `run-as ... ls -l` / `cat`).
 - After reopening, the same banner shows again.
 
-**Notes:** The banner text is fixed English and does not follow the Tamil setting (see known-issues O-01).
+**Notes:** The banner text is fixed English and does not follow the Tamil setting (see known-issues O-01). Passed on the emulator run 50770158337 (21 Dec 2026, Android 14 emulator, `Emulator.yml`).
 
 ### UI-NAV-006 · Load-error banner text in Tamil mode
 
@@ -125,3 +125,5 @@ Source: `App.tsx`, `src/state/store.tsx` (load and save errors).
 - Header text is not under the status bar or camera cut-out.
 - Tab bar is fully tappable and not hidden behind the system navigation bar.
 - The focused field stays visible above the keyboard; the last button on the screen can be reached by scrolling.
+
+**Notes:** Fails on the emulator run 50770158337 (21 Dec 2026, Android 14 emulator, `Emulator.yml`) with 3-button navigation: the tab bar is drawn down to y=2384 on a 2400 px screen, behind the navigation bar (y=2274 to 2400). The tab labels sit under the system buttons, and a tap on the Accounts label opens the system's Recents screen instead. Only a thin strip at the top of each tab button can be tapped. Known issue RV-F6.

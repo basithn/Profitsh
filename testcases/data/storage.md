@@ -203,4 +203,4 @@ For on-phone checks use a debuggable build and `adb shell run-as com.profitsh.fi
 - `profitsh-data/` now holds only the restored books; the unreadable files are in `profitsh-data-unreadable-<time>/`, unchanged.
 - After restart no banner and the restored books show.
 
-**Notes:** RV-F1 fixed on `claude/pilot-data-fixes` (see UI-ACC-018). Before the fix writes stayed blocked after the restore, so files were unchanged and the books were lost on restart.
+**Notes:** RV-F1 fixed on `claude/pilot-data-fixes` (see UI-ACC-018). Before the fix writes stayed blocked after the restore, so files were unchanged and the books were lost on restart. Passed on the emulator run 50770158337 (21 Dec 2026, Android 14 emulator, `Emulator.yml`).
