@@ -5,6 +5,11 @@ name: Emulator test cases
 # Results: the job summary, the log, and the emulator-results artifact (results.md + screenshots).
 on:
   workflow_dispatch:
+  # Also run on working branches when the emulator checks change (a workflow that isn't on the
+  # default branch yet can't be started by hand).
+  push:
+    branches: ['claude/**']
+    paths: ['.github/emulator/**', '.github/workflows/Emulator.yml']
 
 jobs:
   emulator:
