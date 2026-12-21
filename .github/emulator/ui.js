@@ -1,0 +1,24 @@
+// Find an on-screen element in a uiautomator dump by text or content-desc (case-insensitive regex).
+// Usage: node ui.js <dump.xml> <regex> [screenHeight]
+// Prints "x y" (centre of the first match that is on screen) and exits 0, or exits 1 if none.
+const fs = require('fs');
+const [file, pattern, h] = process.argv.slice(2);
+const height = Number(h) || 1e9;
+const xml = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+const re = new RegExp(pattern, 'i');
+const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+for (const m of xml.matchAll(/<node [^>]*>/g)) {
+  const node = m[0];
+  const text = unescape((node.match(/ text="([^"]*)"/) || [])[1] || '');
+  const desc = unescape((node.match(/ content-desc="([^"]*)"/) || [])[1] || '');
+  if (!re.test(text) && !re.test(desc)) continue;
+  const b = node.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+  if (!b) continue;
+  const [x1, y1, x2, y2] = b.slice(1).map(Number);
+  const x = Math.round((x1 + x2) / 2);
+  const y = Math.round((y1 + y2) / 2);
+  if (y2 <= y1 || y <= 0 || y >= height * 0.92) continue; // off screen or under the tab bar
+  console.log(`${x} ${y}`);
+  process.exit(0);
+}
+process.exit(1);

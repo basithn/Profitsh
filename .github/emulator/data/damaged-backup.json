@@ -1,0 +1,1 @@
+{"app":"profitsh","version":2,"exportedAt":1,"state":{"batches":[{"id":"b1","variety":"Seer","qty":5,"costPerKg":800,"purchasedAt":1797000000000,"expiresAt":1797100000000}],"sales":[{"id":"s1","variety":"Seer","qty":1,"pricePerKg":900,"date":1797050000000}]}}

@@ -1,0 +1,218 @@
+#!/usr/bin/env bash
+# Runs the test cases touched by the RV-F1 / RV-F2 / RV-F4 fixes on an Android emulator.
+# Usage: bash .github/emulator/run.sh <path to APK>
+# Needs an emulator image where `adb root` works (AOSP "default" target), so the app's private
+# files can be damaged and inspected without a debuggable build.
+# Writes emulator-results/results.md and screenshots to emulator-results/; exits 1 if any case fails.
+
+APK="$1"
+PKG=com.profitsh.fishledger
+HERE="$(cd "$(dirname "$0")" && pwd)"
+OUT="$PWD/emulator-results"
+DATA_DIR="/data/data/$PKG/files/profitsh-data"
+mkdir -p "$OUT/shots"
+RESULTS="$OUT/results.md"
+FAILED=0
+
+echo "| Case | Result | What was seen |" > "$RESULTS"
+echo "|---|---|---|" >> "$RESULTS"
+record() { echo "| $1 | $2 | $3 |" >> "$RESULTS"; echo "==> $1: $2 — $3"; [ "$2" = FAIL ] && FAILED=1; return 0; }
+shot() { adb exec-out screencap -p > "$OUT/shots/$1.png" 2>/dev/null; }
+
+SIZE=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1)
+W=${SIZE%x*}; H=${SIZE#*x}
+echo "Screen ${W}x${H}"
+
+dump() {
+  for _ in 1 2 3; do
+    adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 && adb shell cat /sdcard/u.xml > /tmp/u.xml 2>/dev/null && grep -q '<node' /tmp/u.xml && return 0
+    sleep 1
+  done
+  return 1
+}
+# has REGEX: element with that text / description is on screen now
+has() { dump; node "$HERE/ui.js" /tmp/u.xml "$1" "$H" >/dev/null; }
+# waitfor REGEX [seconds]
+waitfor() { local n=${2:-20}; for _ in $(seq "$n"); do has "$1" && return 0; sleep 1; done; return 1; }
+# tap REGEX: tap the element, waiting up to 10 s for it
+tap() {
+  local xy
+  for _ in $(seq 10); do
+    dump; xy=$(node "$HERE/ui.js" /tmp/u.xml "$1" "$H") && { adb shell input tap $xy; sleep 1; return 0; }
+    sleep 1
+  done
+  echo "   (could not find '$1' to tap)"; return 1
+}
+# scrolltap REGEX: scroll down the screen until the element shows, then tap it
+scrolltap() {
+  local xy
+  for _ in $(seq 14); do
+    dump; xy=$(node "$HERE/ui.js" /tmp/u.xml "$1" "$H") && { adb shell input tap $xy; sleep 1; return 0; }
+    adb shell input swipe $((W / 2)) $((H * 7 / 10)) $((W / 2)) $((H * 3 / 10)) 300; sleep 1
+  done
+  echo "   (could not find '$1' after scrolling)"; return 1
+}
+# scrollhas REGEX: scroll through the screen looking for the element (does not tap)
+scrollhas() {
+  for _ in $(seq 10); do
+    has "$1" && return 0
+    adb shell input swipe $((W / 2)) $((H * 7 / 10)) $((W / 2)) $((H * 3 / 10)) 300; sleep 1
+  done
+  return 1
+}
+alive() { adb shell pidof "$PKG" >/dev/null 2>&1; }
+crashed() { adb logcat -d 2>/dev/null | grep -q -E "FATAL EXCEPTION|AndroidRuntime: FATAL|ReactNativeJS: .*(TypeError|Unhandled JS Exception)"; }
+launch() { adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6; }
+stop() { adb shell am force-stop "$PKG"; sleep 1; }
+tab() { tap "^$1\$"; sleep 1; }
+APP_UID=""
+# put_file LOCAL NAME: copy a file into the app's books folder, owned by the app
+put_file() {
+  adb push "$1" /data/local/tmp/put.json >/dev/null
+  adb shell "mkdir -p $DATA_DIR && cp /data/local/tmp/put.json $DATA_DIR/$2 && chown -R $APP_UID:$APP_UID /data/data/$PKG/files && restorecon -R /data/data/$PKG/files" >/dev/null 2>&1
+}
+clear_books() { adb shell "rm -rf /data/data/$PKG/files/profitsh-data*"; }
+LOAD_ERR='Saved books could not be read'
+
+# ---------- Setup ----------
+adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+adb install -r "$APK" || { record "Install" FAIL "APK did not install"; exit 1; }
+APP_UID=$(adb shell stat -c %u "/data/data/$PKG" | tr -d '\r')
+adb push "$HERE/data/good-backup.json" /sdcard/Download/good-backup.json >/dev/null
+adb push "$HERE/data/damaged-backup.json" /sdcard/Download/damaged-backup.json >/dev/null
+adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null 2>&1
+
+# Pick a file in the system file picker (opens on Recent; go to Downloads if the file isn't shown).
+pick() {
+  sleep 3
+  if ! waitfor "^$1\$" 4; then
+    tap "Show roots" || tap "Navigate up"
+    tap "^Downloads?\$" || true
+  fi
+  tap "^$1\$"
+}
+
+# ---------- Smoke: fresh install opens ----------
+launch
+if alive && has '^Sell$' && ! crashed; then record "Smoke (fresh install)" PASS "App opens on Sell with empty books"; else record "Smoke (fresh install)" FAIL "App did not open cleanly"; fi
+shot 00-fresh
+
+# ---------- NFR-REL-002 (part): broken records on the phone open with the banner, not a crash ----------
+stop; clear_books
+put_file "$HERE/data/broken-core.json" core.json
+put_file "$HERE/data/broken-log.json" log-2026-12.json
+launch; sleep 2
+if alive && ! crashed && has "$LOAD_ERR"; then
+  record "NFR-REL-002 (damaged records on phone)" PASS "Opens with the load-error banner; no crash"
+else
+  record "NFR-REL-002 (damaged records on phone)" FAIL "alive=$(alive && echo yes || echo no), crash in log=$(crashed && echo yes || echo no), banner=$(has "$LOAD_ERR" && echo yes || echo no)"
+fi
+shot 01-broken-records
+record "NFR-REL-002 (error screen)" "NOT RUN" "Error screen needs a screen that throws; with the fix, damaged books no longer make one throw"
+
+# ---------- UI-NAV-005: unreadable books show the banner and are not changed ----------
+stop; clear_books
+put_file "$HERE/data/good-backup.json" core.json   # placeholder so the folder exists
+adb shell "echo -n '{bad' > $DATA_DIR/core.json"
+BEFORE=$(adb shell cat "$DATA_DIR/core.json" | tr -d '\r')
+launch
+OK1=no; has "$LOAD_ERR" && OK1=yes
+shot 02-load-error
+stop; launch
+OK2=no; has "$LOAD_ERR" && OK2=yes
+AFTER=$(adb shell cat "$DATA_DIR/core.json" | tr -d '\r')
+if [ "$OK1" = yes ] && [ "$OK2" = yes ] && [ "$BEFORE" = "$AFTER" ] && alive; then
+  record "UI-NAV-005" PASS "Banner on open and after reopening; core.json unchanged ('$AFTER')"
+else
+  record "UI-NAV-005" FAIL "banner first=$OK1, after reopen=$OK2, file before='$BEFORE' after='$AFTER'"
+fi
+
+# ---------- UI-ACC-018 + DATA-STO-013: restore while books can't be read ----------
+tab Accounts
+STEP=ok
+scrolltap '^Restore from file$' || STEP="no Restore button"
+[ "$STEP" = ok ] && { pick good-backup.json || STEP="file picker"; }
+[ "$STEP" = ok ] && { waitfor 'Replace all data on this phone' 10 || STEP="no Replace dialog"; }
+DIALOG=no; has '1 sales and 1 stock batches' && DIALOG=yes
+shot 03-restore-dialog
+[ "$STEP" = ok ] && { tap '^Replace$' || STEP="no Replace button"; }
+[ "$STEP" = ok ] && { waitfor '^Restored\.$' 10 || STEP="no Restored message"; }
+shot 04-restored
+tap '^OK$' >/dev/null 2>&1
+BANNER_GONE=no; has "$LOAD_ERR" || BANNER_GONE=yes
+FILES=$(adb shell "ls $DATA_DIR" | tr -d '\r' | tr '\n' ' ')
+ASIDE_DIR=$(adb shell "ls -d /data/data/$PKG/files/profitsh-data-unreadable-*" 2>/dev/null | tr -d '\r' | head -1)
+ASIDE=$( [ -n "$ASIDE_DIR" ] && adb shell cat "$ASIDE_DIR/core.json" | tr -d '\r')
+stop; launch
+NOBANNER_AFTER=no; has "$LOAD_ERR" || NOBANNER_AFTER=yes
+tab Stock
+SEER=no; waitfor 'Seer' 8 && SEER=yes
+shot 05-after-restart-stock
+if [ "$STEP" = ok ] && [ "$DIALOG" = yes ] && [ "$BANNER_GONE" = yes ] && [ "$NOBANNER_AFTER" = yes ] && [ "$SEER" = yes ]; then
+  record "UI-ACC-018" PASS "Dialog showed 1 sale / 1 batch; banner gone after Replace; after reopening no banner and Seer in Stock"
+else
+  record "UI-ACC-018" FAIL "step=$STEP, dialog counts=$DIALOG, banner gone=$BANNER_GONE, no banner after reopen=$NOBANNER_AFTER, Seer in Stock=$SEER"
+fi
+if echo "$FILES" | grep -q core.json && echo "$FILES" | grep -q 'log-' && [ "$ASIDE" = '{bad' ] && [ "$NOBANNER_AFTER" = yes ]; then
+  record "DATA-STO-013" PASS "profitsh-data now: $FILES; unreadable core.json kept in $(basename "$ASIDE_DIR")"
+else
+  record "DATA-STO-013" FAIL "profitsh-data: '$FILES'; side folder: '$ASIDE_DIR' holds '$ASIDE'"
+fi
+
+# ---------- UI-ACC-017: a damaged backup is refused ----------
+tab Accounts
+STEP=ok
+scrolltap '^Restore from file$' || STEP="no Restore button"
+[ "$STEP" = ok ] && { pick damaged-backup.json || STEP="file picker"; }
+REFUSED=no; waitfor 'backup file is damaged' 10 && REFUSED=yes
+NODIALOG=yes; has 'Replace all data on this phone' && NODIALOG=no
+shot 06-damaged-refused
+tap '^OK$' >/dev/null 2>&1
+stop; launch
+tab Stock
+STILL=no; waitfor 'Seer' 8 && STILL=yes
+if [ "$STEP" = ok ] && [ "$REFUSED" = yes ] && [ "$NODIALOG" = yes ] && [ "$STILL" = yes ] && alive && ! crashed; then
+  record "UI-ACC-017" PASS "Refused with the damaged-file message, no Replace dialog; after reopening books unchanged, no crash"
+else
+  record "UI-ACC-017" FAIL "step=$STEP, refused=$REFUSED, no Replace dialog=$NODIALOG, books unchanged=$STILL"
+fi
+
+# ---------- UI-DEMO-004 / UI-DEMO-005: the sample shop is never offered as a backup ----------
+# Control: the owner's own books (restored above, never backed up) do show the reminder on Stock.
+CONTROL=no; has 'No backup in the last 7 days' && CONTROL=yes
+shot 07-owner-stock-reminder
+tab Accounts
+scrolltap '^Open Selvam Fish Stall$'
+INDEMO=no; waitfor '^Back to my books$' 8 && INDEMO=yes
+adb shell input swipe $((W / 2)) $((H * 3 / 10)) $((W / 2)) $((H * 8 / 10)) 200
+NOCARD=yes; scrollhas '^Restore from file$' && NOCARD=no
+scrollhas '^Back up now$' && NOCARD=no
+shot 08-demo-accounts
+if [ "$INDEMO" = yes ] && [ "$NOCARD" = yes ]; then
+  record "UI-DEMO-004" PASS "Sample shop open; no Backup card in Accounts"
+else
+  record "UI-DEMO-004" FAIL "sample shop open=$INDEMO, no backup card=$NOCARD"
+fi
+# Move the clock 6 days forward: the sample shop's last backup (2 days before it opened) is now 8 days old.
+adb shell settings put global auto_time 0
+adb shell "date $(date -u -d '+6 days' +%m%d%H%M%Y.%S)" >/dev/null
+sleep 2
+tab Stock; sleep 2
+NOBANNER=yes; has 'No backup in the last 7 days' && NOBANNER=no
+has '^Back up now$' && NOBANNER=no
+STILLDEMO=no; has '^Back to my books$' && STILLDEMO=yes
+shot 09-demo-stock-plus-6-days
+if [ "$CONTROL" = yes ] && [ "$STILLDEMO" = yes ] && [ "$NOBANNER" = yes ]; then
+  record "UI-DEMO-005" PASS "Owner's Stock shows the reminder (control); sample shop's Stock 6 days later shows none"
+else
+  record "UI-DEMO-005" FAIL "control reminder on owner's Stock=$CONTROL, still in sample shop=$STILLDEMO, no reminder in sample shop=$NOBANNER"
+fi
+adb shell settings put global auto_time 1
+
+echo
+cat "$RESULTS"
+[ -n "$GITHUB_STEP_SUMMARY" ] && { echo "## Emulator test cases"; cat "$RESULTS"; } >> "$GITHUB_STEP_SUMMARY"
+exit $FAILED
