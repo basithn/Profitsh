@@ -64,7 +64,16 @@ alive() { adb shell pidof "$PKG" >/dev/null 2>&1; }
 crashed() { adb logcat -d 2>/dev/null | grep -q -E "FATAL EXCEPTION|AndroidRuntime: FATAL|ReactNativeJS: .*(TypeError|Unhandled JS Exception)"; }
 launch() { adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6; }
 stop() { adb shell am force-stop "$PKG"; sleep 1; }
-tab() { tap "^$1\$"; sleep 1; }
+# tab NAME: tap a tab in the bottom bar
+tab() {
+  local xy
+  for _ in $(seq 10); do
+    dump; xy=$(node "$HERE/ui.js" /tmp/u.xml "^$1\$" "$H" any) && { adb shell input tap $xy; sleep 2; return 0; }
+    sleep 1
+  done
+  echo "   (could not find the $1 tab)"; return 1
+}
+hastab() { dump; node "$HERE/ui.js" /tmp/u.xml "^$1\$" "$H" any >/dev/null; }
 APP_UID=""
 # put_file LOCAL NAME: copy a file into the app's books folder, owned by the app
 put_file() {
@@ -97,7 +106,7 @@ pick() {
 
 # ---------- Smoke: fresh install opens ----------
 launch
-if alive && has '^Sell$' && ! crashed; then record "Smoke (fresh install)" PASS "App opens on Sell with empty books"; else record "Smoke (fresh install)" FAIL "App did not open cleanly"; fi
+if alive && hastab Sell && hastab Accounts && ! crashed; then record "Smoke (fresh install)" PASS "App opens on Sell with empty books"; else record "Smoke (fresh install)" FAIL "App did not open cleanly"; fi
 shot 00-fresh
 
 # ---------- NFR-REL-002 (part): broken records on the phone open with the banner, not a crash ----------

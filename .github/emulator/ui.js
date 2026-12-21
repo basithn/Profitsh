@@ -1,8 +1,10 @@
 // Find an on-screen element in a uiautomator dump by text or content-desc (case-insensitive regex).
-// Usage: node ui.js <dump.xml> <regex> [screenHeight]
+// Usage: node ui.js <dump.xml> <regex> [screenHeight] [any]
+// With `any`, elements in the bottom tab bar count too (otherwise they're skipped, so a scroll
+// target hidden behind the tab bar isn't tapped).
 // Prints "x y" (centre of the first match that is on screen) and exits 0, or exits 1 if none.
 const fs = require('fs');
-const [file, pattern, h] = process.argv.slice(2);
+const [file, pattern, h, where] = process.argv.slice(2);
 const height = Number(h) || 1e9;
 const xml = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
 const re = new RegExp(pattern, 'i');
@@ -17,7 +19,8 @@ for (const m of xml.matchAll(/<node [^>]*>/g)) {
   const [x1, y1, x2, y2] = b.slice(1).map(Number);
   const x = Math.round((x1 + x2) / 2);
   const y = Math.round((y1 + y2) / 2);
-  if (y2 <= y1 || y <= 0 || y >= height * 0.92) continue; // off screen or under the tab bar
+  if (y2 <= y1 || y <= 0 || y >= height) continue; // off screen
+  if (where !== 'any' && y >= height * 0.9) continue; // under the tab bar
   console.log(`${x} ${y}`);
   process.exit(0);
 }
