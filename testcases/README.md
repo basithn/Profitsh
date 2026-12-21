@@ -123,7 +123,7 @@ Expected Accounts > Day (today): net profit ₹260, net margin 15.2%, fish sales
 cleaning charges ₹30, fish cost sold ₹1,250, wastage loss ₹0, shop expenses ₹200,
 Cash ₹1,230, UPI ₹480, cash in drawer ₹1,030, "Sold 3 kg · bought 30 kg (₹12,500)".
 
-**TD-3 — sample shop.** On `demo` builds: Accounts > Selvam Fish Stall > Open Selvam Fish Stall (21 days of made-up trading).
+**TD-3 — sample shop.** On `demo` builds: Accounts > Try a sample shop > Open Selvam Fish Stall (21 days of made-up trading).
 
 **TD-BAD — damaged backup.** A file that parses but has a sale with no `allocations` (refused as damaged since the RV-F2 fix):
 

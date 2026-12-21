@@ -12,11 +12,12 @@ The shop name and figures are made up. Its books live in memory only and must ne
 **Preconditions:** TD-2 (owner's own books).
 
 **Steps:**
-1. Accounts, scroll to the "Selvam Fish Stall" card; read the help text.
+1. Accounts, scroll to the "Try a sample shop" card; read the help text.
 2. Tap "Open Selvam Fish Stall".
 
 **Expected:**
-- Help: "Open Selvam Fish Stall to see the app with 3 weeks of buying and selling. Your own books stay as they are, and nothing you do there is saved."
+- Card heading: "Try a sample shop" (Tamil: "சாம்பிள் கடையை பாருங்க"), so it doesn't read as the owner's shop name.
+- Help: "Selvam Fish Stall is a sample shop with 3 weeks of buying and selling, to show how the app looks in use. Your own books stay as they are, and nothing you do there is saved."
 - A blue strip under the header shows "Selvam Fish Stall" and a "Back to my books" button, on every tab.
 - Sell, Stock and Accounts show the sample shop's fish (Seer, Trevally, Mackerel, Prawn, Sardine, …) with 21 days of history ending now.
 - The card's button changes to "Back to my books".
