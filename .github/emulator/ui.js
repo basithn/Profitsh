@@ -8,6 +8,17 @@ const [file, pattern, h, where] = process.argv.slice(2);
 const height = Number(h) || 1e9;
 const xml = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
 const re = new RegExp(pattern, 'i');
+if (pattern === '--list') {
+  // Debug: print every element that has text or a description, with its bounds.
+  for (const m of xml.matchAll(/<node [^>]*>/g)) {
+    const t = (m[0].match(/ text="([^"]*)"/) || [])[1] || '';
+    const d = (m[0].match(/ content-desc="([^"]*)"/) || [])[1] || '';
+    const b = (m[0].match(/bounds="([^"]*)"/) || [])[1] || '';
+    const c = (m[0].match(/ class="([^"]*)"/) || [])[1] || '';
+    if (t || d) console.log(`   ${b} ${c.split('.').pop()} text="${t}" desc="${d}"`);
+  }
+  process.exit(0);
+}
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 for (const m of xml.matchAll(/<node [^>]*>/g)) {
   const node = m[0];

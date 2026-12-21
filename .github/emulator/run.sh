@@ -41,25 +41,34 @@ tap() {
     dump; xy=$(node "$HERE/ui.js" /tmp/u.xml "$1" "$H") && { adb shell input tap $xy; sleep 1; return 0; }
     sleep 1
   done
-  echo "   (could not find '$1' to tap)"; return 1
+  echo "   (could not find '$1' to tap)"; explain "tap $1"; return 1
 }
 # scrolltap REGEX: scroll down the screen until the element shows, then tap it
 scrolltap() {
   local xy
   for _ in $(seq 14); do
     dump; xy=$(node "$HERE/ui.js" /tmp/u.xml "$1" "$H") && { adb shell input tap $xy; sleep 1; return 0; }
-    adb shell input swipe $((W / 2)) $((H * 7 / 10)) $((W / 2)) $((H * 3 / 10)) 300; sleep 1
+    adb shell input swipe $((W - 20)) $((H * 7 / 10)) $((W - 20)) $((H * 3 / 10)) 400; sleep 1; nokeyboard
   done
-  echo "   (could not find '$1' after scrolling)"; return 1
+  echo "   (could not find '$1' after scrolling)"; explain "scroll to $1"; return 1
 }
 # scrollhas REGEX: scroll through the screen looking for the element (does not tap)
 scrollhas() {
   for _ in $(seq 10); do
     has "$1" && return 0
-    adb shell input swipe $((W / 2)) $((H * 7 / 10)) $((W / 2)) $((H * 3 / 10)) 300; sleep 1
+    adb shell input swipe $((W - 20)) $((H * 7 / 10)) $((W - 20)) $((H * 3 / 10)) 400; sleep 1; nokeyboard
   done
   return 1
 }
+# Print what is on screen (for the log) when a step can't find what it wants.
+explain() {
+  echo "   --- screen at this point ($1) ---"
+  adb shell dumpsys window | grep -m1 -E "mCurrentFocus" | sed 's/^/   /'
+  adb shell dumpsys input_method | grep -m1 -o "mInputShown=[a-z]*" | sed 's/^/   /'
+  dump; node "$HERE/ui.js" /tmp/u.xml --list | head -60
+}
+# The on-screen keyboard hides the tab bar; close it if it is open.
+nokeyboard() { adb shell dumpsys input_method | grep -q "mInputShown=true" && { adb shell input keyevent 4; sleep 1; }; return 0; }
 alive() { adb shell pidof "$PKG" >/dev/null 2>&1; }
 crashed() { adb logcat -d 2>/dev/null | grep -q -E "FATAL EXCEPTION|AndroidRuntime: FATAL|ReactNativeJS: .*(TypeError|Unhandled JS Exception)"; }
 launch() { adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6; }
@@ -67,11 +76,12 @@ stop() { adb shell am force-stop "$PKG"; sleep 1; }
 # tab NAME: tap a tab in the bottom bar
 tab() {
   local xy
+  nokeyboard
   for _ in $(seq 10); do
     dump; xy=$(node "$HERE/ui.js" /tmp/u.xml "^$1\$" "$H" any) && { adb shell input tap $xy; sleep 2; return 0; }
     sleep 1
   done
-  echo "   (could not find the $1 tab)"; return 1
+  echo "   (could not find the $1 tab)"; explain "tab $1"; return 1
 }
 hastab() { dump; node "$HERE/ui.js" /tmp/u.xml "^$1\$" "$H" any >/dev/null; }
 APP_UID=""
