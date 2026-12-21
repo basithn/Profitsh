@@ -12,7 +12,7 @@ When a fix lands, re-run the listed cases, move the row to **Fixed** with the co
 | RV-F3 | Stock math reruns over all history; screens slow down after about 6 months of busy books | NFR-PERF-002, DATA-BKP-010, SYNC-FB-010 | pilot | Open |
 | RV-F4 | In the sample shop, the Stock tab's "Back up now" banner exports Selvam Fish Stall as a normal backup | UI-DEMO-005 | demo | Fixed on `claude/pilot-data-fixes` |
 | RV-F5 | No undo for a purchase, a write-off or a sale from an earlier day | (gap, no case yet: add when undo is designed) | pilot | Open |
-| RV-F6 | Tab bar is drawn behind the system navigation bar: on an Android 14 emulator with 3-button navigation the tab labels are under the system buttons, and tapping Accounts opens Recents | UI-NAV-007 | pilot | Open (fails on emulator, 21 Dec 2026) |
+| RV-F6 | Tab bar is drawn behind the system navigation bar: on an Android 14 emulator with 3-button navigation the tab labels are under the system buttons, and tapping Accounts opens Recents | UI-NAV-007 | pilot | Fixed on `claude/pilot-data-fixes` for 3-button navigation (emulator); gesture, notch and keyboard need a real phone |
 
 ## Observations (not confirmed defects; need a product decision)
 
@@ -33,4 +33,5 @@ When a fix lands, re-run the listed cases, move the row to **Fixed** with the co
 |---|---|---|
 | RV-F1 | `claude/pilot-data-fixes`: restore moves the unreadable files aside and saves the restored books | UI-ACC-018, DATA-STO-013 (unit: `__tests__/datasafety.test.ts`); passed on the emulator run 50770158337 (21 Dec 2026, Android 14 emulator, `Emulator.yml`); real phone still to do |
 | RV-F2 | `claude/pilot-data-fixes`: backups and saved books with broken records are refused; each tab has an error screen | UI-ACC-017, DATA-BKP-005, NFR-REL-002 damaged-books part (unit: `__tests__/datasafety.test.ts`); passed on the emulator run 50770158337 (21 Dec 2026, Android 14 emulator, `Emulator.yml`); real phone still to do |
+| RV-F6 | `claude/pilot-data-fixes`: header and tab bar keep clear of the status and navigation bars | UI-NAV-007 passed on the emulator run 50795395416 (21 Dec 2026) (3-button navigation); real phone still to do |
 | RV-F4 | `claude/pilot-data-fixes`: Stock backup reminder hidden in the sample shop | UI-DEMO-005, UI-DEMO-004 (unit: `__tests__/datasafety.test.ts`); passed on the emulator run 50770158337 (21 Dec 2026, Android 14 emulator, `Emulator.yml`); real phone still to do |

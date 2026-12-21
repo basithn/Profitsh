@@ -20,7 +20,7 @@ The single source of truth for what to build next. Development is driven by this
 - [x] Lint setup (`npm run lint`, eslint-config-expo flat config) and added to CI
 - [x] Lint + typecheck + tests run in CI (`CI.yml`) and before the APK build (`Build.yml`)
 - [x] Manual test cases in `testcases/` by screen and by function, with traceability, known issues, Excel sheet and a checker (`npm run testcases`)
-- [x] Emulator run of the readiness-review fix cases (Abdul, 21 Dec 2026): `Emulator.yml` (run by hand) builds the APK, installs it on an Android emulator and checks UI-NAV-005, UI-ACC-017/018, DATA-STO-013, UI-DEMO-004/005 and part of NFR-REL-002, plus the UI-NAV-007 tab bar position (`.github/emulator/`). All fix cases passed on 21 Dec 2026; UI-NAV-007 fails (tab bar behind the navigation bar, RV-F6)
+- [x] Emulator run of the readiness-review fix cases (Abdul, 21 Dec 2026): `Emulator.yml` (run by hand) builds the APK, installs it on an Android emulator and checks UI-NAV-005, UI-ACC-017/018, DATA-STO-013, UI-DEMO-004/005 and part of NFR-REL-002, plus the UI-NAV-007 tab bar position (`.github/emulator/`). All cases passed on 21 Dec 2026, including UI-NAV-007 after the tab bar fix
 
 ## Phase 2.5 — Pilot-ready (v1.1) ✅ — see [`PILOT-ANALYSIS.md`](PILOT-ANALYSIS.md) and [`OWNER-GUIDE.md`](OWNER-GUIDE.md)
 - [x] Safe storage: monthly JSON files via expo-file-system (no AsyncStorage 6 MB / 2 MB-row limit), atomic writes, save-error banner, v1.0 data migrated
@@ -35,6 +35,7 @@ The single source of truth for what to build next. Development is driven by this
 - [x] Tests for all new logic (`__tests__/pilot.test.ts`)
 - [x] Demo shop "Selvam Fish Stall" (invented name and figures) for pitches and owner demos: Accounts → Open Selvam Fish Stall; the app labels it only by its shop name, with a Back to my books button. 3 weeks of made-up Cash/UPI sales, purchases, cleaning, wastage and daily expenses for the pitch-scenario shop (same fish, prices and costs; 20% target margin) (`src/lib/demo.ts`), held in memory only so the owner's files are never touched; web preview opens it with `?demo=1` (`__tests__/demo.test.ts`)
 - [x] Data safety fixes from the production readiness review (19 Dec 2026): restore after a load error saves the restored books and keeps the unreadable files in `profitsh-data-unreadable-<time>/` (RV-F1); backups and saved books with broken records are refused instead of crashing the app, and each tab has an error screen with Try again / Restore (RV-F2); the Stock backup reminder never offers the sample shop (RV-F4) (`src/state/books.ts`, `__tests__/datasafety.test.ts`)
+- [x] Header and tab bar keep clear of the phone's status and navigation bars (RV-F6, 21 Dec 2026): `react-native-safe-area-context`; before, the tab bar sat behind the navigation buttons and tapping Accounts could open Recents. Checked on an Android 14 emulator with 3-button navigation; gesture navigation and notch phones still to try
 
 ## Phase 2.6 — Google Play ready (v1.2) — see [`PLAY-STORE.md`](PLAY-STORE.md)
 - [x] Profitsh logo (fish with rising profit arrow), adaptive + themed launcher icons, app name "Profitsh"
