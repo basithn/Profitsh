@@ -120,8 +120,9 @@ UI-CLD-004,UI-CLD,ui/cloud-card.md,Error status shows the reason,P2,Negative,Man
 - After restoring the rules, the app retries (within 1 to 10 minutes) and returns to ""Up to date"".",,,,,,
 UI-CLD-005,UI-CLD,ui/cloud-card.md,Send everything again,P2,Functional,Manual,R3-CLOUD,firebase,"Configured build, synced. In the console, delete `shops/<Shop ID>/sales`.","1. Tap ""Send everything again"".","- Status ""Sending…"" then ""Up to date""; deleted sales are back in the console.",,,,,,
 UI-CLD-006,UI-CLD,ui/cloud-card.md,Cloud card in Tamil,P3,Localisation,Manual,"R3-CLOUD, R25-TAMIL",firebase,"Configured build, language தமிழ்.",1. Open Accounts.,"- Title ""கிளவுட் காப்பி (Firebase)""; status lines in spoken Tamil (for example ""எல்லாம் அனுப்பியாச்சு · …"").",,,,,,
-UI-DEMO-001,UI-DEMO,ui/sample-shop.md,Open the sample shop from Accounts,P1,Functional,Manual + Unit: __tests__/demo.test.ts,R3-DEMO,demo,TD-2 (owner's own books).,"1. Accounts, scroll to the ""Selvam Fish Stall"" card; read the help text.
-2. Tap ""Open Selvam Fish Stall"".","- Help: ""Open Selvam Fish Stall to see the app with 3 weeks of buying and selling. Your own books stay as they are, and nothing you do there is saved.""
+UI-DEMO-001,UI-DEMO,ui/sample-shop.md,Open the sample shop from Accounts,P1,Functional,Manual + Unit: __tests__/demo.test.ts,R3-DEMO,demo,TD-2 (owner's own books).,"1. Accounts, scroll to the ""Try a sample shop"" card; read the help text.
+2. Tap ""Open Selvam Fish Stall"".","- Card heading: ""Try a sample shop"" (Tamil: ""சாம்பிள் கடையை பாருங்க""), so it doesn't read as the owner's shop name.
+- Help: ""Selvam Fish Stall is a sample shop with 3 weeks of buying and selling, to show how the app looks in use. Your own books stay as they are, and nothing you do there is saved.""
 - A blue strip under the header shows ""Selvam Fish Stall"" and a ""Back to my books"" button, on every tab.
 - Sell, Stock and Accounts show the sample shop's fish (Seer, Trevally, Mackerel, Prawn, Sardine, …) with 21 days of history ending now.
 - The card's button changes to ""Back to my books"".",,,,,,

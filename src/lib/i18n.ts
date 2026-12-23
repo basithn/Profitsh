@@ -160,8 +160,8 @@ const en = {
   screenRetry: 'Try again',
 
   // demo shop (Selvam Fish Stall, invented; see src/lib/demo.ts)
-  demoTitle: 'Selvam Fish Stall',
-  demoHelp: 'Open Selvam Fish Stall to see the app with 3 weeks of buying and selling. Your own books stay as they are, and nothing you do there is saved.',
+  demoTitle: 'Try a sample shop',
+  demoHelp: 'Selvam Fish Stall is a sample shop with 3 weeks of buying and selling, to show how the app looks in use. Your own books stay as they are, and nothing you do there is saved.',
   demoStart: 'Open Selvam Fish Stall',
   demoExit: 'Back to my books',
   demoBanner: 'Selvam Fish Stall',
@@ -324,8 +324,8 @@ const ta: Partial<Record<TKey, string>> = {
   restoreFailed: 'மீட்டெடுக்க முடியல. எதுவும் மாறல. மறுபடியும் முயற்சி பண்ணுங்க.',
   screenError: 'இந்த ஸ்கிரீன்ல ஏதோ பிரச்சனை. உங்க சேவ் பண்ண கணக்கு பத்திரமா இருக்கு.',
   screenRetry: 'மறுபடியும் முயற்சி',
-  demoTitle: 'செல்வம் மீன் கடை',
-  demoHelp: 'செல்வம் மீன் கடையை திறந்து, 3 வாரம் வாங்கல் விற்பனையோட ஆப் எப்படி இருக்கும்னு பாருங்க. உங்க கணக்கு அப்படியே இருக்கும்; அங்க பண்றது எதுவும் சேவ் ஆகாது.',
+  demoTitle: 'சாம்பிள் கடையை பாருங்க',
+  demoHelp: 'செல்வம் மீன் கடை ஒரு சாம்பிள் கடை. 3 வாரம் வாங்கல் விற்பனையோட ஆப் எப்படி இருக்கும்னு அங்க பாருங்க. உங்க கணக்கு அப்படியே இருக்கும்; அங்க பண்றது எதுவும் சேவ் ஆகாது.',
   demoStart: 'செல்வம் மீன் கடையை திற',
   demoExit: 'என் கணக்குக்கு போ',
   demoBanner: 'செல்வம் மீன் கடை',
