@@ -47,7 +47,7 @@ GitHub → **Actions → Build Play Store bundle (AAB) → Run workflow**, pick 
 
 If the secrets are missing, the run still passes but the artifact is called **profitsh-play-aab-test-signed**. That one is only proof that the build works. Do not upload it.
 
-Every new upload needs a higher `android.versionCode` in `app.json` (now 4).
+Every new upload needs a higher `android.versionCode` in `app.json` (now 5).
 
 ## Step 3. Play Console
 

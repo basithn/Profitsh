@@ -11,7 +11,7 @@ import cairosvg
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__))
-from brand_mark import AMBER, BG, TEAL_D, WHITE, fish, mark, svg, trend  # noqa: E402
+from brand_mark import AMBER, BG, TEAL_D, WHITE, fin, fish, mark, svg, trend_line  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = lambda *p: os.path.join(ROOT, 'assets', *p)  # noqa: E731
@@ -45,7 +45,7 @@ png(full_icon, A('icon.png'), 1024, rgb=True)
 png(svg('', bg=grad), A('android-icon-background.png'), 1024)
 # Adaptive foreground: keep the mark inside Android's 66/108 safe circle.
 png(svg(mark(1.0, dx=10)), A('android-icon-foreground.png'), 1024)
-# Monochrome (themed icons): one colour, the profit line cut out of the fish.
+# Monochrome (themed icons): one colour, fish and fin with the profit line cut out.
 # Built with PIL because cairosvg ignores SVG masks.
 def _alpha(inner):
     data = cairosvg.svg2png(bytestring=svg(f'<g transform="translate(10,0)">{inner}</g>').encode(),
@@ -53,8 +53,8 @@ def _alpha(inner):
     return Image.open(io.BytesIO(data)).convert('RGBA').getchannel('A')
 
 
-fish_a = _alpha(fish(WHITE))
-line_a = _alpha(trend(WHITE, 40))
+fish_a = _alpha(fish(WHITE) + fin(WHITE))
+line_a = _alpha(trend_line(WHITE, 40))
 from PIL import ImageChops  # noqa: E402
 mono = Image.new('RGBA', (1024, 1024), (255, 255, 255, 0))
 mono.putalpha(ImageChops.subtract(fish_a, line_a))

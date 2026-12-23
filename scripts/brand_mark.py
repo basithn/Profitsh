@@ -1,4 +1,4 @@
-# Profitsh mark: white fish with a rising amber profit line. Canvas 1024, mark centred.
+# Profitsh mark: white fish with a rising amber profit line that ends in a back fin. Canvas 1024, mark centred.
 TEAL='#0B6E8A'; TEAL_D='#084F63'; AMBER='#F5B335'; WHITE='#FFFFFF'
 
 def fish(fill=WHITE):
@@ -9,11 +9,22 @@ def fish(fill=WHITE):
             "C 270 546, 262 584, 244 628 C 292 600, 334 572, 384 536 Z")
     return f'<path d="{body}" fill="{fill}"/><path d="{tail}" fill="{fill}"/>'
 
-def trend(color=AMBER, w=34):
-    pts = "392,566 480,514 548,548 652,452"
-    head = "M 700 408 L 616 428 L 680 492 Z"  # arrowhead pointing up-right
+FIN = "M 668 410 C 640 360, 600 318, 548 296 C 566 336, 572 372, 556 412 Z"
+
+
+def fin(color=AMBER):
+    # The profit line ends in a swept-back fin on the fish's back.
+    return f'<path d="{FIN}" fill="{color}" stroke="{color}" stroke-width="10" stroke-linejoin="round"/>'
+
+
+def trend_line(color=AMBER, w=34):
+    pts = "392,566 480,514 548,548 604,420"
     return (f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="{w}" '
-            f'stroke-linecap="round" stroke-linejoin="round"/><path d="{head}" fill="{color}" stroke="{color}" stroke-width="10" stroke-linejoin="round"/>')
+            f'stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def trend(color=AMBER, w=34):
+    return trend_line(color, w) + fin(color)
 
 def eye(color=TEAL_D):
     return f'<circle cx="712" cy="512" r="20" fill="{color}"/>'

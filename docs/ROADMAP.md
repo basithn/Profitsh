@@ -38,7 +38,7 @@ The single source of truth for what to build next. Development is driven by this
 - [x] Header and tab bar keep clear of the phone's status and navigation bars (RV-F6, 21 Dec 2026): `react-native-safe-area-context`; before, the tab bar sat behind the navigation buttons and tapping Accounts could open Recents. Checked on an Android 14 emulator with 3-button navigation; gesture navigation and notch phones still to try
 
 ## Phase 2.6 — Google Play ready (v1.2) — see [`PLAY-STORE.md`](PLAY-STORE.md)
-- [x] Profitsh logo (fish with rising profit arrow), adaptive + themed launcher icons, app name "Profitsh"
+- [x] Profitsh logo (fish whose rising profit line ends in a back fin; changed from an arrow on 22 Dec 2026), adaptive + themed launcher icons, app name "Profitsh"
 - [x] Play graphics: 512 icon, 1024×500 feature graphic (`store/`); logo source in `assets/brand/`
 - [x] Store listing text in English and Tamil; privacy policy (`docs/PRIVACY.md`); Data safety / content answers
 - [x] Upload-key signing plugin + `Play.yml` AAB workflow (checks signature and targetSdk ≥ 36); sideload APKs keep the debug key
