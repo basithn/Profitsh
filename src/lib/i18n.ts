@@ -8,6 +8,9 @@ import { Lang } from './types';
 const en = {
   appName: 'Profitsh',
   appSub: 'Buy · sell · profit',
+  // Welcome screen after the splash. DRAFT wording for Abdul to change.
+  welcomeHello: 'Welcome!',
+  welcomeLine: 'Wishing you good business today.',
   tabStock: 'Stock',
   tabBuy: 'Buy',
   tabSell: 'Sell',
@@ -185,6 +188,8 @@ export type TKey = keyof typeof en;
 const ta: Partial<Record<TKey, string>> = {
   appName: 'Profitsh',
   appSub: 'மீன் கடை கணக்கு',
+  welcomeHello: 'வாங்க!',
+  welcomeLine: 'இன்னைக்கு நல்ல வியாபாரம் ஆகட்டும்!',
   tabStock: 'ஸ்டாக்',
   tabBuy: 'வாங்கல்',
   tabSell: 'விற்பனை',

@@ -92,6 +92,7 @@ Keys map to [`docs/ROADMAP.md`](../docs/ROADMAP.md) items and to the production 
 | `R25-BUY` | Lot-total price, common fish chips with shelf-life defaults |
 | `R25-TAMIL` | Tamil UI and Tamil fish names, big touch targets |
 | `R26-BRAND` | Profitsh logo, launcher icons, app name |
+| `R26-SPLASH` | Splash with the logo, then a welcome screen with a greeting in the owner's language |
 | `R26-PLAY` | Upload-key signing, Play bundle workflow, targetSdk 36, removed permissions |
 | `R3-DEMO` | Selvam Fish Stall sample shop, never saved (branch `claude/demo-sample-data`) |
 | `R3-CLOUD` | One-way Firebase cloud copy (branch `claude/firebase-sync`) |

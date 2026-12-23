@@ -72,7 +72,7 @@ Source: `.github/workflows/CI.yml`, `Build.yml`, `Play.yml`; `app.json`; `plugin
 1. Android Settings > Apps > Profitsh > App info (or `adb shell dumpsys package com.profitsh.fishledger | grep version`).
 
 **Expected:**
-- Package `com.profitsh.fishledger`, versionName 1.2.0, versionCode 4 (raise both for every release).
+- Package `com.profitsh.fishledger`, versionName 1.2.3, versionCode 7 on `claude/splash-welcome` (raise both for every release).
 
 ### REL-APK-004 · Only needed permissions
 

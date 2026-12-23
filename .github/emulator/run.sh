@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the test cases touched by the RV-F1 / RV-F2 / RV-F4 fixes on an Android emulator.
+# Runs the test cases touched by the RV-F1 / RV-F2 / RV-F4 fixes, and the welcome screen (UI-NAV-008), on an Android emulator.
 # Usage: bash .github/emulator/run.sh <path to APK>
 # Needs an emulator image where `adb root` works (AOSP "default" target), so the app's private
 # files can be damaged and inspected without a debuggable build.
@@ -122,6 +122,23 @@ pick() {
   fi
   tap "^$1\$"
 }
+
+# ---------- UI-NAV-008 (part): welcome screen after the splash, then Sell ----------
+# The welcome screen stays about 1.2 s after the books load, so look for it straight after launch.
+adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+WSEEN=no
+for _ in $(seq 6); do has '^Welcome!' && { WSEEN=yes; shot 00a-welcome; break; }; sleep 0.3; done
+sleep 7
+WGONE=no; has '^Welcome!' || WGONE=yes
+shot 00a-after-welcome
+if [ "$WGONE" = yes ] && hastab Sell && alive && ! crashed; then
+  if [ "$WSEEN" = yes ]; then record "UI-NAV-008 (welcome)" PASS "Welcome screen showed after launch, then closed by itself and Sell is showing"
+  else record "UI-NAV-008 (welcome)" "NOT RUN" "Closed by itself and Sell is showing, but the screen reader dump was too slow to catch the welcome text; see screenshots"; fi
+else
+  record "UI-NAV-008 (welcome)" FAIL "welcome seen=$WSEEN, gone after 7 s=$WGONE, Sell tab=$(hastab Sell && echo yes || echo no), crash=$(crashed && echo yes || echo no)"
+fi
+record "UI-NAV-008 (logo splash)" "NOT RUN" "The phone's own splash is too quick to check here; look at it on a real phone"
+stop
 
 # ---------- Smoke: fresh install opens ----------
 launch

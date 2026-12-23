@@ -9,6 +9,7 @@ import Stock from './src/screens/Stock';
 import { StoreProvider, useStore } from './src/state/store';
 import { Banner, Btn, C } from './src/components/ui';
 import { useRestore } from './src/state/useRestore';
+import Welcome from './src/components/Welcome';
 import { TKey } from './src/lib/i18n';
 
 /**
@@ -102,7 +103,10 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StoreProvider>
-        <Shell />
+        <View style={{ flex: 1 }}>
+          <Shell />
+          <Welcome />
+        </View>
       </StoreProvider>
     </SafeAreaProvider>
   );

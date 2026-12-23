@@ -127,3 +127,73 @@ Source: `App.tsx`, `src/state/store.tsx` (load and save errors).
 - The focused field stays visible above the keyboard; the last button on the screen can be reached by scrolling.
 
 **Notes:** RV-F6 fixed on `claude/pilot-data-fixes` for the system bars: the header and tab bar now use the phone's safe-area sizes (`react-native-safe-area-context`). Passed on the emulator run 50795395416 (21 Dec 2026) with 3-button navigation: tab bar ends at y=2258, above the navigation bar at y=2274; title below the status bar; each tab label opens its tab. Before the fix the tab bar went down to y=2384 and a tap on the Accounts label opened Recents. Gesture navigation, a notch and the keyboard part still need a real phone.
+
+### UI-NAV-008 · Opening shows the logo splash, then the welcome screen, then Sell
+
+| Priority | Type | Automation | Trace | Build |
+|---|---|---|---|---|
+| P1 | UI | Manual + Unit: __tests__/welcome.test.ts | R26-SPLASH, R25-SELL | pilot |
+
+**Preconditions:** Language English. App closed fully (swiped away from recent apps).
+
+**Steps:**
+1. Open Profitsh from the launcher and watch without touching the screen.
+
+**Expected:**
+- The phone's splash shows the white fish with the amber back fin on dark teal; no white flash.
+- The logo stays in the same place as the welcome screen takes over, and "Profitsh", "Welcome!" and "Wishing you good business today." appear under it.
+- After about 1 to 2 seconds the welcome screen fades out and the Sell tab is showing.
+- Status bar icons stay light (readable) the whole time.
+
+**Notes:** Branch `claude/splash-welcome` (v1.2.3). Welcome wording is a draft. The phone's own splash can only show the logo (Android 12 and later allow no text), so the greeting is on the welcome screen. Expo docs say the splash can't be fully checked in a development build: use a release APK.
+
+### UI-NAV-009 · Tapping the welcome screen goes straight to Sell
+
+| Priority | Type | Automation | Trace | Build |
+|---|---|---|---|---|
+| P2 | Usability | Manual + Unit: __tests__/welcome.test.ts | R26-SPLASH | pilot |
+
+**Preconditions:** App closed fully.
+
+**Steps:**
+1. Open Profitsh.
+2. Tap anywhere as soon as "Welcome!" shows.
+
+**Expected:**
+- The welcome screen closes at once and the Sell tab is ready to use.
+- The tap does not record anything on the Sell screen underneath.
+
+### UI-NAV-010 · Welcome greeting in Tamil
+
+| Priority | Type | Automation | Trace | Build |
+|---|---|---|---|---|
+| P2 | Localisation | Manual + Unit: __tests__/welcome.test.ts | R26-SPLASH, R25-TAMIL | pilot |
+
+**Preconditions:** Accounts > Settings > Language set to தமிழ். App closed fully.
+
+**Steps:**
+1. Open Profitsh.
+
+**Expected:**
+- Welcome screen shows "வாங்க!" and "இன்னைக்கு நல்ல வியாபாரம் ஆகட்டும்!" under "Profitsh".
+- English greeting never flashes first.
+
+**Notes:** Draft spoken-style Tamil for Abdul to confirm.
+
+### UI-NAV-011 · Welcome screen shows once per open and never blocks the shop
+
+| Priority | Type | Automation | Trace | Build |
+|---|---|---|---|---|
+| P2 | Reliability | Manual + Unit: __tests__/welcome.test.ts | R26-SPLASH, RV-F2 | pilot |
+
+**Preconditions:** TD-1.
+
+**Steps:**
+1. Open Profitsh and wait for Sell.
+2. Press Home, then open Profitsh again from Recents.
+3. Close the app fully, damage the saved books as in UI-NAV-005, and open it.
+
+**Expected:**
+- Step 2: no welcome screen; the app comes back where it was.
+- Step 3: the welcome screen closes as usual and the red load-error banner shows; no crash, nothing saved.
+- In no case does the welcome screen stay up longer than 6 seconds.

@@ -3,6 +3,7 @@
 Android app (Expo / React Native, TypeScript) for fish shop owners. Works offline; data stays on the phone. Optionally, the books are also copied one way to your own Firebase Realtime Database when the phone is online (see [docs/FIREBASE-SETUP.md](docs/FIREBASE-SETUP.md)).
 
 ## What it does
+- **Opening** – the Profitsh logo on teal, then a short welcome in your language ("Welcome!" / "வாங்க!"). It closes by itself in about a second, or tap it to go straight to Sell.
 - **Sell** (opens first) – tap fish, tap a weight or enter "₹ worth", cleaning charge, Cash / UPI. Price check shows as a colour so customers can't read your cost (toggle "Show cost"). Stock is deducted oldest-expiry-first (FIFO). Undo supported.
 - **Stock** – cold-room inventory by fish and batch, freshness badges, "sell first" alert, write-off any time with a reason, backup reminder.
 - **Buy** – record a harbor trip: fish, kg, price per kg or lot total, shelf life. Trip costs (transport, ice, labour) are shared across the fish by value, giving a true *landed cost* per kg.
