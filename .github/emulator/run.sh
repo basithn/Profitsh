@@ -124,18 +124,16 @@ pick() {
 }
 
 # ---------- UI-NAV-008 (part): welcome screen after the splash, then Sell ----------
-# The welcome screen stays about 1.2 s after the books load, so look for it straight after launch.
-adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-WSEEN=no
-for _ in $(seq 6); do has '^Welcome!' && { WSEEN=yes; shot 00a-welcome; break; }; sleep 0.3; done
-sleep 7
-WGONE=no; has '^Welcome!' || WGONE=yes
+# The welcome screen writes one line to the phone's log when it shows and one when it closes.
+launch; sleep 2
+WLOG=$(adb logcat -d -s ReactNativeJS:I 2>/dev/null | grep -o 'Profitsh welcome: .*' | tr -d '\r')
+echo "$WLOG" | sed 's/^/   /'
+CLOSED=$(echo "$WLOG" | grep -o 'closed after [0-9]* ms, greeting=[^,]*' | head -1)
 shot 00a-after-welcome
-if [ "$WGONE" = yes ] && hastab Sell && alive && ! crashed; then
-  if [ "$WSEEN" = yes ]; then record "UI-NAV-008 (welcome)" PASS "Welcome screen showed after launch, then closed by itself and Sell is showing"
-  else record "UI-NAV-008 (welcome)" "NOT RUN" "Closed by itself and Sell is showing, but the screen reader dump was too slow to catch the welcome text; see screenshots"; fi
+if echo "$WLOG" | grep -q 'welcome: shown' && [ -n "$CLOSED" ] && echo "$CLOSED" | grep -q 'greeting=Welcome!' && hastab Sell && ! has '^Welcome!' && alive && ! crashed; then
+  record "UI-NAV-008 (welcome)" PASS "Welcome screen showed, then $CLOSED by itself; Sell is showing"
 else
-  record "UI-NAV-008 (welcome)" FAIL "welcome seen=$WSEEN, gone after 7 s=$WGONE, Sell tab=$(hastab Sell && echo yes || echo no), crash=$(crashed && echo yes || echo no)"
+  record "UI-NAV-008 (welcome)" FAIL "log: '$(echo "$WLOG" | tr '\n' ' ')'; Sell tab=$(hastab Sell && echo yes || echo no); crash=$(crashed && echo yes || echo no)"
 fi
 record "UI-NAV-008 (logo splash)" "NOT RUN" "The phone's own splash is too quick to check here; look at it on a real phone"
 stop

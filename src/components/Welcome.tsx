@@ -35,14 +35,19 @@ export default function Welcome() {
     const wait = welcomeWaitMs(Date.now() - start, loaded, skipped);
     const timer = setTimeout(() => {
       if (welcomeWaitMs(Date.now() - start, loaded, skipped) > 0) return;
+      // One line in the phone's log, so the emulator check can confirm the welcome screen showed and closed.
+      console.info(`Profitsh welcome: closed after ${Date.now() - start} ms, greeting=${loaded ? t('welcomeHello') : 'none'}, tapped=${skipped}`);
       Animated.timing(fade, { toValue: 0, duration: 250, useNativeDriver: true }).start(() => setGone(true));
     }, wait);
     return () => clearTimeout(timer);
-  }, [loaded, skipped, start, fade]);
+  }, [loaded, skipped, start, fade, t]);
 
   if (gone) return null;
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, styles.root, { opacity: fade }]} onLayout={() => SplashScreen.hide()}>
+    <Animated.View style={[StyleSheet.absoluteFill, styles.root, { opacity: fade }]} onLayout={() => {
+      console.info('Profitsh welcome: shown');
+      SplashScreen.hide();
+    }}>
       <StatusBar style="light" />
       <Pressable
         style={styles.fill}
