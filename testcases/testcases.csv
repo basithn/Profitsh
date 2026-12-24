@@ -136,7 +136,7 @@ UI-LOCK-003,UI-LOCK,ui/login-lock.md,Every open asks for the phone's screen lock
 2. Unlock with the fingerprint, face, or the phone's PIN.","- No sign-up screen. After the welcome screen, the phone's own unlock prompt ""Unlock Profitsh"" shows; the books are not visible behind it.
 - After unlocking, Sell shows.
 - With a fingerprint or face set up, the prompt also offers the phone's PIN / pattern.",,,,,,
-UI-LOCK-004,UI-LOCK,ui/login-lock.md,Cancelling the unlock prompt keeps the app locked,P1,Negative,Manual,R26-LOGIN,pilot,As UI-LOCK-003.,"1. Open Profitsh and cancel the unlock prompt (tap outside it, or its Cancel button where the phone shows one).
+UI-LOCK-004,UI-LOCK,ui/login-lock.md,Cancelling the unlock prompt keeps the app locked,P1,Negative,Manual,R26-LOGIN,pilot,As UI-LOCK-003.,"1. Open Profitsh and cancel the unlock prompt (Back, or its Cancel button where the phone shows one).
 2. Tap Unlock and unlock.","- Step 1: ""Profitsh is locked"" with an Unlock button; no books visible.
 - Step 2: the prompt comes back; after unlocking, Sell shows.
 - After too many wrong fingerprints the phone offers its PIN; if the phone locks itself out, the app says ""Too many tries. Wait a little, then try again.""",,,,,,

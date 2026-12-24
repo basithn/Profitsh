@@ -71,7 +71,7 @@ A real SMS can only be checked on a phone with an APK built with the Firebase se
 **Preconditions:** As UI-LOCK-003.
 
 **Steps:**
-1. Open Profitsh and cancel the unlock prompt (tap outside it, or its Cancel button where the phone shows one).
+1. Open Profitsh and cancel the unlock prompt (Back, or its Cancel button where the phone shows one).
 2. Tap Unlock and unlock.
 
 **Expected:**

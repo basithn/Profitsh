@@ -224,11 +224,16 @@ adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 BACK=no; hastab Sell && ! gatelog | grep -q 'locked again' && BACK=yes
 if [ "$BACK" = yes ]; then record "UI-LOCK-006 (part)" PASS "Home and back within seconds: still open, no new prompt"; else record "UI-LOCK-006 (part)" FAIL "after Home and back: Sell showing=$(hastab Sell && echo yes || echo no); log: $(gatelog | tr '\n' ';')"; fi
 record "UI-LOCK-006 (after 5 minutes)" "NOT RUN" "Waiting 5 minutes is left to the phone check"
-# Cancel the prompt (tap outside it): lock screen with an Unlock button, then unlock with it.
+# Cancel the prompt (Back): lock screen with an Unlock button, then unlock with it.
 stop; launch
 waitlog 'screen lock set' 20; sleep 3
-# Android 14's prompt ignores Back; tapping outside it ("Tap to cancel authentication") cancels.
-adb shell input tap $((W / 2)) $((H / 20)); sleep 2
+# With only a PIN set, Android 14 shows a full-screen PIN pad: the first Back closes its keyboard,
+# the next one cancels the prompt.
+for _ in 1 2 3; do
+  adb shell dumpsys window | grep -m1 mCurrentFocus | grep -q BiometricPrompt || break
+  adb shell input keyevent 4; sleep 1
+done
+sleep 1
 CANCELLED=no; waitlog 'unlock retry' 5 && waitfor '^Unlock$' 5 && ! hastab Sell && CANCELLED=yes
 shot 00y-locked-screen
 RETRY=no
