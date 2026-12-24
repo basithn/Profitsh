@@ -141,7 +141,7 @@ Source: `App.tsx`, `src/state/store.tsx` (load and save errors).
 
 **Expected:**
 - The phone's splash shows the white fish with the amber back fin on dark teal; no white flash.
-- The logo stays in the same place as the welcome screen takes over, and "Profitsh", "Welcome!" and "Wishing you good business today." appear under it.
+- The logo stays in the same place as the welcome screen takes over; then "Profitsh", "Welcome!" and "Wishing you good business today." appear under it and logo and text glide up together so the whole block sits in the middle (UI-NAV-012).
 - After about 1 to 2 seconds the welcome screen fades out and the Sell tab is showing.
 - Status bar icons stay light (readable) the whole time.
 
@@ -197,3 +197,21 @@ Source: `App.tsx`, `src/state/store.tsx` (load and save errors).
 - Step 2: no welcome screen; the app comes back where it was.
 - Step 3: the welcome screen closes as usual and the red load-error banner shows; no crash, nothing saved.
 - In no case does the welcome screen stay up longer than 6 seconds.
+
+### UI-NAV-012 · Welcome screen sits in the middle, and the logo doesn't jump at the hand-over
+
+| Priority | Type | Automation | Trace | Build |
+|---|---|---|---|---|
+| P2 | UI | Manual + Unit: __tests__/welcome.test.ts | R26-SPLASH | pilot |
+
+**Preconditions:** App closed fully. Try English and தமிழ், and a phone with 3-button navigation and one with gesture navigation.
+
+**Steps:**
+1. Open Profitsh and watch the logo from the phone's splash into the welcome screen.
+2. Look at the welcome screen once the greeting shows.
+
+**Expected:**
+- At the hand-over the logo does not jump or flicker; it then glides up a little as the text appears.
+- The block from the fish's fin to the last line of text has the same space above it (to the status bar) as below it (to the navigation bar or gesture bar).
+
+**Notes:** Abdul saw the first draft (v1.2.3, 23 Dec 2026) sit slightly below the middle: the logo was centred and the text hung below it. Fixed on `claude/splash-welcome` by moving the logo and text as one block into the middle of the screen area between the bars. The emulator run checks the hand-over within 1 dp and the centring within 2 dp from the app's own measurements.

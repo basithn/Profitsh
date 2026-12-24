@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { translate } from '../src/lib/i18n';
-import { WELCOME_MAX_MS, WELCOME_MIN_MS, welcomeWaitMs } from '../src/lib/welcome';
+import { MARK_BOTTOM, MARK_TOP, WELCOME_GAP, WELCOME_MAX_MS, WELCOME_MIN_MS, welcomeShift, welcomeWaitMs } from '../src/lib/welcome';
 
 describe('welcome screen timing', () => {
   it('waits for the books before closing, even when tapped', () => {
@@ -26,5 +26,26 @@ describe('welcome screen timing', () => {
     expect(translate('en', 'welcomeHello')).toBe('Welcome!');
     expect(translate('ta', 'welcomeHello')).toBe('வாங்க!');
     expect(translate('ta', 'welcomeLine')).not.toBe(translate('en', 'welcomeLine'));
+  });
+});
+
+describe('welcome screen position', () => {
+  // Visible block, measured from the screen centre after moving by `shift`.
+  const block = (logo: number, textH: number, shift: number) => {
+    const top = -logo / 2 + logo * MARK_TOP + shift;
+    const bottom = -logo / 2 + logo * MARK_BOTTOM + WELCOME_GAP + textH + shift;
+    return (top + bottom) / 2;
+  };
+  it('centres the fish and text together between the status and navigation bars', () => {
+    const s = welcomeShift(200, 110, 32, 48);
+    expect(block(200, 110, s)).toBeCloseTo((32 - 48) / 2, 6);
+  });
+  it('moves the block up, since the text hangs under the logo', () => {
+    expect(welcomeShift(200, 110, 0, 0)).toBeLessThan(0);
+  });
+  it('allows for taller text (Tamil, large font) and for bars of any size', () => {
+    for (const [h, top, bottom] of [[160, 24, 0], [90, 0, 48], [200, 40, 40]]) {
+      expect(block(200, h, welcomeShift(200, h, top, bottom))).toBeCloseTo((top - bottom) / 2, 6);
+    }
   });
 });

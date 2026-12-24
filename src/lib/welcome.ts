@@ -21,3 +21,33 @@ export function welcomeWaitMs(elapsed: number, loaded: boolean, skipped: boolean
   if (skipped) return 0;
   return Math.max(0, minMs - elapsed);
 }
+
+/**
+ * Where the logo's drawing sits inside splash-icon.png (1024 canvas, see scripts/brand_mark.py):
+ * the fin tip is the top at y=296 and the fish belly the bottom at y=674. The rest is empty canvas.
+ */
+export const MARK_TOP = 296 / 1024;
+export const MARK_BOTTOM = 674 / 1024;
+/** Space between the fish and the app name under it. */
+export const WELCOME_GAP = 24;
+
+/**
+ * How far (dp, negative = up) to move the welcome screen's logo and text together so that what
+ * can be seen (fish top to last line of text) sits in the middle of the screen area between the
+ * status bar and the navigation bar.
+ * The phone's own splash puts the logo in the centre of the whole screen, and the welcome screen
+ * starts there too so the hand-over can't be seen; the text then appears and the pair moves to here.
+ * @param logo      logo image size (dp)
+ * @param textH     height of the text block under the logo (dp)
+ * @param insetTop  status bar height (dp)
+ * @param insetBottom navigation bar height (dp)
+ */
+export function welcomeShift(logo: number, textH: number, insetTop: number, insetBottom: number, gap = WELCOME_GAP): number {
+  // Measured from the screen centre, where the logo image's centre is before the move.
+  const top = -logo / 2 + logo * MARK_TOP;
+  const markBottom = -logo / 2 + logo * MARK_BOTTOM;
+  const bottom = markBottom + gap + textH;
+  const middle = (top + bottom) / 2;
+  const safeMiddle = (insetTop - insetBottom) / 2;
+  return safeMiddle - middle;
+}
