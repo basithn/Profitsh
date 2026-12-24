@@ -62,7 +62,7 @@ export default function Welcome() {
           `Profitsh welcome: centred, block ${Math.round(top)}-${Math.round(bottom)} dp, off safe-area middle by ${off.toFixed(1)} dp ` +
             `(screen ${Math.round(root.h)} dp, bars ${Math.round(insets.top)}/${Math.round(insets.bottom)}, moved ${to.toFixed(1)} dp)`,
         );
-      }, 50);
+      }, 150);
     });
   }, [loaded, textH, insets.top, insets.bottom, textIn, shift]);
 
@@ -103,7 +103,12 @@ export default function Welcome() {
             ref={textRef}
             collapsable={false}
             style={styles.below}
-            onLayout={(e) => loaded && setTextH(e.nativeEvent.layout.height)}
+            // Moving the block can change the measured height by a fraction of a pixel (rounding to the
+            // screen's pixels); ignore that, or the move would start again and again.
+            onLayout={(e) => {
+              const h = Math.round(e.nativeEvent.layout.height);
+              if (loaded) setTextH((old) => (Math.abs(old - h) < 2 ? old : h));
+            }}
           >
             <Text style={styles.name}>{t('appName')}</Text>
             {loaded && (

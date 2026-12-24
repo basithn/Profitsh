@@ -138,12 +138,13 @@ fi
 # Position: logo exactly where the phone's splash had it at the hand-over (within 1 dp), then the
 # fish-and-text block in the middle between the status and navigation bars (within 2 dp).
 HAND=$(echo "$WLOG" | sed -n 's/.*logo centre off screen centre by \(-\?[0-9.]*\) dp.*/\1/p' | head -1)
-CENTRED=$(echo "$WLOG" | grep -m1 'welcome: centred')
+CENTRED=$(echo "$WLOG" | grep 'welcome: centred' | tail -1)
+MOVES=$(echo "$WLOG" | grep -c 'welcome: centred')
 OFF=$(echo "$CENTRED" | sed -n 's/.*off safe-area middle by \(-\?[0-9.]*\) dp.*/\1/p')
-if [ -n "$HAND" ] && [ -n "$OFF" ] && awk -v a="$HAND" -v b="$OFF" 'BEGIN { exit !((a < 0 ? -a : a) <= 1 && (b < 0 ? -b : b) <= 2) }'; then
+if [ -n "$HAND" ] && [ -n "$OFF" ] && [ "$MOVES" -eq 1 ] && awk -v a="$HAND" -v b="$OFF" 'BEGIN { exit !((a < 0 ? -a : a) <= 1 && (b < 0 ? -b : b) <= 2) }'; then
   record "UI-NAV-012" PASS "Hand-over: logo centre ${HAND} dp from the splash logo's place; then ${CENTRED#*welcome: }"
 else
-  record "UI-NAV-012" FAIL "hand-over offset '${HAND}' dp (want within 1), centred line '${CENTRED}' (want within 2 dp)"
+  record "UI-NAV-012" FAIL "hand-over offset '${HAND}' dp (want within 1); moved $MOVES times (want 1); last centred line '${CENTRED}' (want within 2 dp)"
 fi
 record "UI-NAV-008 (logo splash)" "NOT RUN" "The phone's own splash is too quick to check here; look at it on a real phone"
 stop
