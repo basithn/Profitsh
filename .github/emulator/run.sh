@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Runs the test cases touched by the RV-F1 / RV-F2 / RV-F4 fixes, and the welcome screen (UI-NAV-008), on an Android emulator.
+# Runs the test cases touched by the RV-F1 / RV-F2 / RV-F4 fixes, the welcome screen (UI-NAV-008), and sign-up and
+# the screen lock (UI-LOCK, in a test build where the sign-up code is always 123456), on an Android emulator.
 # Usage: bash .github/emulator/run.sh <path to APK>
 # Needs an emulator image where `adb root` works (AOSP "default" target), so the app's private
 # files can be damaged and inspected without a debuggable build.
@@ -123,6 +124,56 @@ pick() {
   tap "^$1\$"
 }
 
+# ---------- Sign-up with a mobile number (test build: no SMS, the code is always 123456) ----------
+gatelog() { adb logcat -d -s ReactNativeJS:I 2>/dev/null | grep -o 'Profitsh gate: .*' | tr -d '\r'; }
+# typein REGEX TEXT: tap the field, clear it, type, then close the keyboard so buttons can be tapped.
+typein() {
+  tap "$1" || return 1
+  adb shell input keyevent 123; adb shell input keyevent $(printf '67 %.0s' $(seq 20))
+  adb shell input text "$2"; sleep 1; nokeyboard
+}
+launch; sleep 2
+STEP=ok
+waitfor 'Sign up with your mobile number' 20 || STEP="no sign-up screen"
+SIGNUP_SHOWN=$([ "$STEP" = ok ] && echo yes || echo no)
+NOTABS=yes; hastab Sell && NOTABS=no
+TESTB=no; has 'TEST BUILD' && TESTB=yes
+shot 00s-signup
+if [ "$SIGNUP_SHOWN" = yes ] && [ "$NOTABS" = yes ] && alive && ! crashed; then
+  record "UI-LOCK-001" PASS "First open: welcome, then the sign-up screen (test-build banner shown=$TESTB); no tabs behind it"
+else
+  record "UI-LOCK-001" FAIL "sign-up screen=$SIGNUP_SHOWN, tabs hidden=$NOTABS, crash=$(crashed && echo yes || echo no)"; explain "sign-up"
+fi
+BADNUM=no; WRONG=no; CODESCREEN=no; OPENED=no
+[ "$STEP" = ok ] && { typein 'Mobile number, 10 digits' 12345 || STEP="no number field"; }
+[ "$STEP" = ok ] && { tap '^Send code$' || STEP="no Send code"; }
+[ "$STEP" = ok ] && waitfor 'Enter a 10-digit mobile number' 5 && BADNUM=yes
+[ "$STEP" = ok ] && { typein 'Mobile number, 10 digits' 9876543210 || STEP="no number field (2)"; }
+[ "$STEP" = ok ] && { tap '^Send code$' || STEP="no Send code (2)"; }
+[ "$STEP" = ok ] && waitfor 'sent a 6-digit code to \+91 98765 43210' 10 && CODESCREEN=yes
+shot 00t-code
+[ "$STEP" = ok ] && [ "$CODESCREEN" = yes ] && { typein 'code from the SMS' 111111 && tap '^Confirm$' || STEP="no code field"; }
+[ "$STEP" = ok ] && waitfor 'That code is wrong' 5 && WRONG=yes
+shot 00u-wrong-code
+[ "$STEP" = ok ] && [ "$CODESCREEN" = yes ] && { typein 'code from the SMS' 123456 && tap '^Confirm$' || STEP="no code field (2)"; }
+sleep 2
+hastab Sell && OPENED=yes
+NOLOCK_BANNER=no; has 'no screen lock' && NOLOCK_BANNER=yes
+shot 00v-signed-up
+ACCT=$(adb shell cat "/data/data/$PKG/files/profitsh-account.json" 2>/dev/null | tr -d '\r')
+echo "   gate log: $(gatelog | tr '\n' ';')"
+if [ "$STEP" = ok ] && [ "$BADNUM" = yes ] && [ "$CODESCREEN" = yes ] && [ "$WRONG" = yes ] && [ "$OPENED" = yes ] && echo "$ACCT" | grep -q '"phone":"+919876543210"'; then
+  record "UI-LOCK-002" PASS "Short number refused; code screen for +91 98765 43210; wrong code refused; right code opened Sell; saved: $ACCT"
+else
+  record "UI-LOCK-002" FAIL "step=$STEP, short number refused=$BADNUM, code screen=$CODESCREEN, wrong code refused=$WRONG, opened=$OPENED, saved='$ACCT'"
+fi
+if [ "$OPENED" = yes ] && [ "$NOLOCK_BANNER" = yes ]; then
+  record "UI-LOCK-005" PASS "Emulator has no screen lock: app opened with the set-a-screen-lock reminder"
+else
+  record "UI-LOCK-005" FAIL "opened=$OPENED, reminder banner=$NOLOCK_BANNER"
+fi
+stop
+
 # ---------- UI-NAV-008 (part): welcome screen after the splash, then Sell ----------
 # The welcome screen writes one line to the phone's log when it shows and one when it closes.
 launch; sleep 2
@@ -148,6 +199,50 @@ else
 fi
 record "UI-NAV-008 (logo splash)" "NOT RUN" "The phone's own splash is too quick to check here; look at it on a real phone"
 stop
+
+# ---------- Screen lock: the phone's PIN opens the app ----------
+adb shell locksettings set-pin 1111 >/dev/null 2>&1
+# waitlog REGEX [seconds]: wait for a gate line in the phone's log
+waitlog() { local n=${2:-20}; for _ in $(seq "$n"); do gatelog | grep -q "$1" && return 0; sleep 1; done; return 1; }
+launch
+PROMPT=no; waitlog 'screen lock set' 20 && PROMPT=yes
+sleep 3
+HIDDEN=yes; hastab Sell && HIDDEN=no
+shot 00w-lock-prompt
+adb shell input text 1111; adb shell input keyevent 66; sleep 3
+UNLOCKED=no; waitlog 'unlock open' 10 && hastab Sell && UNLOCKED=yes
+shot 00x-unlocked
+echo "   gate log: $(gatelog | tr '\n' ';')"
+if [ "$PROMPT" = yes ] && [ "$HIDDEN" = yes ] && [ "$UNLOCKED" = yes ] && ! has 'Sign up with your mobile number' && alive && ! crashed; then
+  record "UI-LOCK-003" PASS "PIN set: no sign-up again; books hidden behind the phone's prompt; PIN 1111 opened Sell"
+else
+  record "UI-LOCK-003" FAIL "prompt=$PROMPT, books hidden=$HIDDEN, unlocked=$UNLOCKED"; explain "screen lock"
+fi
+# Coming back within 5 minutes does not lock again.
+adb shell input keyevent 3; sleep 3
+adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 4
+BACK=no; hastab Sell && ! gatelog | grep -q 'locked again' && BACK=yes
+if [ "$BACK" = yes ]; then record "UI-LOCK-006 (part)" PASS "Home and back within seconds: still open, no new prompt"; else record "UI-LOCK-006 (part)" FAIL "after Home and back: Sell showing=$(hastab Sell && echo yes || echo no); log: $(gatelog | tr '\n' ';')"; fi
+record "UI-LOCK-006 (after 5 minutes)" "NOT RUN" "Waiting 5 minutes is left to the phone check"
+# Cancel the prompt: lock screen with an Unlock button, then unlock with it.
+stop; launch
+waitlog 'screen lock set' 20; sleep 3
+adb shell input keyevent 4; sleep 2
+CANCELLED=no; waitlog 'unlock retry' 5 && waitfor '^Unlock$' 5 && ! hastab Sell && CANCELLED=yes
+shot 00y-locked-screen
+RETRY=no
+if [ "$CANCELLED" = yes ]; then
+  adb logcat -c; tap '^Unlock$'; sleep 3
+  adb shell input text 1111; adb shell input keyevent 66; sleep 3
+  waitlog 'unlock open' 10 && hastab Sell && RETRY=yes
+fi
+if [ "$CANCELLED" = yes ] && [ "$RETRY" = yes ]; then
+  record "UI-LOCK-004" PASS "Back on the prompt left the 'Profitsh is locked' screen; Unlock brought the prompt back and the PIN opened Sell"
+else
+  record "UI-LOCK-004" FAIL "lock screen after cancel=$CANCELLED, unlocked with button=$RETRY; log: $(gatelog | tr '\n' ';')"; explain "lock screen"
+fi
+stop
+adb shell locksettings clear --old 1111 >/dev/null 2>&1
 
 # ---------- Smoke: fresh install opens ----------
 launch

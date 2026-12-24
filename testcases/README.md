@@ -31,6 +31,7 @@ features that live on other branches carry that branch in the **Build** column.
 | Accounts screen | [`ui/accounts.md`](ui/accounts.md) | `UI-ACC` |
 | Selvam Fish Stall sample shop | [`ui/sample-shop.md`](ui/sample-shop.md) | `UI-DEMO` |
 | Cloud copy card | [`ui/cloud-card.md`](ui/cloud-card.md) | `UI-CLD` |
+| Sign-up and screen lock | [`ui/login-lock.md`](ui/login-lock.md) | `UI-LOCK` |
 | Purchase and landed cost | [`functional/purchase-landed-cost.md`](functional/purchase-landed-cost.md) | `FN-BUY` |
 | Sale, FIFO, pricing | [`functional/sale-fifo-pricing.md`](functional/sale-fifo-pricing.md) | `FN-SALE` |
 | Stock, freshness, write-off | [`functional/stock-freshness-writeoff.md`](functional/stock-freshness-writeoff.md) | `FN-STK` |
@@ -93,6 +94,7 @@ Keys map to [`docs/ROADMAP.md`](../docs/ROADMAP.md) items and to the production 
 | `R25-TAMIL` | Tamil UI and Tamil fish names, big touch targets |
 | `R26-BRAND` | Profitsh logo, launcher icons, app name |
 | `R26-SPLASH` | Splash with the logo, then a welcome screen with a greeting in the owner's language |
+| `R26-LOGIN` | Sign up once with the mobile number and an SMS code; every open unlocks with the phone's screen lock (branch `claude/login-lock`) |
 | `R26-PLAY` | Upload-key signing, Play bundle workflow, targetSdk 36, removed permissions |
 | `R3-DEMO` | Selvam Fish Stall sample shop, never saved (branch `claude/demo-sample-data`) |
 | `R3-CLOUD` | One-way Firebase cloud copy (branch `claude/firebase-sync`) |

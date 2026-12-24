@@ -1,7 +1,8 @@
 name: Emulator test cases
 # Run by hand from the Actions tab. Builds the release APK (same steps as Build.yml), installs it on an
 # Android emulator and runs the test cases for the readiness-review fixes (RV-F1, RV-F2, RV-F4):
-# UI-NAV-005, UI-ACC-017, UI-ACC-018, DATA-STO-013, UI-DEMO-004, UI-DEMO-005, NFR-REL-002.
+# UI-NAV-005, UI-ACC-017, UI-ACC-018, DATA-STO-013, UI-DEMO-004, UI-DEMO-005, NFR-REL-002, UI-NAV-008, UI-NAV-012,
+# and sign-up / screen lock UI-LOCK-001 to 006 (test build: EXPO_PUBLIC_PROFITSH_TEST_SIGNUP=1, code 123456).
 # Results: the job summary, the log, and the emulator-results artifact (results.md + screenshots).
 on:
   workflow_dispatch:
@@ -29,9 +30,14 @@ jobs:
         run: npm ci
       - name: Generate native Android project
         run: npx expo prebuild -p android --no-install
+        env:
+          # Test build: sign-up needs no SMS or Firebase, the code is always 123456. Only this job sets it.
+          EXPO_PUBLIC_PROFITSH_TEST_SIGNUP: '1'
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
+        env:
+          EXPO_PUBLIC_PROFITSH_TEST_SIGNUP: '1'
       - name: Enable KVM for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

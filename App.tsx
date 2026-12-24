@@ -10,6 +10,7 @@ import { StoreProvider, useStore } from './src/state/store';
 import { Banner, Btn, C } from './src/components/ui';
 import { useRestore } from './src/state/useRestore';
 import Welcome from './src/components/Welcome';
+import Gate, { useGate } from './src/components/Gate';
 import { TKey } from './src/lib/i18n';
 
 /**
@@ -49,6 +50,7 @@ type Tab = 'sell' | 'stock' | 'buy' | 'accounts';
 
 function Shell() {
   const { loaded, saveError, loadError, t, demo, endDemo } = useStore();
+  const { noLock, openLockSettings } = useGate();
   // Open on Sell: at a busy counter the first thing needed is recording a sale.
   const [tab, setTab] = useState<Tab>('sell');
   // The app draws edge to edge (behind the status bar and the system navigation bar), so keep the
@@ -67,6 +69,11 @@ function Shell() {
           <Pressable onPress={endDemo} hitSlop={8} style={styles.demoBtn}>
             <Text style={styles.demoBtnTxt}>{t('demoExit')}</Text>
           </Pressable>
+        </View>
+      )}
+      {noLock && (
+        <View style={{ paddingHorizontal: 12, paddingTop: 10 }}>
+          <Banner tone="warn" text={t('noLockBanner')} action={t('noLockSet')} onAction={openLockSettings} />
         </View>
       )}
       {!demo && (saveError || loadError) && (
@@ -104,7 +111,9 @@ export default function App() {
     <SafeAreaProvider>
       <StoreProvider>
         <View style={{ flex: 1 }}>
-          <Shell />
+          <Gate>
+            <Shell />
+          </Gate>
           <Welcome />
         </View>
       </StoreProvider>

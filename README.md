@@ -4,6 +4,7 @@ Android app (Expo / React Native, TypeScript) for fish shop owners. Works offlin
 
 ## What it does
 - **Opening** – the Profitsh logo on teal, then a short welcome in your language ("Welcome!" / "வாங்க!"). It closes by itself in about a second, or tap it to go straight to Sell.
+- **Sign-up and lock** – the first time, sign up with your mobile number and the 6-digit code sent by SMS (builds with Firebase config only). After that, every open asks for the phone's own fingerprint, face or PIN; coming back within 5 minutes doesn't. A phone with no screen lock opens with a reminder to set one. Design and Firebase setup: [docs/LOGIN.md](docs/LOGIN.md).
 - **Sell** (opens first) – tap fish, tap a weight or enter "₹ worth", cleaning charge, Cash / UPI. Price check shows as a colour so customers can't read your cost (toggle "Show cost"). Stock is deducted oldest-expiry-first (FIFO). Undo supported.
 - **Stock** – cold-room inventory by fish and batch, freshness badges, "sell first" alert, write-off any time with a reason, backup reminder.
 - **Buy** – record a harbor trip: fish, kg, price per kg or lot total, shelf life. Trip costs (transport, ice, labour) are shared across the fish by value, giving a true *landed cost* per kg.

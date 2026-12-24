@@ -1,36 +1,18 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
-import { FirebaseApp, getApps, initializeApp } from 'firebase/app';
-import {
-  Auth,
-  getAuth,
-  getReactNativePersistence,
-  initializeAuth,
-  onAuthStateChanged,
-  signInAnonymously,
-  User,
-} from 'firebase/auth';
+import { Auth, onAuthStateChanged, signInAnonymously, User } from 'firebase/auth';
 import { Database, getDatabase, onValue, ref, serverTimestamp, update } from 'firebase/database';
 import { useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
-import { applySent, batchChanges, cloudPaths, CloudConfig, diffPaths, readCloudConfig } from '../lib/cloud';
+import { applySent, batchChanges, cloudPaths, diffPaths } from '../lib/cloud';
 import { State } from '../lib/types';
 import appJson from '../../app.json';
+import { FIREBASE_CONFIG as CONFIG, firebase } from './firebase';
 
 /**
  * One-way cloud copy of the books in Firebase Realtime Database.
  * The store hands over a state only after it has been written to the phone's files,
  * so anything that is never saved (the Sample shop, a blocked load) never reaches the cloud.
  */
-
-// Inlined by Expo at build time. Empty in builds without Firebase config: sync stays off.
-const CONFIG: CloudConfig | null = readCloudConfig({
-  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
-  databaseURL: process.env.EXPO_PUBLIC_FIREBASE_DATABASE_URL,
-  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
-  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
-});
 
 export type CloudPhase = 'off' | 'connecting' | 'offline' | 'sending' | 'synced' | 'error';
 export type CloudStatus = {
@@ -88,7 +70,6 @@ class CloudSync {
   private status: CloudStatus = { phase: CONFIG ? 'connecting' : 'off', uid: null, lastSyncedAt: 0, error: null };
   private listeners = new Set<() => void>();
   private started = false;
-  private app: FirebaseApp | null = null;
   private auth: Auth | null = null;
   private db: Database | null = null;
   private user: User | null = null;
@@ -138,12 +119,9 @@ class CloudSync {
     try {
       this.sent = readSent();
       if (this.sent) this.set({ lastSyncedAt: this.sent.lastSyncedAt });
-      this.app = getApps()[0] ?? initializeApp(CONFIG);
-      this.auth =
-        Platform.OS === 'web' || typeof getReactNativePersistence !== 'function'
-          ? getAuth(this.app)
-          : initializeAuth(this.app, { persistence: getReactNativePersistence(AsyncStorage) });
-      this.db = getDatabase(this.app, CONFIG.databaseURL);
+      const fb = firebase();
+      this.auth = fb.auth;
+      this.db = getDatabase(fb.app, CONFIG.databaseURL);
     } catch (e) {
       this.set({ phase: 'error', error: explain(e) });
       return;

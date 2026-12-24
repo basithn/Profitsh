@@ -8,6 +8,9 @@ import { ExpenseCategory } from '../lib/types';
 import { shareBackup } from '../state/backup';
 import { useRestore } from '../state/useRestore';
 import { cloud, useCloudStatus } from '../state/cloud';
+import { canSignUp } from '../state/account';
+import { useGate } from '../components/Gate';
+import { showPhone } from '../lib/account';
 import { useStore } from '../state/store';
 import { useNow } from '../state/useNow';
 import { Btn, C, Card, Chip, ChipRow, DateNav, Empty, Field, H, InfoChip, Num, Pill, Row, Screen, Seg, toneForMargin } from '../components/ui';
@@ -165,6 +168,7 @@ export default function Accounts() {
         <Btn kind="ghost" title={t('restore')} onPress={restore} style={{ marginTop: 10 }} />
       </Card>}
 
+      {canSignUp && <AccountCard />}
       {cloud.enabled && <CloudCard />}
 
       <Card>
@@ -186,6 +190,22 @@ export default function Accounts() {
           : <Btn kind="ghost" title={t('demoStart')} onPress={startDemo} />}
       </Card>
     </Screen>
+  );
+}
+
+/** Who the phone is signed up as, and whether it opens with the screen lock. */
+function AccountCard() {
+  const { t } = useStore();
+  const { account, noLock, openLockSettings } = useGate();
+  return (
+    <Card>
+      <H>{t('accountCard')}</H>
+      <Text style={{ color: C.ink, fontWeight: '700', marginBottom: 6 }}>
+        {account ? t('accountPhone', { phone: showPhone(account.phone) }) : t('accountNotSigned')}
+      </Text>
+      <Text style={{ color: noLock ? C.warn : C.sub, marginBottom: noLock ? 10 : 0 }}>{noLock ? t('accountLockOff') : t('accountLockOn')}</Text>
+      {noLock && <Btn kind="ghost" title={t('noLockSet')} onPress={openLockSettings} />}
+    </Card>
   );
 }
 

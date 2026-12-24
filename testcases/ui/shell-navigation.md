@@ -145,7 +145,7 @@ Source: `App.tsx`, `src/state/store.tsx` (load and save errors).
 - After about 1 to 2 seconds the welcome screen fades out and the Sell tab is showing.
 - Status bar icons stay light (readable) the whole time.
 
-**Notes:** Branch `claude/splash-welcome` (v1.2.3). Welcome wording is a draft. The phone's own splash can only show the logo (Android 12 and later allow no text), so the greeting is on the welcome screen. Expo docs say the splash can't be fully checked in a development build: use a release APK.
+**Notes:** On `claude/login-lock` (v1.2.4) the sign-up screen (first open) or the phone's unlock prompt comes after the welcome screen, before Sell (UI-LOCK-001, UI-LOCK-003). Branch `claude/splash-welcome` (v1.2.3). Welcome wording is a draft. The phone's own splash can only show the logo (Android 12 and later allow no text), so the greeting is on the welcome screen. Expo docs say the splash can't be fully checked in a development build: use a release APK.
 
 ### UI-NAV-009 · Tapping the welcome screen goes straight to Sell
 

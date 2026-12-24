@@ -120,6 +120,44 @@ UI-CLD-004,UI-CLD,ui/cloud-card.md,Error status shows the reason,P2,Negative,Man
 - After restoring the rules, the app retries (within 1 to 10 minutes) and returns to ""Up to date"".",,,,,,
 UI-CLD-005,UI-CLD,ui/cloud-card.md,Send everything again,P2,Functional,Manual,R3-CLOUD,firebase,"Configured build, synced. In the console, delete `shops/<Shop ID>/sales`.","1. Tap ""Send everything again"".","- Status ""Sending…"" then ""Up to date""; deleted sales are back in the console.",,,,,,
 UI-CLD-006,UI-CLD,ui/cloud-card.md,Cloud card in Tamil,P3,Localisation,Manual,"R3-CLOUD, R25-TAMIL",firebase,"Configured build, language தமிழ்.",1. Open Accounts.,"- Title ""கிளவுட் காப்பி (Firebase)""; status lines in spoken Tamil (for example ""எல்லாம் அனுப்பியாச்சு · …"").",,,,,,
+UI-LOCK-001,UI-LOCK,ui/login-lock.md,First open asks for sign-up with the mobile number,P1,Functional,Manual + Unit: __tests__/account.test.ts,R26-LOGIN,pilot,Fresh install of an APK built with Firebase config (or the emulator test build).,"1. Open Profitsh.
+2. Wait for the welcome screen to close.","- The sign-up screen shows: logo, English / தமிழ் switch, ""Sign up with your mobile number"", a +91 number field and Send code.
+- No tabs or books show behind it.
+- Switching to தமிழ் changes the screen's text to Tamil at once.",,,,,,
+UI-LOCK-002,UI-LOCK,ui/login-lock.md,"Number and code checks, then sign-up opens the app",P1,Functional,Manual + Unit: __tests__/account.test.ts,R26-LOGIN,pilot,UI-LOCK-001 done. Real build: the phone has internet and the number can receive SMS.,"1. Type 12345 and tap Send code.
+2. Type the shop's 10-digit mobile number and tap Send code.
+3. On the code screen, type a wrong 6-digit code and tap Confirm.
+4. Type the code from the SMS (test build: 123456) and tap Confirm.","- Step 1: ""Enter a 10-digit mobile number."" and no code is sent.
+- Step 2: ""We sent a 6-digit code to +91 xxxxx xxxxx."" Send the code again is greyed with a 30-second count.
+- Step 3: ""That code is wrong. Check the SMS and try again.""
+- Step 4: the app opens on Sell. Accounts shows ""Signed up with +91 xxxxx xxxxx"".
+- Real build: the cloud copy's Shop ID in Accounts is the same as before sign-up (the number is linked to the same Firebase user).","Android may offer to fill the code from the SMS (autofill); that is the phone's feature, not the app's.",,,,,
+UI-LOCK-003,UI-LOCK,ui/login-lock.md,Every open asks for the phone's screen lock,P1,Security,Manual,R26-LOGIN,pilot,"Signed up. The phone has a screen lock (PIN, pattern, password, fingerprint or face).","1. Close Profitsh fully and open it again.
+2. Unlock with the fingerprint, face, or the phone's PIN.","- No sign-up screen. After the welcome screen, the phone's own unlock prompt ""Unlock Profitsh"" shows; the books are not visible behind it.
+- After unlocking, Sell shows.
+- With a fingerprint or face set up, the prompt also offers the phone's PIN / pattern.",,,,,,
+UI-LOCK-004,UI-LOCK,ui/login-lock.md,Cancelling the unlock prompt keeps the app locked,P1,Negative,Manual,R26-LOGIN,pilot,As UI-LOCK-003.,"1. Open Profitsh and press Back (or Cancel) on the unlock prompt.
+2. Tap Unlock and unlock.","- Step 1: ""Profitsh is locked"" with an Unlock button; no books visible.
+- Step 2: the prompt comes back; after unlocking, Sell shows.
+- After too many wrong fingerprints the phone offers its PIN; if the phone locks itself out, the app says ""Too many tries. Wait a little, then try again.""",,,,,,
+UI-LOCK-005,UI-LOCK,ui/login-lock.md,Phone with no screen lock opens with a reminder,P2,Security,Manual,R26-LOGIN,pilot,Signed up. Remove the phone's screen lock in its settings.,"1. Open Profitsh.
+2. Tap Set lock on the reminder, set a PIN, and go back to Profitsh.","- Step 1: the app opens straight to Sell with ""This phone has no screen lock, so anyone can open your books. Set a PIN or fingerprint."" Accounts shows ""No screen lock on this phone"".
+- Step 2: the phone's security settings open; on coming back the reminder is gone, and the next open asks for the new PIN.",Chosen so a shop without a screen lock is never locked out of its own books. Ask Abdul if he would rather block the app until a lock is set.,,,,,
+UI-LOCK-006,UI-LOCK,ui/login-lock.md,Locks again only after 5 minutes away,P2,Usability,Manual + Unit: __tests__/account.test.ts,R26-LOGIN,pilot,"As UI-LOCK-003, app open.","1. Press Home, open a UPI app for a few seconds, come back to Profitsh.
+2. Press Home, wait 6 minutes, come back to Profitsh.","- Step 1: Profitsh is still open, no prompt.
+- Step 2: the unlock prompt shows before the books.",,,,,,
+UI-LOCK-007,UI-LOCK,ui/login-lock.md,No internet at sign-up: the shop is never stuck,P1,Reliability,Manual + Unit: __tests__/account.test.ts,R26-LOGIN,pilot,Fresh install of a build with Firebase config; phone in airplane mode.,"1. Type a mobile number and tap Send code.
+2. Tap Later.
+3. Close and reopen the app with internet on.","- Step 1: ""No internet. Connect and try again, or tap Later."" and a Later button.
+- Step 2: the app opens (after the screen lock if one is set). Accounts shows ""Not signed up yet.""
+- Step 3: the sign-up screen shows again.",,,,,,
+UI-LOCK-008,UI-LOCK,ui/login-lock.md,Build without Firebase config skips sign-up,P2,Functional,Manual + Unit: __tests__/account.test.ts,R26-LOGIN,pilot,An APK or Play bundle built without the FIREBASE_* secrets (today's Play bundle).,1. Install and open the app.,- No sign-up screen and no Sign-up card in Accounts; the screen lock still applies.,,,,,,
+UI-LOCK-009,UI-LOCK,ui/login-lock.md,Restore and the sample shop leave the sign-up alone,P2,Data integrity,Manual,"R26-LOGIN, R25-BACKUP, R3-DEMO",pilot,Signed up.,"1. Accounts > Restore from file, pick a backup, Replace.
+2. Accounts > Try a sample shop > Open Selvam Fish Stall, then Back to my books.
+3. Close and reopen the app.","- Accounts still shows ""Signed up with"" the same number after each step; no sign-up screen on reopening, only the unlock prompt.","The sign-up is kept in `profitsh-account.json`, next to the books folder, so backups never carry it and restore never changes it.",,,,,
+UI-LOCK-010,UI-LOCK,ui/login-lock.md,Same number on a new phone,P2,Functional,Manual,"R26-LOGIN, R3-CLOUD",pilot,Shop signed up on phone A with the cloud copy on. Phone B with a fresh install.,"1. On phone B, sign up with the same number.
+2. Accounts > Cloud copy on phone B.","- Sign-up works; phone B's Shop ID is the same as phone A's.
+- Phone B starts with empty books (the cloud copy is one-way); restore phone A's backup file to bring the books over.","Two phones on one number both write into the same Firebase folder; the newest phone's books win for days both changed. Fine for one shop moving phones, not for two phones used at once.",,,,,
 UI-DEMO-001,UI-DEMO,ui/sample-shop.md,Open the sample shop from Accounts,P1,Functional,Manual + Unit: __tests__/demo.test.ts,R3-DEMO,demo,TD-2 (owner's own books).,"1. Accounts, scroll to the ""Try a sample shop"" card; read the help text.
 2. Tap ""Open Selvam Fish Stall"".","- Card heading: ""Try a sample shop"" (Tamil: ""சாம்பிள் கடையை பாருங்க""), so it doesn't read as the owner's shop name.
 - Help: ""Selvam Fish Stall is a sample shop with 3 weeks of buying and selling, to show how the app looks in use. Your own books stay as they are, and nothing you do there is saved.""
@@ -247,7 +285,7 @@ UI-NAV-007,UI-NAV,ui/shell-navigation.md,Tab bar and header fit the screen on ge
 UI-NAV-008,UI-NAV,ui/shell-navigation.md,"Opening shows the logo splash, then the welcome screen, then Sell",P1,UI,Manual + Unit: __tests__/welcome.test.ts,"R26-SPLASH, R25-SELL",pilot,Language English. App closed fully (swiped away from recent apps).,1. Open Profitsh from the launcher and watch without touching the screen.,"- The phone's splash shows the white fish with the amber back fin on dark teal; no white flash.
 - The logo stays in the same place as the welcome screen takes over; then ""Profitsh"", ""Welcome!"" and ""Wishing you good business today."" appear under it and logo and text glide up together so the whole block sits in the middle (UI-NAV-012).
 - After about 1 to 2 seconds the welcome screen fades out and the Sell tab is showing.
-- Status bar icons stay light (readable) the whole time.","Branch `claude/splash-welcome` (v1.2.3). Welcome wording is a draft. The phone's own splash can only show the logo (Android 12 and later allow no text), so the greeting is on the welcome screen. Expo docs say the splash can't be fully checked in a development build: use a release APK.",,,,,
+- Status bar icons stay light (readable) the whole time.","On `claude/login-lock` (v1.2.4) the sign-up screen (first open) or the phone's unlock prompt comes after the welcome screen, before Sell (UI-LOCK-001, UI-LOCK-003). Branch `claude/splash-welcome` (v1.2.3). Welcome wording is a draft. The phone's own splash can only show the logo (Android 12 and later allow no text), so the greeting is on the welcome screen. Expo docs say the splash can't be fully checked in a development build: use a release APK.",,,,,
 UI-NAV-009,UI-NAV,ui/shell-navigation.md,Tapping the welcome screen goes straight to Sell,P2,Usability,Manual + Unit: __tests__/welcome.test.ts,R26-SPLASH,pilot,App closed fully.,"1. Open Profitsh.
 2. Tap anywhere as soon as ""Welcome!"" shows.","- The welcome screen closes at once and the Sell tab is ready to use.
 - The tap does not record anything on the Sell screen underneath.",,,,,,
@@ -488,7 +526,7 @@ REL-APK-001,REL-APK,release/build-install.md,Sideload APK installs and opens,P1,
 2. Open from the launcher.","- Installs; launcher shows the Profitsh icon and name ""Profitsh""; adaptive and themed (monochrome) icon look right on Android 13+.
 - App opens on Sell.",,,,,,
 REL-APK-002,REL-APK,release/build-install.md,A new sideload APK installs over the old one and keeps data,P1,Data integrity,Manual,R25-STORAGE,pilot,Previous pilot APK with books (see E2E-FLOW-007).,1. Install the new APK over it.,"- ""Update"" (not a signature conflict); books kept. Both are signed with the same debug key.",,,,,,
-REL-APK-003,REL-APK,release/build-install.md,Version and package,P2,Functional,Manual,R26-PLAY,pilot,Installed APK.,1. Android Settings > Apps > Profitsh > App info (or `adb shell dumpsys package com.profitsh.fishledger | grep version`).,"- Package `com.profitsh.fishledger`, versionName 1.2.3, versionCode 7 on `claude/splash-welcome` (raise both for every release).",,,,,,
+REL-APK-003,REL-APK,release/build-install.md,Version and package,P2,Functional,Manual,R26-PLAY,pilot,Installed APK.,1. Android Settings > Apps > Profitsh > App info (or `adb shell dumpsys package com.profitsh.fishledger | grep version`).,"- Package `com.profitsh.fishledger`, versionName 1.2.4, versionCode 8 on `claude/login-lock` (raise both for every release).",,,,,,
 REL-APK-004,REL-APK,release/build-install.md,Only needed permissions,P1,Security,Manual,R26-PLAY,pilot,Installed APK.,1. `adb shell dumpsys package com.profitsh.fishledger | grep permission`; App info > Permissions.,"- No SYSTEM_ALERT_WINDOW, no READ/WRITE_EXTERNAL_STORAGE. No runtime permission prompt at any point (file picker and share sheet need none).
 - The firebase build asks for no extra permission either.",,,,,,
 REL-PLAY-001,REL-PLAY,release/build-install.md,Play bundle is upload-signed and targets API 36,P1,Functional,Unit: __tests__/play-signing.test.ts,R26-PLAY,pilot,Upload key secrets set in GitHub (owner step). Run the Play workflow.,1. Check the workflow's signature and targetSdk steps; download the AAB.,"- AAB signed with the upload key (not the debug key); targetSdk 36; versionCode matches app.json.
