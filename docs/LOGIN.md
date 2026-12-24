@@ -43,6 +43,18 @@ the app; Android only says yes or no.
 - **Set a budget alert** in Google Cloud billing when Blaze is turned on (for example ₹500 a month). SMS sign-up is a known target for SMS-pumping fraud; the SMS region policy below and a budget alert are the guard.
 - Test phone numbers (below) send no SMS and cost nothing.
 
+## Free options looked at (24 Dec 2026, Abdul asked)
+
+| Option | Free? | Fit |
+|---|---|---|
+| Firebase phone auth on Blaze (this draft) | Google's Identity Platform pricing page says the first 10 SMS a day aren't billed; US$0.07 each after that. Blaze needs a billing account with a card. | No change to the draft. A pilot of a few shops stays inside 10 a day. |
+| Firebase test phone numbers | No SMS is sent, so nothing is charged. | Only for trying the flow and for Play reviewers; real owners can't use them. |
+| No check: owner types the number, no code | Free. | Smallest. Anyone could type any number, and the number can't be trusted to find the shop's data on a new phone. |
+| Own SIM as a gateway: SMS Gateway for Android (sms-gate.app, free, open source) or textbee (free plan 50 SMS a day, 300 a month) | Free apart from the SIM's own SMS pack. | A spare Android phone sends the codes from its SIM. Needs a small server to make and check codes and to sign the owner in to Firebase (Cloud Functions themselves need Blaze), the phone must stay on, and operators can flag a personal number that sends many codes. |
+| Truecaller sign-in SDK | Price not stated in the pages read. | Verifies Indian numbers through the Truecaller app, or a missed call for people without it. Native Android code, not ready for Expo; would also need a server to sign in to Firebase. |
+| WhatsApp codes (Meta Cloud API) | Not free: Meta charges each delivered authentication message in India; its free tier covers service messages only. | |
+| Firebase Phone Number Verification (carrier check, no SMS) | | Not offered in India. |
+
 ## Firebase console setup (Abdul's steps; nothing here was changed)
 
 In project `profitsh-dcode`:
