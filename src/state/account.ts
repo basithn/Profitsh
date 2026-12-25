@@ -7,7 +7,7 @@ import {
   signInWithCredential,
   UserCredential,
 } from 'firebase/auth';
-import { Account, parseAccount } from '../lib/account';
+import { Account, parseAccount, parsePending, PendingCode } from '../lib/account';
 import { FIREBASE_CONFIG, firebase } from './firebase';
 
 /**
@@ -54,6 +54,40 @@ async function writeAccount(a: Account) {
   await tmp.move(accountFile(), { overwrite: true });
 }
 
+function pendingFile() {
+  return new File(Paths.document, 'profitsh-signup-pending.json');
+}
+
+/** A code sent earlier and not entered yet, if it is still worth offering. */
+export function readPending(): PendingCode | null {
+  try {
+    const f = pendingFile();
+    return f.exists ? parsePending(f.textSync(), Date.now()) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Remember a sent code request, so reopening the app goes straight to the code screen. */
+export async function writePending(p: PendingCode) {
+  try {
+    const tmp = new File(Paths.document, 'profitsh-signup-pending.json.tmp');
+    await tmp.write(JSON.stringify(p));
+    await tmp.move(pendingFile(), { overwrite: true });
+  } catch {
+    /* Only a convenience: without it the owner asks for a new code. */
+  }
+}
+
+export function clearPending() {
+  try {
+    const f = pendingFile();
+    if (f.exists) f.delete();
+  } catch {
+    /* ignore */
+  }
+}
+
 /** A failed step, with the Firebase error code if there was one. */
 export class SignUpError extends Error {
   constructor(readonly code: string | undefined, message: string) {
@@ -71,7 +105,7 @@ const wrap = (e: unknown) => {
  * the code is confirmed against.
  */
 export async function sendCode(phone: string, getToken: () => Promise<string>): Promise<string> {
-  if (TEST_SIGNUP) return `test:${phone}`;
+  if (TEST_SIGNUP) return `test:${phone}:${Date.now()}`;
   const { auth } = firebase();
   // The React Native build of the Firebase SDK takes any verifier of type 'recaptcha' whose
   // verify() returns a reCAPTCHA v2 token; Firebase checks the token on its side.
@@ -89,6 +123,7 @@ export async function confirmCode(verificationId: string, code: string, phone: s
     if (code !== TEST_CODE) throw new SignUpError('auth/invalid-verification-code', 'Wrong test code');
     const a: Account = { v: 1, phone, uid: `test-${phone.slice(-4)}`, registeredAt: Date.now(), test: true };
     await writeAccount(a);
+    clearPending();
     return a;
   }
   const { auth } = firebase();
@@ -120,5 +155,6 @@ export async function confirmCode(verificationId: string, code: string, phone: s
   }
   const a: Account = { v: 1, phone: result.user.phoneNumber ?? phone, uid: result.user.uid, registeredAt: Date.now() };
   await writeAccount(a);
+  clearPending();
   return a;
 }

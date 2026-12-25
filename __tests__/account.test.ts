@@ -3,8 +3,11 @@ import {
   lockMode,
   needsSignUp,
   parseAccount,
+  parsePending,
+  PENDING_KEEP_MS,
   RELOCK_AFTER_MS,
   relockAfter,
+  resendWait,
   showPhone,
   signUpError,
   toCode,
@@ -99,5 +102,24 @@ describe('sign-up errors', () => {
       expect(translate('en', k)).not.toBe('');
       expect(missingKeys('ta')).not.toContain(k);
     }
+  });
+});
+
+describe('a code sent but not entered yet (one SMS, even if the app is closed in between)', () => {
+  const now = 1_800_000_000_000;
+  const p = { v: 1, phone: '+919876543210', verificationId: 'vid-1', sentAt: now - 60_000 };
+  it('is offered again on reopening', () => {
+    expect(parsePending(JSON.stringify(p), now)).toEqual(p);
+  });
+  it('is dropped when damaged, too old or dated in the future', () => {
+    for (const text of [null, '', '{bad', JSON.stringify({ ...p, v: 2 }), JSON.stringify({ ...p, verificationId: '' }), JSON.stringify({ ...p, phone: '123' })])
+      expect(parsePending(text, now)).toBeNull();
+    expect(parsePending(JSON.stringify({ ...p, sentAt: now - PENDING_KEEP_MS }), now)).toBeNull();
+    expect(parsePending(JSON.stringify({ ...p, sentAt: now + 10 * 60_000 }), now)).toBeNull();
+  });
+  it('keeps the Send again wait running across a reopen', () => {
+    expect(resendWait(now - 10_000, now)).toBe(20);
+    expect(resendWait(now - 30_000, now)).toBe(0);
+    expect(resendWait(now - 5 * 60_000, now)).toBe(0);
   });
 });

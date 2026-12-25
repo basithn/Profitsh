@@ -11,6 +11,7 @@ Draft on branch `claude/login-lock` (v1.2.4, versionCode 8), built on `claude/sp
 
 1. **First open:** splash, welcome screen, then **Sign up with your mobile number** (English / தமிழ் switch at the top).
    They type the 10-digit number, tap **Send code**, type the 6-digit code from the SMS, tap **Confirm**. The app opens on Sell.
+   If they close the app before typing the code, reopening goes straight back to the code screen for the same number, so the first SMS still works and no second one is sent (the phone keeps Firebase's id for the request, never the code; offered for up to 24 hours).
 2. **Every open after that:** splash, welcome screen, then the phone's own **Unlock Profitsh** prompt.
    Fingerprint or face if set up, with the phone's PIN / pattern as the fallback; PIN only if that is all the phone has.
    Cancel leaves a **Profitsh is locked** screen with an **Unlock** button.

@@ -152,6 +152,19 @@ BADNUM=no; WRONG=no; CODESCREEN=no; OPENED=no
 [ "$STEP" = ok ] && { tap '^Send code$' || STEP="no Send code (2)"; }
 [ "$STEP" = ok ] && waitfor 'sent a 6-digit code to \+91 98765 43210' 10 && CODESCREEN=yes
 shot 00t-code
+# Close the app before typing the code: reopening goes straight to the code screen, with no new SMS.
+REMEMBERED=no
+if [ "$CODESCREEN" = yes ]; then
+  stop; launch; sleep 2
+  waitfor 'sent a 6-digit code to \+91 98765 43210' 15 && gatelog | grep -q 'code request remembered' && ! gatelog | grep -q 'code sent' && REMEMBERED=yes
+  shot 00t2-code-after-reopen
+  echo "   gate log after reopening: $(gatelog | tr '\n' ';')"
+fi
+if [ "$REMEMBERED" = yes ]; then
+  record "UI-LOCK-011" PASS "Closed before typing the code; reopened straight on the code screen for +91 98765 43210, no new code sent"
+else
+  record "UI-LOCK-011" FAIL "code screen before closing=$CODESCREEN; after reopening: code screen=$(has 'sent a 6-digit code' && echo yes || echo no); log: $(gatelog | tr '\n' ';')"
+fi
 [ "$STEP" = ok ] && [ "$CODESCREEN" = yes ] && { typein 'code from the SMS' 111111 && tap '^Confirm$' || STEP="no code field"; }
 [ "$STEP" = ok ] && waitfor 'That code is wrong' 5 && WRONG=yes
 shot 00u-wrong-code

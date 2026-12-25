@@ -2,9 +2,9 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, Image, Linking, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Account, lockMode, needsSignUp, relockAfter, RESEND_AFTER_S, showPhone, signUpError, toCode, toIndianMobile, unlockOutcome } from '../lib/account';
+import { Account, lockMode, needsSignUp, relockAfter, RESEND_AFTER_S, resendWait, showPhone, signUpError, toCode, toIndianMobile, unlockOutcome } from '../lib/account';
 import { LANGS, TKey } from '../lib/i18n';
-import { canSignUp, confirmCode, readAccount, sendCode, SignUpError, TEST_CODE, TEST_SIGNUP } from '../state/account';
+import { canSignUp, clearPending, confirmCode, readAccount, readPending, sendCode, SignUpError, TEST_CODE, TEST_SIGNUP, writePending } from '../state/account';
 import { useStore } from '../state/store';
 import Recaptcha from './Recaptcha';
 import { Banner, Btn, C, Seg } from './ui';
@@ -179,14 +179,20 @@ function SignUp({ onDone, onLater }: { onDone: (a: Account) => void; onLater: ()
   const { t, state, update } = useStore();
   const insets = useSafeAreaInsets();
   const lang = state.settings.language;
-  const [typed, setTyped] = useState('');
-  const [phone, setPhone] = useState<string | null>(null);
-  const [verificationId, setVerificationId] = useState<string | null>(null);
+  // A code sent before the app was closed: go straight to the code screen, no second SMS.
+  const [pending] = useState(() => {
+    const p = readPending();
+    if (p) log(`code request remembered (${Math.round((Date.now() - p.sentAt) / 1000)} s old)`);
+    return p;
+  });
+  const [typed, setTyped] = useState(() => (pending ? pending.phone.slice(3) : ''));
+  const [phone, setPhone] = useState<string | null>(pending?.phone ?? null);
+  const [verificationId, setVerificationId] = useState<string | null>(pending?.verificationId ?? null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [canLater, setCanLater] = useState(false);
-  const [resendIn, setResendIn] = useState(0);
+  const [resendIn, setResendIn] = useState(() => (pending ? resendWait(pending.sentAt, Date.now()) : 0));
   const [captcha, setCaptcha] = useState<{ ok: (t: string) => void; fail: (c: string) => void } | null>(null);
 
   useEffect(() => {
@@ -200,6 +206,11 @@ function SignUp({ onDone, onLater }: { onDone: (a: Account) => void; onLater: ()
     log(`sign-up error ${key} (${(e as { code?: string })?.code ?? String(e)})`);
     setError(key === 'errOther' ? t('errOther', { error: String((e as Error)?.message ?? e).slice(0, 120) }) : t(key as TKey));
     if (key !== 'errBadCode' && key !== 'errNumber') setCanLater(true);
+    // An expired code is no use on the next open either.
+    if (key === 'errCodeOld') {
+      clearPending();
+      setResendIn(0);
+    }
   };
 
   const send = async (to: string) => {
@@ -215,6 +226,7 @@ function SignUp({ onDone, onLater }: { onDone: (a: Account) => void; onLater: ()
       setCode('');
       setResendIn(RESEND_AFTER_S);
       log('code sent');
+      await writePending({ v: 1, phone: to, verificationId: id, sentAt: Date.now() });
     } catch (e) {
       fail(e);
     } finally {
@@ -313,6 +325,7 @@ function SignUp({ onDone, onLater }: { onDone: (a: Account) => void; onLater: ()
             title={t('signUpChange')}
             disabled={busy}
             onPress={() => {
+              clearPending();
               setVerificationId(null);
               setError(null);
             }}

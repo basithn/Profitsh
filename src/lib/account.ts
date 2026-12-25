@@ -69,6 +69,42 @@ export const RELOCK_AFTER_MS = 5 * 60_000;
 /** Coming back to the app after `awayMs` in the background: ask for the screen lock again? */
 export const relockAfter = (awayMs: number, limit = RELOCK_AFTER_MS) => awayMs >= limit;
 
+/**
+ * A code that was sent but not entered yet (file profitsh-signup-pending.json). Kept so that
+ * closing the app before typing the code doesn't cost a second SMS: on reopening, the app goes
+ * straight to the code screen. Firebase still checks the code; the app never knows it.
+ */
+export type PendingCode = {
+  v: 1;
+  /** E.164 number the code was sent to. */
+  phone: string;
+  /** Firebase's id for this code request (verifyPhoneNumber result), not the code. */
+  verificationId: string;
+  sentAt: number;
+};
+
+/** How long a sent code is offered again on reopening. If Firebase has expired it sooner, it says so and the owner taps Send again. */
+export const PENDING_KEEP_MS = 24 * 60 * 60_000;
+
+/** Reads the pending-code file's text. Returns null if missing, damaged, too old or from the future. */
+export function parsePending(text: string | null | undefined, now: number, keepMs = PENDING_KEEP_MS): PendingCode | null {
+  if (!text) return null;
+  try {
+    const o = JSON.parse(text);
+    if (!o || o.v !== 1 || typeof o.verificationId !== 'string' || !o.verificationId || typeof o.phone !== 'string') return null;
+    if (!toIndianMobile(o.phone)) return null;
+    const sentAt = Number(o.sentAt);
+    if (!Number.isFinite(sentAt) || sentAt > now + 60_000 || now - sentAt >= keepMs) return null;
+    return { v: 1, phone: o.phone, verificationId: o.verificationId, sentAt };
+  } catch {
+    return null;
+  }
+}
+
+/** Seconds left before "Send the code again" can be pressed, for a code sent at `sentAt`. */
+export const resendWait = (sentAt: number, now: number, waitS = RESEND_AFTER_S) =>
+  Math.max(0, Math.ceil(waitS - (now - sentAt) / 1000));
+
 /** Seconds before "Send the code again" can be pressed. */
 export const RESEND_AFTER_S = 30;
 

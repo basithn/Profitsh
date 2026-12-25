@@ -180,3 +180,24 @@ A real SMS can only be checked on a phone with an APK built with the Firebase se
 - Phone B starts with empty books (the cloud copy is one-way); restore phone A's backup file to bring the books over.
 
 **Notes:** Two phones on one number both write into the same Firebase folder; the newest phone's books win for days both changed. Fine for one shop moving phones, not for two phones used at once.
+
+### UI-LOCK-011 · Closing the app before typing the code costs no second SMS
+
+| Priority | Type | Automation | Trace | Build |
+|---|---|---|---|---|
+| P1 | Usability | Manual + Unit: __tests__/account.test.ts | R26-LOGIN | pilot |
+
+**Preconditions:** Fresh install, not signed up.
+
+**Steps:**
+1. Type the mobile number and tap Send code; wait for the SMS.
+2. Close Profitsh fully without typing the code, then open it again.
+3. Type the code from the first SMS and tap Confirm.
+
+**Expected:**
+- Step 2: after the welcome screen the app opens straight on "We sent a 6-digit code to +91 xxxxx xxxxx." No new SMS arrives. Send the code again stays greyed until 30 seconds after the first send.
+- Step 3: sign-up completes and Sell shows.
+- If the code has expired, the app says "That code has expired. Send a new one." and Send the code again sends a fresh one.
+- Change number forgets the remembered request.
+
+**Notes:** The phone keeps only Firebase's id for the request and the number (`profitsh-signup-pending.json`), never the code; Firebase checks the code. Offered again for up to 24 hours; deleted once sign-up completes.

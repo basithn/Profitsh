@@ -158,6 +158,12 @@ UI-LOCK-009,UI-LOCK,ui/login-lock.md,Restore and the sample shop leave the sign-
 UI-LOCK-010,UI-LOCK,ui/login-lock.md,Same number on a new phone,P2,Functional,Manual,"R26-LOGIN, R3-CLOUD",pilot,Shop signed up on phone A with the cloud copy on. Phone B with a fresh install.,"1. On phone B, sign up with the same number.
 2. Accounts > Cloud copy on phone B.","- Sign-up works; phone B's Shop ID is the same as phone A's.
 - Phone B starts with empty books (the cloud copy is one-way); restore phone A's backup file to bring the books over.","Two phones on one number both write into the same Firebase folder; the newest phone's books win for days both changed. Fine for one shop moving phones, not for two phones used at once.",,,,,
+UI-LOCK-011,UI-LOCK,ui/login-lock.md,Closing the app before typing the code costs no second SMS,P1,Usability,Manual + Unit: __tests__/account.test.ts,R26-LOGIN,pilot,"Fresh install, not signed up.","1. Type the mobile number and tap Send code; wait for the SMS.
+2. Close Profitsh fully without typing the code, then open it again.
+3. Type the code from the first SMS and tap Confirm.","- Step 2: after the welcome screen the app opens straight on ""We sent a 6-digit code to +91 xxxxx xxxxx."" No new SMS arrives. Send the code again stays greyed until 30 seconds after the first send.
+- Step 3: sign-up completes and Sell shows.
+- If the code has expired, the app says ""That code has expired. Send a new one."" and Send the code again sends a fresh one.
+- Change number forgets the remembered request.","The phone keeps only Firebase's id for the request and the number (`profitsh-signup-pending.json`), never the code; Firebase checks the code. Offered again for up to 24 hours; deleted once sign-up completes.",,,,,
 UI-DEMO-001,UI-DEMO,ui/sample-shop.md,Open the sample shop from Accounts,P1,Functional,Manual + Unit: __tests__/demo.test.ts,R3-DEMO,demo,TD-2 (owner's own books).,"1. Accounts, scroll to the ""Try a sample shop"" card; read the help text.
 2. Tap ""Open Selvam Fish Stall"".","- Card heading: ""Try a sample shop"" (Tamil: ""சாம்பிள் கடையை பாருங்க""), so it doesn't read as the owner's shop name.
 - Help: ""Selvam Fish Stall is a sample shop with 3 weeks of buying and selling, to show how the app looks in use. Your own books stay as they are, and nothing you do there is saved.""
