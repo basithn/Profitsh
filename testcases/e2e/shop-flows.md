@@ -120,7 +120,7 @@ Whole flows across screens, the way an owner uses the app. Run on a real phone.
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Data integrity | Manual | R3-DEMO | demo |
+| P1 | Data integrity | Manual | R3-DEMO | pilot |
 
 **Preconditions:** TD-2 on a demo build.
 

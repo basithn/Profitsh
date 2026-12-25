@@ -7,7 +7,7 @@ The shop name and figures are made up. Its books live in memory only and must ne
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Functional | Manual + Unit: __tests__/demo.test.ts | R3-DEMO | demo |
+| P1 | Functional | Manual + Unit: __tests__/demo.test.ts | R3-DEMO | pilot |
 
 **Preconditions:** TD-2 (owner's own books).
 
@@ -26,7 +26,7 @@ The shop name and figures are made up. Its books live in memory only and must ne
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Data integrity | Manual | R3-DEMO | demo |
+| P1 | Data integrity | Manual | R3-DEMO | pilot |
 
 **Preconditions:** TD-2, sample shop open.
 
@@ -42,7 +42,7 @@ The shop name and figures are made up. Its books live in memory only and must ne
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Data integrity | Manual | R3-DEMO | demo |
+| P1 | Data integrity | Manual | R3-DEMO | pilot |
 
 **Preconditions:** TD-2, debuggable build. Note the size and time of files in `files/profitsh-data/` (`adb shell run-as com.profitsh.fishledger ls -l files/profitsh-data`).
 
@@ -59,7 +59,7 @@ The shop name and figures are made up. Its books live in memory only and must ne
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Security | Manual | R3-DEMO, RV-F4 | demo |
+| P1 | Security | Manual | R3-DEMO, RV-F4 | pilot |
 
 **Preconditions:** Sample shop open.
 
@@ -73,7 +73,7 @@ The shop name and figures are made up. Its books live in memory only and must ne
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Security | Manual + Unit: __tests__/datasafety.test.ts | R3-DEMO, RV-F4 | demo |
+| P1 | Security | Manual + Unit: __tests__/datasafety.test.ts | R3-DEMO, RV-F4 | pilot |
 
 **Preconditions:** Sample shop open (its last backup is set to 2 days ago).
 
@@ -90,7 +90,7 @@ The shop name and figures are made up. Its books live in memory only and must ne
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P2 | Functional | Manual + Unit: __tests__/demo.test.ts | R3-DEMO | demo |
+| P2 | Functional | Manual + Unit: __tests__/demo.test.ts | R3-DEMO | pilot |
 
 **Preconditions:** Owner's books in தமிழ், target margin 25%.
 
@@ -105,7 +105,7 @@ The shop name and figures are made up. Its books live in memory only and must ne
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Security | Manual | R3-DEMO, R3-CLOUD | demo |
+| P1 | Security | Manual | R3-DEMO, R3-CLOUD | pilot |
 
 **Preconditions:** A build with both `claude/demo-sample-data` and `claude/firebase-sync` merged and Firebase configured. Owner's books synced.
 
@@ -122,7 +122,7 @@ The shop name and figures are made up. Its books live in memory only and must ne
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P3 | Functional | Manual | R3-DEMO | demo |
+| P3 | Functional | Manual | R3-DEMO | pilot |
 
 **Preconditions:** Web build served locally (`npx expo export --platform web`).
 

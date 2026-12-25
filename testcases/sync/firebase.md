@@ -7,7 +7,7 @@ One-way copy: phone → Firebase Realtime Database under `shops/{uid}/`. Nothing
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Functional | Unit: __tests__/cloud.test.ts | R3-CLOUD | firebase |
+| P1 | Functional | Unit: __tests__/cloud.test.ts | R3-CLOUD | pilot |
 
 **Preconditions:** None.
 
@@ -21,7 +21,7 @@ One-way copy: phone → Firebase Realtime Database under `shops/{uid}/`. Nothing
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Functional | Manual | R3-CLOUD | firebase |
+| P1 | Functional | Manual | R3-CLOUD | pilot |
 
 **Preconditions:** Configured build, test Firebase project, TD-2 on the phone, empty database.
 
@@ -38,7 +38,7 @@ One-way copy: phone → Firebase Realtime Database under `shops/{uid}/`. Nothing
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Performance | Manual + Unit: __tests__/cloud.test.ts | R3-CLOUD | firebase |
+| P1 | Performance | Manual + Unit: __tests__/cloud.test.ts | R3-CLOUD | pilot |
 
 **Preconditions:** Synced as SYNC-FB-002. Firebase console Usage tab, or the Realtime Database profiler.
 
@@ -52,7 +52,7 @@ One-way copy: phone → Firebase Realtime Database under `shops/{uid}/`. Nothing
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Data integrity | Manual + Unit: __tests__/cloud.test.ts | R3-CLOUD | firebase |
+| P1 | Data integrity | Manual + Unit: __tests__/cloud.test.ts | R3-CLOUD | pilot |
 
 **Preconditions:** Synced.
 
@@ -66,7 +66,7 @@ One-way copy: phone → Firebase Realtime Database under `shops/{uid}/`. Nothing
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Data integrity | Manual | R3-CLOUD, R25-STORAGE | firebase |
+| P1 | Data integrity | Manual | R3-CLOUD, R25-STORAGE | pilot |
 
 **Preconditions:** Configured build. Phone storage full so saves fail (UI-NAV-004).
 
@@ -80,7 +80,7 @@ One-way copy: phone → Firebase Realtime Database under `shops/{uid}/`. Nothing
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P2 | Data integrity | Manual | R3-CLOUD, R25-STORAGE | firebase |
+| P2 | Data integrity | Manual | R3-CLOUD, R25-STORAGE | pilot |
 
 **Preconditions:** Configured build, synced. Then damage `core.json` (UI-NAV-005).
 
@@ -94,7 +94,7 @@ One-way copy: phone → Firebase Realtime Database under `shops/{uid}/`. Nothing
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P2 | Data integrity | Manual | R3-CLOUD, R25-BACKUP | firebase |
+| P2 | Data integrity | Manual | R3-CLOUD, R25-BACKUP | pilot |
 
 **Preconditions:** Synced with TD-2; a backup of a different shop.
 
@@ -108,7 +108,7 @@ One-way copy: phone → Firebase Realtime Database under `shops/{uid}/`. Nothing
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Reliability | Manual | R3-CLOUD | firebase |
+| P1 | Reliability | Manual | R3-CLOUD | pilot |
 
 **Preconditions:** Configured build.
 
@@ -125,7 +125,7 @@ One-way copy: phone → Firebase Realtime Database under `shops/{uid}/`. Nothing
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P2 | Performance | Manual | R3-CLOUD | firebase |
+| P2 | Performance | Manual | R3-CLOUD | pilot |
 
 **Preconditions:** Synced. `files/profitsh-data/cloud-sent.json` present.
 
@@ -140,7 +140,7 @@ One-way copy: phone → Firebase Realtime Database under `shops/{uid}/`. Nothing
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P2 | Performance | Manual + Unit: __tests__/cloud.test.ts | R3-CLOUD, RV-F3 | firebase |
+| P2 | Performance | Manual + Unit: __tests__/cloud.test.ts | R3-CLOUD, RV-F3 | pilot |
 
 **Preconditions:** 6–12 months of books (restore a large backup), empty database.
 
@@ -154,7 +154,7 @@ One-way copy: phone → Firebase Realtime Database under `shops/{uid}/`. Nothing
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Security | Manual | R3-CLOUD | firebase |
+| P1 | Security | Manual | R3-CLOUD | pilot |
 
 **Preconditions:** `database.rules.json` deployed. Two phones (two anonymous users). Firebase emulator or REST with each phone's ID token.
 
@@ -170,7 +170,7 @@ One-way copy: phone → Firebase Realtime Database under `shops/{uid}/`. Nothing
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P2 | Boundary | Manual + Unit: __tests__/cloud.test.ts | R3-CLOUD | firebase |
+| P2 | Boundary | Manual + Unit: __tests__/cloud.test.ts | R3-CLOUD | pilot |
 
 **Preconditions:** Buy fish named "Seer.big", "Prawn/tiger", "Crab #1", "நண்டு [L]".
 
@@ -184,7 +184,7 @@ One-way copy: phone → Firebase Realtime Database under `shops/{uid}/`. Nothing
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P3 | Functional | Manual | R3-CLOUD | firebase |
+| P3 | Functional | Manual | R3-CLOUD | pilot |
 
 **Preconditions:** Synced; note the Shop ID.
 

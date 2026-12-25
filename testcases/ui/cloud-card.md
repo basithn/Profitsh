@@ -7,7 +7,7 @@ Rules and data layout: `sync/firebase.md`. Setup: `docs/FIREBASE-SETUP.md` on th
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Functional | Manual + Unit: __tests__/cloud.test.ts | R3-CLOUD | firebase |
+| P1 | Functional | Manual + Unit: __tests__/cloud.test.ts | R3-CLOUD | pilot |
 
 **Preconditions:** APK built without the four `FIREBASE_*` secrets (build summary says cloud copy OFF).
 
@@ -21,7 +21,7 @@ Rules and data layout: `sync/firebase.md`. Setup: `docs/FIREBASE-SETUP.md` on th
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Functional | Manual | R3-CLOUD | firebase |
+| P1 | Functional | Manual | R3-CLOUD | pilot |
 
 **Preconditions:** APK built with Firebase config. Internet on. TD-2.
 
@@ -37,7 +37,7 @@ Rules and data layout: `sync/firebase.md`. Setup: `docs/FIREBASE-SETUP.md` on th
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P1 | Reliability | Manual | R3-CLOUD | firebase |
+| P1 | Reliability | Manual | R3-CLOUD | pilot |
 
 **Preconditions:** As UI-CLD-002, synced.
 
@@ -54,7 +54,7 @@ Rules and data layout: `sync/firebase.md`. Setup: `docs/FIREBASE-SETUP.md` on th
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P2 | Negative | Manual | R3-CLOUD | firebase |
+| P2 | Negative | Manual | R3-CLOUD | pilot |
 
 **Preconditions:** Configured build. In the Firebase console, change the database rules to deny all writes.
 
@@ -69,7 +69,7 @@ Rules and data layout: `sync/firebase.md`. Setup: `docs/FIREBASE-SETUP.md` on th
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P2 | Functional | Manual | R3-CLOUD | firebase |
+| P2 | Functional | Manual | R3-CLOUD | pilot |
 
 **Preconditions:** Configured build, synced. In the console, delete `shops/<Shop ID>/sales`.
 
@@ -83,7 +83,7 @@ Rules and data layout: `sync/firebase.md`. Setup: `docs/FIREBASE-SETUP.md` on th
 
 | Priority | Type | Automation | Trace | Build |
 |---|---|---|---|---|
-| P3 | Localisation | Manual | R3-CLOUD, R25-TAMIL | firebase |
+| P3 | Localisation | Manual | R3-CLOUD, R25-TAMIL | pilot |
 
 **Preconditions:** Configured build, language தமிழ்.
 
