@@ -204,7 +204,16 @@ function SignUp({ onDone, onLater }: { onDone: (a: Account) => void; onLater: ()
   const fail = (e: unknown) => {
     const key = signUpError(e instanceof SignUpError ? e.code : (e as { code?: string })?.code);
     log(`sign-up error ${key} (${(e as { code?: string })?.code ?? String(e)})`);
-    setError(key === 'errOther' ? t('errOther', { error: String((e as Error)?.message ?? e).slice(0, 120) }) : t(key as TKey));
+    const code = (e as { code?: string })?.code;
+    const msg = String((e as Error)?.message ?? e).slice(0, 160);
+    // For set-up problems, show Firebase's own reason too, so the owner can pass it on to the Profitsh team.
+    setError(
+      key === 'errOther'
+        ? t('errOther', { error: code ? `${code}: ${msg}` : msg })
+        : key === 'errSetup'
+          ? `${t('errSetup')}\n(${code ?? '?'}${msg && msg !== code ? `: ${msg}` : ''})`
+          : t(key as TKey),
+    );
     if (key !== 'errBadCode' && key !== 'errNumber') setCanLater(true);
     // An expired code is no use on the next open either.
     if (key === 'errCodeOld') {
