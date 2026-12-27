@@ -201,3 +201,20 @@ A real SMS can only be checked on a phone with an APK built with the Firebase se
 - Change number forgets the remembered request.
 
 **Notes:** The phone keeps only Firebase's id for the request and the number (`profitsh-signup-pending.json`), never the code; Firebase checks the code. Offered again for up to 24 hours; deleted once sign-up completes.
+
+### UI-LOCK-012 · Sign up now from Accounts after choosing Later
+
+| Priority | Type | Automation | Trace | Build |
+|---|---|---|---|---|
+| P2 | Usability | Manual | R26-LOGIN | pilot |
+
+**Preconditions:** Sign-up skipped with Later during this open (UI-LOCK-007), app open.
+
+**Steps:**
+1. Accounts > Sign-up and lock card: tap Sign up now.
+2. Tap Later again on the sign-up screen (or complete sign-up).
+
+**Expected:**
+- Step 1: the sign-up screen shows at once, without closing the app.
+- Step 2 (Later): back in the app straight away, no new unlock prompt. Step 2 (sign-up done): the card shows "Signed up with +91 xxxxx xxxxx" and the button is gone.
+- The sign-up screen's message after an error now shows Firebase's own reason in brackets, for example (auth/invalid-app-credential: …), so a failed try can be diagnosed.

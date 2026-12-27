@@ -196,7 +196,7 @@ export default function Accounts() {
 /** Who the phone is signed up as, and whether it opens with the screen lock. */
 function AccountCard() {
   const { t } = useStore();
-  const { account, noLock, openLockSettings } = useGate();
+  const { account, noLock, openLockSettings, startSignUp } = useGate();
   return (
     <Card>
       <H>{t('accountCard')}</H>
@@ -205,6 +205,7 @@ function AccountCard() {
       </Text>
       <Text style={{ color: noLock ? C.warn : C.sub, marginBottom: noLock ? 10 : 0 }}>{noLock ? t('accountLockOff') : t('accountLockOn')}</Text>
       {noLock && <Btn kind="ghost" title={t('noLockSet')} onPress={openLockSettings} />}
+      {!account && <Btn title={t('accountSignUpNow')} onPress={startSignUp} style={{ marginTop: 10 }} />}
     </Card>
   );
 }

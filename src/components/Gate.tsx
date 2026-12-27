@@ -19,8 +19,8 @@ import { Banner, Btn, C, Seg } from './ui';
  * Rules are in src/lib/account.ts.
  */
 
-type GateInfo = { account: Account | null; noLock: boolean; openLockSettings: () => void };
-const GateCtx = createContext<GateInfo>({ account: null, noLock: false, openLockSettings: () => {} });
+type GateInfo = { account: Account | null; noLock: boolean; openLockSettings: () => void; startSignUp: () => void };
+const GateCtx = createContext<GateInfo>({ account: null, noLock: false, openLockSettings: () => {}, startSignUp: () => {} });
 export const useGate = () => useContext(GateCtx);
 
 type Phase = 'checking' | 'locked' | 'open';
@@ -46,6 +46,8 @@ export default function Gate({ children }: { children: React.ReactNode }) {
   const [phase, setPhase] = useState<Phase>('checking');
   const [noLock, setNoLock] = useState(false);
   const [wait, setWait] = useState(false);
+  /** Sign-up opened from Accounts (after Later): Later goes straight back to the app, no new unlock. */
+  const [fromInside, setFromInside] = useState(false);
   const prompting = useRef(false);
   const phaseRef = useRef(phase);
   useEffect(() => {
@@ -133,7 +135,13 @@ export default function Gate({ children }: { children: React.ReactNode }) {
     return () => sub.remove();
   }, []);
 
-  const info: GateInfo = { account, noLock, openLockSettings };
+  const startSignUp = useCallback(() => {
+    log('sign-up from Accounts');
+    setFromInside(true);
+    setLater(false);
+    setPhase('checking');
+  }, []);
+  const info: GateInfo = { account, noLock, openLockSettings, startSignUp };
   return (
     <GateCtx.Provider value={info}>
       {phase === 'open' ? (
@@ -150,6 +158,7 @@ export default function Gate({ children }: { children: React.ReactNode }) {
           onLater={() => {
             log('sign-up later');
             setLater(true);
+            if (fromInside) setPhase('open');
           }}
         />
       ) : phase === 'locked' ? (
