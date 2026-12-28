@@ -1,6 +1,6 @@
 # Sign-up with a mobile number and the screen lock
 
-Branch `claude/login-lock` (v1.2.4, versionCode 8). Screens in `src/components/Gate.tsx`, rules in
+Branch `claude/login-lock` (v1.2.4, versionCode 9). Screens in `src/components/Gate.tsx`, rules in
 `src/lib/account.ts`, Firebase calls in `src/state/account.ts`. Design and setup: [`docs/LOGIN.md`](../../docs/LOGIN.md).
 The emulator job runs UI-LOCK-001 to 006 in a test build (`EXPO_PUBLIC_PROFITSH_TEST_SIGNUP=1`: no SMS, the code is always 123456).
 A real SMS can only be checked on a phone with an APK built with the Firebase secrets, after the Firebase console setup in `docs/LOGIN.md`.

@@ -7,6 +7,7 @@ import { LANGS, TKey } from '../lib/i18n';
 import { canSignUp, clearPending, confirmCode, readAccount, readPending, sendCode, SignUpError, TEST_CODE, TEST_SIGNUP, writePending } from '../state/account';
 import { useStore } from '../state/store';
 import Recaptcha from './Recaptcha';
+import appJson from '../../app.json';
 import { Banner, Btn, C, Seg } from './ui';
 
 /**
@@ -26,6 +27,9 @@ export const useGate = () => useContext(GateCtx);
 type Phase = 'checking' | 'locked' | 'open';
 
 const log = (m: string) => console.info(`Profitsh gate: ${m}`);
+
+/** Which build is installed (version, versionCode and commit), so a screenshot shows it. */
+const BUILD_LABEL = `Profitsh ${appJson.expo.version} (${appJson.expo.android.versionCode})${process.env.EXPO_PUBLIC_BUILD_SHA ? ` · ${process.env.EXPO_PUBLIC_BUILD_SHA.slice(0, 7)}` : ''}`;
 
 async function lockLevel(): Promise<number | null> {
   try {
@@ -215,13 +219,15 @@ function SignUp({ onDone, onLater }: { onDone: (a: Account) => void; onLater: ()
     log(`sign-up error ${key} (${(e as { code?: string })?.code ?? String(e)})`);
     const code = (e as { code?: string })?.code;
     const msg = String((e as Error)?.message ?? e).slice(0, 160);
-    // For set-up problems, show Firebase's own reason too, so the owner can pass it on to the Profitsh team.
+    // Show Firebase's own reason under every failure except a mistyped number or code, so the owner
+    // can pass it on to the Profitsh team.
+    const detail = `(${code ?? '?'}${msg && msg !== code ? `: ${msg}` : ''})`;
     setError(
       key === 'errOther'
         ? t('errOther', { error: code ? `${code}: ${msg}` : msg })
-        : key === 'errSetup'
-          ? `${t('errSetup')}\n(${code ?? '?'}${msg && msg !== code ? `: ${msg}` : ''})`
-          : t(key as TKey),
+        : key === 'errBadCode' || key === 'errNumber'
+          ? t(key as TKey)
+          : `${t(key as TKey)}\n${detail}`,
     );
     if (key !== 'errBadCode' && key !== 'errNumber') setCanLater(true);
     // An expired code is no use on the next open either.
@@ -357,6 +363,7 @@ function SignUp({ onDone, onLater }: { onDone: (a: Account) => void; onLater: ()
           <Btn kind="ghost" title={t('signUpLater')} onPress={onLater} style={{ marginTop: 8 }} />
         </View>
       )}
+      <Text style={[s.small, { textAlign: 'center', marginTop: 24, opacity: 0.7 }]}>{BUILD_LABEL}</Text>
       {captcha && (
         <Recaptcha
           lang={lang}

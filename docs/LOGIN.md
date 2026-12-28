@@ -4,7 +4,7 @@ Asked by Abdul on 24 Dec 2026: the owner signs up once with their mobile number 
 code (OTP) by SMS; after that, every time the app opens it asks for the phone's own screen lock
 (fingerprint, face, or the phone's PIN / pattern / password, whichever the phone has).
 
-Draft on branch `claude/login-lock` (v1.2.4, versionCode 8), built on `claude/splash-welcome`
+Draft on branch `claude/login-lock` (v1.2.4, versionCode 9), built on `claude/splash-welcome`
 (v1.2.3). Not merged. If a different base is chosen, this branch needs rebasing onto it.
 
 ## What the owner sees

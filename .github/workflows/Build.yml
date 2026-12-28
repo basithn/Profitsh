@@ -14,6 +14,8 @@ jobs:
       EXPO_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
       EXPO_PUBLIC_FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
       EXPO_PUBLIC_FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+      # Shown on the sign-up screen, so a screenshot says which build is installed.
+      EXPO_PUBLIC_BUILD_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -41,6 +43,14 @@ jobs:
           else
             echo "Firebase cloud copy: OFF (FIREBASE_* secrets not set)" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Firebase sign-up settings (read only, no SMS sent)
+        # What the Firebase SDK reads before sending a sign-up code: whether Firebase answers for this
+        # API key, the reCAPTCHA site key, and whether reCAPTCHA Enterprise is enforced for phone sign-in.
+        if: env.EXPO_PUBLIC_FIREBASE_API_KEY != ''
+        run: |
+          K="$EXPO_PUBLIC_FIREBASE_API_KEY"
+          echo "reCAPTCHA v2 params: $(curl -s "https://identitytoolkit.googleapis.com/v1/recaptchaParams?key=$K" | jq -c '{hasSiteKey: (.recaptchaSiteKey != null), error: .error.message}')" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "reCAPTCHA Enterprise config: $(curl -s "https://identitytoolkit.googleapis.com/v2/recaptchaConfig?key=$K&clientType=CLIENT_TYPE_WEB&version=RECAPTCHA_ENTERPRISE" | jq -c '{enforcement: .recaptchaEnforcementState, hasKey: (.recaptchaKey != null), error: .error.message}')" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
